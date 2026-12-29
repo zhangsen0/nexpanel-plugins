@@ -7,9 +7,10 @@
 - 后续官方市场插件（`web.*`、`database.*`、`system.*` 等）。
 
 核心仓库 [`nexpanel`](https://github.com/zhangsen0/nexpanel) 的生产二进制
-**不嵌入、不自动加载任何插件**；所有插件都从官方市场安装、升级、回滚和卸载。
-核心仓库的 `builtin-plugins/` 仅是测试夹具快照，不随发布二进制链接。插件源码
-的唯一事实来源是本仓库 `plugins/core/`。
+**不嵌入任何插件实现**。面板安装/首次启动时会自动从官方市场安装缺失的
+`core.*` 核心插件最新稳定版；之后所有插件都从官方市场升级、回滚和卸载，已安装
+版本不随核心更新覆盖。核心仓库的 `builtin-plugins/` 仅是测试夹具快照，不随发布
+二进制链接。插件源码的唯一事实来源是本仓库 `plugins/core/`。
 
 市场仓库 [`nexpanel-market`](https://github.com/zhangsen0/nexpanel-market) 只保存
 静态索引、插件记录和签名，不保存插件源码。
