@@ -24,7 +24,7 @@ for dir in "$ROOT"/plugins/core/*; do
     find "$target" -mindepth 1 -maxdepth 1 ! -name embed.go -exec rm -rf {} +
     cp "$dir/plugin.json" "$dir/module.nvm" "$dir/README.md" "$target/"
     cp -R "$dir/source" "$target/source"
-    cp -R "$dir/ui" "$target/ui"
+    [ -d "$dir/ui" ] && cp -R "$dir/ui" "$target/ui"
     [ -d "$dir/assets" ] && cp -R "$dir/assets" "$target/assets"
     echo "synced $id $version -> $target"
 done

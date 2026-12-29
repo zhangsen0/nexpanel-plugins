@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "core.user-service",
+  "name": "User Service",
+  "version": "1.0.0",
+  "description": "Built-in user and group service provider exposing account read/write capabilities backed by system.account primitives",
+  "vendor": "NexPanel",
+  "api_version": "1",
+  "min_core_version": "0.1.0",
+  "platforms": ["linux/amd64", "linux/arm64", "windows/amd64"],
+  "entrypoints": {
+    "provide_user_read": "provide_user_read",
+    "provide_user_write": "provide_user_write",
+    "provide_group_read": "provide_group_read",
+    "provide_group_write": "provide_group_write"
+  },
+  "capabilities": ["system.account.read", "system.account.write"],
+  "provides": [
+    {
+      "capability": "system.user.read",
+      "version": "1.0.0",
+      "entrypoint": "provide_user_read",
+      "operations": ["list"]
+    },
+    {
+      "capability": "system.user.write",
+      "version": "1.0.0",
+      "entrypoint": "provide_user_write",
+      "operations": ["apply"]
+    },
+    {
+      "capability": "system.group.read",
+      "version": "1.0.0",
+      "entrypoint": "provide_group_read",
+      "operations": ["list"]
+    },
+    {
+      "capability": "system.group.write",
+      "version": "1.0.0",
+      "entrypoint": "provide_group_write",
+      "operations": ["apply"]
+    }
+  ]
+}

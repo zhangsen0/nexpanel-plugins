@@ -1,0 +1,11 @@
+// core.database-service: built-in database service provider.
+//
+// Forwards each provided capability operation to the database.client core
+// primitive. The provider router supplies the one-argument map
+// {capability, operation, args}; core re-authorizes every call.
+
+import panel.core
+
+export fn provide(call: map) -> Result {
+    return panel.core.invoke("database.client", call.operation, call.args);
+}

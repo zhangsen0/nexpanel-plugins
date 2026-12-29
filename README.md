@@ -22,6 +22,10 @@
 | `core.process-manager` | `plugins/core/process-manager` | 内置 | 随核心嵌入 |
 | `core.task-center` | `plugins/core/task-center` | 内置 | 随核心嵌入 |
 | `core.plugin-center` | `plugins/core/plugin-center` | 内置 | 随核心嵌入 |
+| `core.container-service` | `plugins/core/container-service` | 内置服务提供者 | 随核心嵌入 |
+| `core.database-service` | `plugins/core/database-service` | 内置服务提供者 | 随核心嵌入 |
+| `core.user-service` | `plugins/core/user-service` | 内置服务提供者 | 随核心嵌入 |
+| `core.backup-service` | `plugins/core/backup-service` | 内置服务提供者 | 随核心嵌入 |
 | `example.hello` | `plugins/examples/hello` | 示例/市场 | 已发布 `1.0.0` |
 | `example.nginx-manager` | `plugins/examples/nginx-manager` | 示例 | 仅示例 |
 | `example.scheduled-backup` | `plugins/examples/scheduled-backup` | 示例 | 仅示例 |
@@ -52,6 +56,11 @@ docs/
 keys/
   nexpanel-2026.pub.pem   发布公钥（私钥永不入库）
 ```
+
+内置服务提供者（`container-service`、`database-service`、`user-service`、
+`backup-service`）没有导航 UI。它们仅声明底层核心原语能力，并通过 `provides`
+向其他插件提供 `container.*`、`database.*`、`system.user.*` /
+`system.group.*`、`backup.*` 服务；详见核心仓库 `docs/service-providers.md`。
 
 ## 本地开发
 

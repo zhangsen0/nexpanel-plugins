@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "core.backup-service",
+  "name": "Backup Service",
+  "version": "1.0.0",
+  "description": "Built-in backup service provider exposing stream, archive, copy, hash and transfer capabilities backed by filesystem primitives",
+  "vendor": "NexPanel",
+  "api_version": "1",
+  "min_core_version": "0.1.0",
+  "platforms": ["linux/amd64", "linux/arm64", "windows/amd64"],
+  "entrypoints": {
+    "provide_stream": "provide_stream",
+    "provide_archive": "provide_archive",
+    "provide_copy": "provide_copy",
+    "provide_hash": "provide_hash",
+    "provide_transfer": "provide_transfer"
+  },
+  "capabilities": ["filesystem.stream", "filesystem.archive", "filesystem.copy", "filesystem.hash", "filesystem.transfer"],
+  "provides": [
+    {
+      "capability": "backup.stream",
+      "version": "1.0.0",
+      "entrypoint": "provide_stream",
+      "operations": ["open_read", "read", "close", "open_write", "write"]
+    },
+    {
+      "capability": "backup.archive",
+      "version": "1.0.0",
+      "entrypoint": "provide_archive",
+      "operations": ["create", "extract"]
+    },
+    {
+      "capability": "backup.copy",
+      "version": "1.0.0",
+      "entrypoint": "provide_copy",
+      "operations": ["copy"]
+    },
+    {
+      "capability": "backup.hash",
+      "version": "1.0.0",
+      "entrypoint": "provide_hash",
+      "operations": ["hash"]
+    },
+    {
+      "capability": "backup.transfer",
+      "version": "1.0.0",
+      "entrypoint": "provide_transfer",
+      "operations": ["create_download", "create_upload"]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+// core.user-service: built-in local user and group service provider.
+//
+// Read entrypoints forward to system.account.read; write entrypoints forward
+// the change payload to system.account.write. Core re-authorizes every call.
+
+import panel.core
+
+export fn provide_user_read(call: map) -> Result {
+    return panel.core.invoke("system.account.read", "users", {});
+}
+
+export fn provide_user_write(call: map) -> Result {
+    return panel.core.invoke("system.account.write", "user_apply", call.args);
+}
+
+export fn provide_group_read(call: map) -> Result {
+    return panel.core.invoke("system.account.read", "groups", {});
+}
+
+export fn provide_group_write(call: map) -> Result {
+    return panel.core.invoke("system.account.write", "group_apply", call.args);
+}

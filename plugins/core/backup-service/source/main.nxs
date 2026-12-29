@@ -1,0 +1,27 @@
+// core.backup-service: built-in backup service provider.
+//
+// Each entrypoint forwards the dispatched operation and args to the matching
+// filesystem core primitive. Core re-authorizes every call and audits the
+// provider plugin id.
+
+import panel.core
+
+export fn provide_stream(call: map) -> Result {
+    return panel.core.invoke("filesystem.stream", call.operation, call.args);
+}
+
+export fn provide_archive(call: map) -> Result {
+    return panel.core.invoke("filesystem.archive", call.operation, call.args);
+}
+
+export fn provide_copy(call: map) -> Result {
+    return panel.core.invoke("filesystem.copy", call.operation, call.args);
+}
+
+export fn provide_hash(call: map) -> Result {
+    return panel.core.invoke("filesystem.hash", call.operation, call.args);
+}
+
+export fn provide_transfer(call: map) -> Result {
+    return panel.core.invoke("filesystem.transfer", call.operation, call.args);
+}
