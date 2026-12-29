@@ -1,6 +1,6 @@
 # core.user-service
 
-Built-in local user and group service provider. It maps the provided
+Official local user and group service provider. It maps the provided
 capabilities to the `system.account.read` / `system.account.write` core
 primitives:
 

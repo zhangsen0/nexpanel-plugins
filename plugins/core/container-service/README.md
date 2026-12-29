@@ -1,6 +1,6 @@
 # core.container-service
 
-Built-in container service provider. It maps the provided capabilities to the
+Official container service provider. It maps the provided capabilities to the
 `container.runtime` core primitive:
 
 - `container.read` (`status`, `list`, `inspect`, `logs`, `images`, `volumes`,

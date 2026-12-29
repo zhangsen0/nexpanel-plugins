@@ -1,6 +1,6 @@
 # core.database-service
 
-Built-in database service provider. It maps the provided capabilities to the
+Official database service provider. It maps the provided capabilities to the
 `database.client` core primitive:
 
 - `database.read` (`engines`, `databases`, `tables`, `users`)

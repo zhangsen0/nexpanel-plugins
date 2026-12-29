@@ -1,4 +1,4 @@
-// core.user-service: built-in local user and group service provider.
+// core.user-service: official local user and group service provider.
 //
 // Read entrypoints forward to system.account.read; write entrypoints forward
 // the change payload to system.account.write. Core re-authorizes every call.

@@ -1,6 +1,6 @@
 # core.backup-service
 
-Built-in backup service provider. It maps the provided capabilities to the
+Official backup service provider. It maps the provided capabilities to the
 `filesystem.*` core primitives:
 
 - `backup.stream` (`open_read`, `read`, `close`, `open_write`, `write`) ->

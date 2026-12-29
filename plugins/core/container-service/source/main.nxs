@@ -1,4 +1,4 @@
-// core.container-service: built-in container service provider.
+// core.container-service: official container service provider.
 //
 // Forwards each provided capability operation to the container.runtime core
 // primitive. The provider router supplies the one-argument map

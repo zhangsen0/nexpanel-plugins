@@ -1,4 +1,4 @@
-// core.database-service: built-in database service provider.
+// core.database-service: official database service provider.
 //
 // Forwards each provided capability operation to the database.client core
 // primitive. The provider router supplies the one-argument map

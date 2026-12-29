@@ -3,7 +3,7 @@
   "id": "core.backup-service",
   "name": "Backup Service",
   "version": "1.0.0",
-  "description": "Built-in backup service provider exposing stream, archive, copy, hash and transfer capabilities backed by filesystem primitives",
+  "description": "Official backup service provider exposing stream, archive, copy, hash and transfer capabilities backed by filesystem primitives",
   "vendor": "NexPanel",
   "api_version": "1",
   "min_core_version": "0.1.0",

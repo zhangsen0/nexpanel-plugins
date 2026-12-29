@@ -1,4 +1,4 @@
-// core.backup-service: built-in backup service provider.
+// core.backup-service: official backup service provider.
 //
 // Each entrypoint forwards the dispatched operation and args to the matching
 // filesystem core primitive. Core re-authorizes every call and audits the

@@ -3,7 +3,7 @@
   "id": "core.container-service",
   "name": "Container Service",
   "version": "1.0.0",
-  "description": "Built-in container service provider exposing container read, control and create capabilities backed by container.runtime",
+  "description": "Official container service provider exposing container read, control and create capabilities backed by container.runtime",
   "vendor": "NexPanel",
   "api_version": "1",
   "min_core_version": "0.1.0",

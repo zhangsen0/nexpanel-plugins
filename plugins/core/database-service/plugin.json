@@ -3,7 +3,7 @@
   "id": "core.database-service",
   "name": "Database Service",
   "version": "1.0.0",
-  "description": "Built-in database service provider exposing database read and manage capabilities backed by database.client",
+  "description": "Official database service provider exposing database read and manage capabilities backed by database.client",
   "vendor": "NexPanel",
   "api_version": "1",
   "min_core_version": "0.1.0",

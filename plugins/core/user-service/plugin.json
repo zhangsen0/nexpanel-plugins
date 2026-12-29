@@ -3,7 +3,7 @@
   "id": "core.user-service",
   "name": "User Service",
   "version": "1.0.0",
-  "description": "Built-in user and group service provider exposing account read/write capabilities backed by system.account primitives",
+  "description": "Official user and group service provider exposing account read/write capabilities backed by system.account primitives",
   "vendor": "NexPanel",
   "api_version": "1",
   "min_core_version": "0.1.0",
