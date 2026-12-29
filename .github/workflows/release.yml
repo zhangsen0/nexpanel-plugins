@@ -38,9 +38,6 @@ jobs:
           esac
           id="${tag%-v*}"
           version="${tag##*-v}"
-          case "$id" in
-            core.*) echo "core.* plugins are synced to the core repository, not released here" >&2; exit 1 ;;
-          esac
           dir=$(./scripts/find-plugin.sh "$id")
           manifest_version=$(./scripts/manifest-field.sh "$dir/plugin.json" version)
           if [ "$manifest_version" != "$version" ]; then
