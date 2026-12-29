@@ -1,0 +1,13 @@
+// core.dashboard: read-only dashboard summary.
+//
+// The `api` entrypoint in plugin.json points at get_dashboard and is called
+// with zero arguments.
+
+import panel.core
+
+export fn get_dashboard() -> Result {
+    let info = panel.core.invoke("system.info.read", "identity", {});
+    let metrics = panel.core.invoke("system.metrics.read", "metrics", {});
+    let tasks = panel.core.invoke("tasks.read", "list", {"limit": 5});
+    return {"identity": info, "metrics": metrics, "tasks": tasks};
+}

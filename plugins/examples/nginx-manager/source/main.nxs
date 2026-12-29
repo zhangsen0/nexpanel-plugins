@@ -1,0 +1,14 @@
+// Service manager template: read services and request start/stop/restart.
+// The core re-checks approval and confirmation; this plugin never runs commands.
+import panel.core
+
+export fn list_services(args: map) -> Result {
+    return panel.core.invoke("system.service.read", "list", {});
+}
+
+export fn control_service(args: map) -> Result {
+    return panel.core.invoke("system.service.control", "control", {
+        "name": args.name,
+        "action": args.action
+    });
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>任务中心 · NexPanel</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="/static/plugin-bridge.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="page-head">
+      <div class="head-text">
+        <h1>任务中心</h1>
+        <p>查看任务队列、详细进度与日志，必要时取消任务。长任务在后台执行，不会阻塞其他操作。</p>
+      </div>
+      <div class="page-actions">
+        <label class="check-line"><input type="checkbox" id="auto-refresh" checked><span>自动刷新</span></label>
+        <button class="btn" id="refresh-btn" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg>
+          <span>刷新</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="error-slot"></div>
+
+    <div class="toolbar">
+      <select id="state-filter" aria-label="按任务状态筛选">
+        <option value="">全部状态</option>
+        <option value="QUEUED">排队中</option>
+        <option value="RUNNING">运行中</option>
+        <option value="WAITING_CONFIRMATION">待确认</option>
+        <option value="SUCCEEDED">已完成</option>
+        <option value="FAILED">失败</option>
+        <option value="CANCELLED">已取消</option>
+        <option value="ROLLING_BACK">回滚中</option>
+        <option value="ROLLED_BACK">已回滚</option>
+      </select>
+      <div class="search">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        <input class="input" id="search-input" type="search" autocomplete="off" placeholder="搜索任务 ID、插件或处理器…" aria-label="搜索任务">
+      </div>
+      <span class="spacer"></span>
+      <span class="muted" id="count-label" role="status"></span>
+    </div>
+
+    <div id="list-slot">
+      <div class="loading"><span class="spinner" aria-hidden="true"></span><span>正在读取任务列表…</span></div>
+    </div>
+
+    <p class="foot-note" id="updated-at" role="status"></p>
+  </div>
+
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title">
+    <div class="dialog-head">
+      <h2 id="detail-title">任务详情</h2>
+      <button class="icon-btn" id="detail-close" type="button" aria-label="关闭任务详情">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div id="detail-info">
+        <div class="loading"><span class="spinner" aria-hidden="true"></span><span>正在读取任务详情…</span></div>
+      </div>
+      <section class="detail-section" aria-label="任务日志">
+        <h3>
+          <span>任务日志</span>
+          <span class="log-actions">
+            <span class="log-status" id="log-status"></span>
+            <button class="btn sm ghost" id="log-reload" type="button">加载日志</button>
+            <button class="btn sm ghost" id="log-more" type="button" hidden>加载更多</button>
+          </span>
+        </h3>
+        <pre class="log-view" id="log-view" tabindex="0" aria-label="任务日志">尚未加载日志。</pre>
+      </section>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn ghost" id="detail-close-btn" type="button">关闭</button>
+      <button class="btn danger" id="detail-cancel-btn" type="button" hidden>取消任务</button>
+    </div>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>

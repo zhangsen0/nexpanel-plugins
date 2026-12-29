@@ -1,0 +1,91 @@
+name: Release plugin
+
+on:
+  push:
+    tags:
+      - "*-v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned NexPanel CLI
+        run: ./scripts/get-nexpanel.sh
+      - name: Validate signing secret
+        env:
+          SIGNING_KEY: ${{ secrets.NEXPANEL_SIGNING_KEY }}
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then
+            echo "NEXPANEL_SIGNING_KEY secret is required for a release" >&2
+            exit 1
+          fi
+      - name: Resolve plugin and version from tag
+        id: meta
+        run: |
+          set -eu
+          tag="${GITHUB_REF_NAME}"
+          case "$tag" in
+            *-v*) ;;
+            *) echo "tag must be <plugin-id>-v<version>: $tag" >&2; exit 1 ;;
+          esac
+          id="${tag%-v*}"
+          version="${tag##*-v}"
+          case "$id" in
+            core.*) echo "core.* plugins are synced to the core repository, not released here" >&2; exit 1 ;;
+          esac
+          dir=$(./scripts/find-plugin.sh "$id")
+          manifest_version=$(./scripts/manifest-field.sh "$dir/plugin.json" version)
+          if [ "$manifest_version" != "$version" ]; then
+            echo "manifest version $manifest_version does not match tag version $version" >&2
+            exit 1
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+      - name: Build, test and sign package
+        env:
+          NEXPANEL_SIGNING_KEY: ${{ secrets.NEXPANEL_SIGNING_KEY }}
+          NEXPANEL_KEY_ID: ${{ vars.NEXPANEL_KEY_ID || 'nexpanel-2026' }}
+        run: |
+          set -eu
+          dir="${{ steps.meta.outputs.dir }}"
+          id="${{ steps.meta.outputs.id }}"
+          version="${{ steps.meta.outputs.version }}"
+          tag="$GITHUB_REF_NAME"
+          key="$RUNNER_TEMP/nexpanel-signing-key.pem"
+          umask 077
+          printf '%s\n' "$NEXPANEL_SIGNING_KEY" > "$key"
+          trap 'rm -f "$key"' EXIT
+          export NEXPANEL_SIGNING_KEY_FILE="$key"
+          ./scripts/build-one.sh "$dir"
+          base="https://github.com/${{ github.repository }}/releases/download/$tag"
+          mkdir -p dist/release
+          ./scripts/create-market-record.sh \
+            "$dir" \
+            "https://github.com/${{ github.repository }}" \
+            "$base/$id-$version.nxp" \
+            "$base/$id-$version.sig" \
+            "dist/release/$id-market-record.json"
+          cp "$dir/dist/$id-$version.nxp" "dist/release/"
+          cp "$dir/dist/$id-$version.sig" "dist/release/"
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          id="${{ steps.meta.outputs.id }}"
+          version="${{ steps.meta.outputs.version }}"
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/release/$id-$version.nxp" \
+            "dist/release/$id-$version.sig" \
+            "dist/release/$id-market-record.json" \
+            --title "$id $version" \
+            --generate-notes

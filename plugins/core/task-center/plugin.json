@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "core.task-center",
+  "name": "任务中心",
+  "version": "1.0.0",
+  "description": "查看任务队列、任务详情、分页日志并取消任务",
+  "vendor": "NexPanel",
+  "api_version": "1",
+  "min_core_version": "0.1.0",
+  "platforms": ["linux/amd64", "linux/arm64", "windows/amd64"],
+  "entrypoints": {
+    "list": "list",
+    "get": "get",
+    "cancel": "cancel",
+    "logs": "logs"
+  },
+  "ui": {
+    "entry": "ui/index.html",
+    "navigation": {
+      "group_id": "system",
+      "items": [
+        {
+          "id": "tasks",
+          "title": "任务中心",
+          "icon": "task",
+          "route": "tasks",
+          "order": 40,
+          "required_capabilities": ["tasks.read"]
+        }
+      ]
+    },
+    "routes": ["tasks"]
+  },
+  "capabilities": ["tasks.read", "tasks.cancel", "logs.read"],
+  "limits": {
+    "memory_bytes": 4194304,
+    "fuel_per_call": 1000000,
+    "timeout_ms": 5000,
+    "max_output_bytes": 1048576
+  }
+}

@@ -1,0 +1,11 @@
+// Hello template: one read-only API with the smallest possible permission set.
+import panel.core
+
+export fn hello(args: map) -> Result {
+    let info = panel.core.invoke("system.info.read", "identity", {});
+    return {
+        "message": "Hello from Hello",
+        "identity": info,
+        "args": args
+    };
+}

@@ -1,0 +1,16 @@
+// Scheduled-job template: enqueue work into the core scheduler and track it.
+// panel.jobs.enqueue only persists a task; the core owns execution and retries.
+import panel.core
+
+export fn list_jobs(args: map) -> Result {
+    return panel.core.invoke("tasks.read", "list", {"limit": 50});
+}
+
+export fn schedule_job(args: map) -> Result {
+    let id = panel.jobs.enqueue("run_scheduled", args, args.schedule);
+    return {"job_id": id};
+}
+
+export fn cancel_job(args: map) -> Result {
+    return panel.core.invoke("tasks.cancel", "cancel", {"id": args.id});
+}

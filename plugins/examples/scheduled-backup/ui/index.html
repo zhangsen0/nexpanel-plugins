@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scheduled Backup</title>
+  <style>
+    body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; color: #1f2937; background: #f8fafc; }
+    main { max-width: 860px; margin: 0 auto; }
+    h1 { font-size: 20px; margin: 0 0 16px; }
+    form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    input, select { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; font: inherit; background: #fff; }
+    button { border: 0; border-radius: 6px; padding: 8px 14px; background: #2563eb; color: #fff; cursor: pointer; font: inherit; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: 8px; overflow: auto; min-height: 120px; white-space: pre-wrap; }
+    .error { color: #b91c1c; }
+    h2 { font-size: 15px; margin: 18px 0 8px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Scheduled Backup</h1>
+    <form id="schedule">
+      <input id="name" placeholder="任务名称" required>
+      <select id="schedule-select">
+        <option value="@hourly">@hourly</option>
+        <option value="@daily">@daily</option>
+        <option value="@weekly">@weekly</option>
+      </select>
+      <button type="submit">创建计划任务</button>
+    </form>
+    <p id="status" class="error"></p>
+    <h2>计划任务</h2>
+    <button id="refresh" type="button">刷新任务列表</button>
+    <div class="row"></div>
+    <pre id="out">—</pre>
+    <h2>取消任务</h2>
+    <form id="cancel">
+      <input id="job-id" placeholder="任务 ID" required>
+      <button type="submit">取消</button>
+    </form>
+  </main>
+  <script src="/static/plugin-bridge.js"></script>
+  <script>
+    const out = document.getElementById("out");
+    const status = document.getElementById("status");
+    async function refresh() {
+      status.textContent = "";
+      try {
+        const result = await NexPanel.invoke("list_jobs", {});
+        out.textContent = JSON.stringify(result.data, null, 2);
+      } catch (err) { out.textContent = "错误: " + err.message; }
+    }
+    document.getElementById("refresh").addEventListener("click", refresh);
+    document.getElementById("schedule").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      status.textContent = "";
+      try {
+        const result = await NexPanel.invoke("schedule_job", {
+          name: document.getElementById("name").value,
+          schedule: document.getElementById("schedule-select").value
+        });
+        out.textContent = JSON.stringify(result.data, null, 2);
+        refresh();
+      } catch (err) { status.textContent = "错误: " + err.message; }
+    });
+    document.getElementById("cancel").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      status.textContent = "";
+      try {
+        const result = await NexPanel.invoke("cancel_job", { id: document.getElementById("job-id").value });
+        out.textContent = JSON.stringify(result.data, null, 2);
+      } catch (err) { status.textContent = "错误: " + err.message; }
+    });
+    refresh();
+  </script>
+</body>
+</html>

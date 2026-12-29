@@ -1,0 +1,20 @@
+# Build artifacts
+bin/
+dist/
+*.nvm
+*.sig
+*.placeholder
+
+# Local signing material (private keys must never be committed)
+keys/*.pem
+keys/*.raw
+keys/*.key
+*.pem
+!.github/**
+!keys/*.pub.pem
+
+# Dev host / editor
+.dev/
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,58 @@
+// core.plugin-center: market browsing and plugin lifecycle through the core.
+//
+// Installation, update and rollback are high-risk capabilities; the core
+// verifies signatures, manifest consistency and administrator approval.
+
+import panel.core
+
+export fn market_plugins(args: map) -> Result {
+    return panel.core.invoke("market.read", "plugins", {});
+}
+
+export fn installed(args: map) -> Result {
+    return panel.core.invoke("plugin.read", "list", {});
+}
+
+export fn sources(args: map) -> Result {
+    return panel.core.invoke("market.read", "sources", {});
+}
+
+export fn refresh(args: map) -> Result {
+    return panel.core.invoke("market.refresh", "refresh", args);
+}
+
+export fn install(args: map) -> Result {
+    return panel.core.invoke("plugin.install", "install", args);
+}
+
+export fn update(args: map) -> Result {
+    return panel.core.invoke("plugin.update", "update", args);
+}
+
+export fn rollback(args: map) -> Result {
+    return panel.core.invoke("plugin.update", "rollback", args);
+}
+
+export fn add_source(args: map) -> Result {
+    return panel.core.invoke("market.manage", "add_source", args);
+}
+
+export fn remove_source(args: map) -> Result {
+    return panel.core.invoke("market.manage", "remove_source", args);
+}
+
+export fn update_check(args: map) -> Result {
+    return panel.core.invoke("update.read", "check", {});
+}
+
+export fn update_apply(args: map) -> Result {
+    return panel.core.invoke("update.apply", "apply", args);
+}
+
+export fn enable(args: map) -> Result {
+    return panel.core.invoke("plugin.update", "enable", args);
+}
+
+export fn disable(args: map) -> Result {
+    return panel.core.invoke("plugin.update", "disable", args);
+}

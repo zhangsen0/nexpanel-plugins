@@ -1,0 +1,4 @@
+# Every plugin change requires maintainer review.
+*       @zhangsen0
+plugins/core/   @zhangsen0
+scripts/        @zhangsen0

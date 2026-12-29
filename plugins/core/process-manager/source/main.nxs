@@ -1,0 +1,31 @@
+// core.process-manager: process and service management through the core.
+//
+// Service control and process signals are high-risk capabilities; the core
+// re-checks approval and confirmation on every invocation.
+
+import panel.core
+
+export fn list_processes(args: map) -> Result {
+    return panel.core.invoke("system.process.read", "list", {
+        "query": args.query,
+        "limit": args.limit
+    });
+}
+
+export fn signal_process(args: map) -> Result {
+    return panel.core.invoke("system.process.signal", "signal", {
+        "pid": args.pid,
+        "signal": args.signal
+    });
+}
+
+export fn list_services(args: map) -> Result {
+    return panel.core.invoke("system.service.read", "list", {});
+}
+
+export fn control_service(args: map) -> Result {
+    return panel.core.invoke("system.service.control", "control", {
+        "name": args.name,
+        "action": args.action
+    });
+}

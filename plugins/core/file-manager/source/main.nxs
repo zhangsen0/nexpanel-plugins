@@ -1,0 +1,56 @@
+// core.file-manager: forwards file operations to the core capability broker.
+//
+// Every method takes one args map from the UI and forwards the documented
+// capability arguments. Paths are cleaned and restricted to approved roots by
+// the core; this plugin never touches the host filesystem directly.
+
+import panel.core
+
+export fn list(args: map) -> Result {
+    return panel.core.invoke("filesystem.list", "list", {"path": args.path});
+}
+
+export fn read(args: map) -> Result {
+    return panel.core.invoke("filesystem.read", "read", {
+        "path": args.path,
+        "offset": args.offset,
+        "length": args.length
+    });
+}
+
+export fn write(args: map) -> Result {
+    return panel.core.invoke("filesystem.write", "write", {
+        "path": args.path,
+        "mode": args.mode,
+        "data_base64": args.data_base64,
+        "data": args.data,
+        "content": args.content,
+        "encoding": args.encoding
+    });
+}
+
+export fn mkdir(args: map) -> Result {
+    return panel.core.invoke("filesystem.mkdir", "mkdir", {
+        "path": args.path,
+        "mode": args.mode
+    });
+}
+
+export fn delete(args: map) -> Result {
+    return panel.core.invoke("filesystem.delete", "delete", {
+        "path": args.path,
+        "recursive": args.recursive,
+        "confirm": args.confirm
+    });
+}
+
+export fn rename(args: map) -> Result {
+    // The core capability broker authorizes a required "path" before
+    // dispatching every filesystem operation, including rename. Forward the
+    // old path under both names; the broker still validates old_path/new_path.
+    return panel.core.invoke("filesystem.rename", "rename", {
+        "path": args.old_path,
+        "old_path": args.old_path,
+        "new_path": args.new_path
+    });
+}

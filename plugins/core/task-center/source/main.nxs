@@ -1,0 +1,22 @@
+// core.task-center: read task state and logs, and request cancellation.
+//
+// The args map is forwarded unchanged to the corresponding capability
+// operation so that pagination and filter fields stay structured.
+
+import panel.core
+
+export fn list(args: map) -> Result {
+    return panel.core.invoke("tasks.read", "list", args);
+}
+
+export fn get(args: map) -> Result {
+    return panel.core.invoke("tasks.read", "get", args);
+}
+
+export fn cancel(args: map) -> Result {
+    return panel.core.invoke("tasks.cancel", "cancel", args);
+}
+
+export fn logs(args: map) -> Result {
+    return panel.core.invoke("tasks.read", "logs", args);
+}

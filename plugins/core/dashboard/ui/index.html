@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>首页概览 · NexPanel</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="/static/plugin-bridge.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="page-head">
+      <div class="head-text">
+        <h1>首页概览</h1>
+        <p>主机资源、系统信息与最近任务的实时摘要。</p>
+      </div>
+      <div class="row">
+        <label class="check-line"><input type="checkbox" id="auto-refresh" checked><span>自动刷新</span></label>
+        <button class="btn" id="refresh-btn" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg>
+          <span>刷新</span>
+        </button>
+      </div>
+    </header>
+    <div id="error-slot"></div>
+    <main id="content" class="stack" aria-live="polite">
+      <div class="loading"><span class="spinner" aria-hidden="true"></span><span>正在读取主机概览…</span></div>
+    </main>
+    <p class="last-updated muted" id="last-updated" role="status"></p>
+  </div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>

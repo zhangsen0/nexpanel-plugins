@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "core.process-manager",
+  "name": "进程与服务管理",
+  "version": "1.0.0",
+  "description": "查看进程、发送受控信号，查看并控制服务",
+  "vendor": "NexPanel",
+  "api_version": "1",
+  "min_core_version": "0.1.0",
+  "platforms": ["linux/amd64", "linux/arm64", "windows/amd64"],
+  "entrypoints": {
+    "list_processes": "list_processes",
+    "signal_process": "signal_process",
+    "list_services": "list_services",
+    "control_service": "control_service"
+  },
+  "ui": {
+    "entry": "ui/index.html",
+    "navigation": {
+      "group_id": "system",
+      "items": [
+        {
+          "id": "processes",
+          "title": "进程管理",
+          "icon": "activity",
+          "route": "processes",
+          "order": 20,
+          "required_capabilities": ["system.process.read"]
+        },
+        {
+          "id": "services",
+          "title": "服务管理",
+          "icon": "server",
+          "route": "services",
+          "order": 30,
+          "required_capabilities": ["system.service.read"]
+        }
+      ]
+    },
+    "routes": ["processes", "services"]
+  },
+  "capabilities": [
+    "system.process.read",
+    "system.process.signal",
+    "system.service.read",
+    "system.service.control"
+  ],
+  "limits": {
+    "memory_bytes": 4194304,
+    "fuel_per_call": 1000000,
+    "timeout_ms": 5000,
+    "max_output_bytes": 1048576
+  }
+}

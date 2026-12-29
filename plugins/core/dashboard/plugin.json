@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "core.dashboard",
+  "name": "首页概览",
+  "version": "1.0.0",
+  "description": "首页概览，聚合系统身份、指标与最近任务",
+  "vendor": "NexPanel",
+  "api_version": "1",
+  "min_core_version": "0.1.0",
+  "platforms": ["linux/amd64", "linux/arm64", "windows/amd64"],
+  "entrypoints": {
+    "api": "get_dashboard"
+  },
+  "ui": {
+    "entry": "ui/index.html"
+  },
+  "capabilities": ["system.info.read", "system.metrics.read", "tasks.read", "logs.read"],
+  "limits": {
+    "memory_bytes": 4194304,
+    "fuel_per_call": 1000000,
+    "timeout_ms": 5000,
+    "max_output_bytes": 1048576
+  }
+}

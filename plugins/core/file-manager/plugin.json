@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "core.file-manager",
+  "name": "文件管理",
+  "version": "1.0.0",
+  "description": "文件浏览、读取、写入、目录与重命名操作",
+  "vendor": "NexPanel",
+  "api_version": "1",
+  "min_core_version": "0.1.0",
+  "platforms": ["linux/amd64", "linux/arm64", "windows/amd64"],
+  "entrypoints": {
+    "list": "list",
+    "read": "read",
+    "write": "write",
+    "mkdir": "mkdir",
+    "delete": "delete",
+    "rename": "rename"
+  },
+  "ui": {
+    "entry": "ui/index.html",
+    "navigation": {
+      "group_id": "files",
+      "items": [
+        {
+          "id": "files",
+          "title": "文件管理",
+          "icon": "folder",
+          "route": "files",
+          "order": 10,
+          "required_capabilities": ["filesystem.list", "filesystem.read", "filesystem.write"]
+        }
+      ]
+    },
+    "routes": ["files"]
+  },
+  "capabilities": [
+    "filesystem.list",
+    "filesystem.read",
+    "filesystem.write",
+    "filesystem.mkdir",
+    "filesystem.delete",
+    "filesystem.rename"
+  ],
+  "limits": {
+    "memory_bytes": 4194304,
+    "fuel_per_call": 1000000,
+    "timeout_ms": 5000,
+    "max_output_bytes": 1048576
+  }
+}

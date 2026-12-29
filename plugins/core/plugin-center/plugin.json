@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "id": "core.plugin-center",
+  "name": "插件中心",
+  "version": "1.0.0",
+  "description": "插件市场、已安装插件、市场源与安装/更新/回滚",
+  "vendor": "NexPanel",
+  "api_version": "1",
+  "min_core_version": "0.1.0",
+  "platforms": [
+    "linux/amd64",
+    "linux/arm64",
+    "windows/amd64"
+  ],
+  "entrypoints": {
+    "market_plugins": "market_plugins",
+    "installed": "installed",
+    "sources": "sources",
+    "refresh": "refresh",
+    "install": "install",
+    "update": "update",
+    "rollback": "rollback",
+    "add_source": "add_source",
+    "remove_source": "remove_source",
+    "update_check": "update_check",
+    "update_apply": "update_apply",
+    "enable": "enable",
+    "disable": "disable"
+  },
+  "ui": {
+    "entry": "ui/index.html",
+    "navigation": {
+      "group_id": "system",
+      "items": [
+        {
+          "id": "market",
+          "title": "插件市场",
+          "icon": "store",
+          "route": "market",
+          "order": 50,
+          "required_capabilities": [
+            "market.read"
+          ]
+        },
+        {
+          "id": "installed",
+          "title": "已安装插件",
+          "icon": "plug",
+          "route": "installed",
+          "order": 60,
+          "required_capabilities": [
+            "plugin.read"
+          ]
+        }
+      ]
+    },
+    "routes": [
+      "market",
+      "installed"
+    ]
+  },
+  "capabilities": [
+    "market.read",
+    "market.manage",
+    "market.refresh",
+    "plugin.read",
+    "plugin.install",
+    "plugin.update",
+    "update.read",
+    "update.apply"
+  ],
+  "limits": {
+    "memory_bytes": 4194304,
+    "fuel_per_call": 1000000,
+    "timeout_ms": 5000,
+    "max_output_bytes": 1048576
+  }
+}

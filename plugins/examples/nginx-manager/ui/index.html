@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nginx Manager</title>
+  <style>
+    body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; color: #1f2937; background: #f8fafc; }
+    main { max-width: 860px; margin: 0 auto; }
+    h1 { font-size: 20px; margin: 0 0 16px; }
+    form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    input, select { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; font: inherit; background: #fff; }
+    button { border: 0; border-radius: 6px; padding: 8px 14px; background: #2563eb; color: #fff; cursor: pointer; font: inherit; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: 8px; overflow: auto; min-height: 120px; white-space: pre-wrap; }
+    .error { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Nginx Manager</h1>
+    <button id="refresh" type="button">刷新服务列表</button>
+    <form id="control">
+      <input id="name" placeholder="服务名，例如 nginx" required pattern="[A-Za-z0-9_.@-]{1,128}">
+      <select id="action">
+        <option value="restart">restart</option>
+        <option value="start">start</option>
+        <option value="stop">stop</option>
+        <option value="reload">reload</option>
+      </select>
+      <button type="submit">执行（需确认）</button>
+    </form>
+    <p id="status" class="error"></p>
+    <pre id="out">—</pre>
+  </main>
+  <script src="/static/plugin-bridge.js"></script>
+  <script>
+    const out = document.getElementById("out");
+    const status = document.getElementById("status");
+    async function refresh() {
+      status.textContent = "";
+      out.textContent = "加载中…";
+      try {
+        const result = await NexPanel.invoke("list_services", {});
+        out.textContent = JSON.stringify(result.data, null, 2);
+      } catch (err) { out.textContent = "错误: " + err.message; }
+    }
+    document.getElementById("refresh").addEventListener("click", refresh);
+    document.getElementById("control").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const name = document.getElementById("name").value;
+      const action = document.getElementById("action").value;
+      if (!confirm("确认对服务 " + name + " 执行 " + action + "？")) return;
+      status.textContent = "";
+      try {
+        const result = await NexPanel.invoke("control_service", { name, action });
+        out.textContent = JSON.stringify(result.data, null, 2);
+      } catch (err) { status.textContent = "错误: " + err.message; }
+    });
+    refresh();
+  </script>
+</body>
+</html>

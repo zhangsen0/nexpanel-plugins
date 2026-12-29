@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>文件管理 · NexPanel</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="/static/plugin-bridge.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="page-head">
+      <div class="head-text">
+        <h1>文件管理</h1>
+        <p>浏览授权目录、预览与编辑文本文件、创建目录、重命名和删除文件。所有路径由核心校验，并限制在已授权的根目录内。</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn" id="refresh-btn" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg>
+          <span>刷新</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="fm-top">
+      <nav class="breadcrumb" id="breadcrumb" aria-label="当前路径"></nav>
+      <div class="fm-toolbar">
+        <div class="fm-path">
+          <input class="input" id="path-input" type="text" spellcheck="false" autocomplete="off" placeholder="输入路径后按 Enter 前往" aria-label="当前路径">
+          <button class="btn" id="go-btn" type="button">前往</button>
+        </div>
+        <div class="fm-search">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+          <input class="input" id="filter-input" type="search" autocomplete="off" placeholder="筛选当前目录…" aria-label="筛选当前目录">
+        </div>
+        <button class="btn primary" id="mkdir-btn" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span>新建文件夹</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="error-slot"></div>
+
+    <div id="list-slot">
+      <div class="loading"><span class="spinner" aria-hidden="true"></span><span>正在读取目录…</span></div>
+    </div>
+
+    <p class="foot-note" id="updated-at" role="status"></p>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>

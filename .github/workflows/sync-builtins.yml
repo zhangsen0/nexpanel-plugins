@@ -1,0 +1,66 @@
+name: Sync builtin plugins to core
+
+on:
+  workflow_dispatch:
+    inputs:
+      core_ref:
+        description: Core repository branch/ref to target
+        required: false
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.x"
+          cache: false
+      - name: Install pinned NexPanel CLI
+        run: ./scripts/get-nexpanel.sh
+      - name: Checkout core repository
+        uses: actions/checkout@v4
+        with:
+          repository: zhangsen0/nexpanel
+          ref: ${{ inputs.core_ref }}
+          token: ${{ secrets.NEXPANEL_CORE_SYNC_TOKEN }}
+          path: core
+      - name: Synchronize builtin snapshot
+        run: ./scripts/sync-builtins.sh "$GITHUB_WORKSPACE/core"
+      - name: Verify core tests after sync
+        run: |
+          cd core
+          go test ./...
+          go vet ./...
+      - name: Open sync pull request
+        env:
+          GH_TOKEN: ${{ secrets.NEXPANEL_CORE_SYNC_TOKEN }}
+          CORE_SYNC_TOKEN: ${{ secrets.NEXPANEL_CORE_SYNC_TOKEN }}
+        run: |
+          set -eu
+          if [ -z "$CORE_SYNC_TOKEN" ]; then
+            echo "NEXPANEL_CORE_SYNC_TOKEN secret is required" >&2
+            exit 1
+          fi
+          cd core
+          if git diff --quiet -- builtin-plugins; then
+            echo "builtin snapshot already up to date"
+            exit 0
+          fi
+          branch="plugin-sync/builtins-${GITHUB_RUN_ID}"
+          git config user.name "NexPanel Sync Bot"
+          git config user.email "nexpanel-sync@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add builtin-plugins
+          git commit -m "Sync builtin plugin snapshot from nexpanel-plugins"
+          git push origin "HEAD:$branch"
+          gh pr create \
+            --repo zhangsen0/nexpanel \
+            --base "${{ inputs.core_ref }}" \
+            --head "$branch" \
+            --title "Sync builtin plugins from nexpanel-plugins" \
+            --body "Automated snapshot sync. Core tests passed in the workflow before this PR was opened. Source of truth: https://github.com/zhangsen0/nexpanel-plugins"

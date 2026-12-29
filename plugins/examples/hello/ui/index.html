@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hello</title>
+  <style>
+    body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; color: #1f2937; background: #f8fafc; }
+    main { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    p { color: #64748b; margin: 0 0 16px; }
+    button { border: 0; border-radius: 6px; padding: 8px 14px; background: #2563eb; color: #fff; cursor: pointer; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: 8px; overflow: auto; min-height: 80px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Hello</h1>
+    <p>这是由 NexPanel SDK hello 模板生成的插件页面。</p>
+    <button id="run" type="button">调用 hello</button>
+    <pre id="out">尚未调用</pre>
+  </main>
+  <script src="/static/plugin-bridge.js"></script>
+  <script>
+    const out = document.getElementById("out");
+    async function run() {
+      out.textContent = "加载中…";
+      try {
+        const result = await NexPanel.invoke("hello", {});
+        out.textContent = JSON.stringify(result.data, null, 2);
+      } catch (err) {
+        out.textContent = "错误: " + err.message;
+      }
+    }
+    document.getElementById("run").addEventListener("click", run);
+    run();
+  </script>
+</body>
+</html>

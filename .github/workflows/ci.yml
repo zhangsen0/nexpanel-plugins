@@ -1,0 +1,27 @@
+name: Plugins CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned NexPanel CLI
+        run: ./scripts/get-nexpanel.sh
+      - name: Check IDs, compile, validate and test all plugins
+        run: ./scripts/check-all.sh
+      - name: Upload package artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-packages
+          path: dist/packages/*.nxp
+          if-no-files-found: error
+          retention-days: 7
