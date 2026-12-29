@@ -167,7 +167,7 @@ CI 工具链固定为 `.nexpanel-toolchain` 中的核心 CLI 版本与 SHA-256�
 - 将核心仓库 `examples/` 中的 nginx-manager、scheduled-backup 迁入本仓库；
 - 将 5 个 `core.*` 内置插件源码迁入 `plugins/core/`，核心只保留同步快照；
 - 建立全量 CI、发布脚本、内置同步脚本和市场记录草稿脚本；
-- 旧示例仓库保留为归档/只读或重定向到本仓库，不再作为维护入口。
+- 旧示例仓库 `nexpanel-plugin-hello` 已删除；其源码、标签和发布包均已迁移/改指向本仓库，不再保留第二个维护入口。
 
 ## 10. 后续路线
 
