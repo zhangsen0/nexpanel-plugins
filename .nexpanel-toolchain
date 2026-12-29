@@ -1,4 +1,4 @@
 # Pinned build-time toolchain. Update this file when moving to a new core CLI.
 NEXPANEL_VERSION=0.1.0
-NEXPANEL_CLI_LINUX_AMD64_SHA256=4393bdb6d846759f5a1a342c15e54851861613749f5711f14454e00c74af3038
+NEXPANEL_CLI_LINUX_AMD64_SHA256=9f53090b43f5f7115cf5091e0adcd57ec07d3470fac46fca1d7dd9e21d222dda
 NEXPANEL_RELEASE_URL=https://github.com/zhangsen0/nexpanel/releases/tag/v0.1.0
