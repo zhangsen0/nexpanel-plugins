@@ -6,7 +6,7 @@
 
 - 官方业务插件放在对应 category，例如 `plugins/web/nginx-manager`；
 - 示例放在 `plugins/examples/`；
-- 内置插件只能放在 `plugins/core/`，ID 必须 `core.*`；
+- 官方插件只能放在 `plugins/core/`，ID 必须 `core.*`，通过官方市场发布；
 - ID 建议 `web.nginx-manager`、`database.mysql-manager`；
 - 不得与已有插件 ID、路由或分组命名空间冲突。
 

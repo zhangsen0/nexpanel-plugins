@@ -5,8 +5,8 @@
 用一个仓库维护所有 NexPanel 插件源码，解决以下问题：
 
 - 插件源码分散在多个仓库时，发布流程、CI、签名和模板容易分叉；
-- 内置插件与市场插件需要共用同一套 SDK、manifest 和 NVM ABI；
-- 核心仓库只需要保留离线运行所需的**生成快照**，不再作为源码第二维护点；
+- 官方插件与第三方市场插件共用同一套 SDK、manifest 和 NVM ABI；
+- 核心仓库不嵌入生产插件，全部插件通过市场独立发布和更新；
 - 市场仓库只做静态元数据与签名，不承载业务源码。
 
 这不是把插件变成不可拆分的整体：每个插件仍有独立版本、独立发布标签、
@@ -16,14 +16,14 @@
 
 ```text
 zhangsen0/nexpanel-plugins    所有插件源码 + 开发工具 + 发布工作流（唯一事实来源）
-zhangsen0/nexpanel            核心、SDK、内置插件离线快照（由同步脚本生成）
+zhangsen0/nexpanel            核心、SDK，以及仅用于测试的插件夹具快照
 zhangsen0/nexpanel-market     静态索引、插件记录、签名、包镜像/发布引用（无服务、无数据库）
 ```
 
 关键规则：
 
-- `plugins/core/` 是内置插件源码的唯一维护位置；
-- 核心仓库的 `builtin-plugins/` 只放运行所需的同步产物，允许被同步脚本整体覆盖；
+- `plugins/core/` 是官方插件源码的唯一维护位置；
+- 核心生产二进制不加载 `builtin-plugins/`；该目录仅为测试夹具，允许被同步脚本覆盖；
 - 市场仓库不提交插件 `source/`，只提交 `index.json`、`plugins/<id>.json`、
   `signatures/` 和必要的包镜像/发布引用；
 - 仓库之间不建立运行时 RPC，不运行插件市场服务。
@@ -32,7 +32,7 @@ zhangsen0/nexpanel-market     静态索引、插件记录、签名、包镜像/�
 
 ```text
 plugins/
-  core/           随核心离线嵌入的插件，ID 必须以 core. 开头
+  core/           官方市场插件，ID 必须以 core. 开头
   examples/       示例插件，ID 使用 example.<slug>
   web/            后续官方网站相关插件，ID 建议 web.<slug>
   database/       数据库插件，ID 建议 database.<slug>
@@ -76,7 +76,7 @@ plugins/<category>/<directory>/
 - 标签格式：`<plugin-id>-v<version>`，例如 `example.hello-v1.0.0`；
 - 产物命名：`<plugin-id>-<version>.nxp`，包签名：`<plugin-id>-<version>.sig`；
 - 不使用全仓库统一版本号，避免一个插件升级迫使其他插件重发；
-- 内置插件可以随核心同步升级，但同步时仍保留独立版本；
+- 官方插件也通过官方市场独立升级，不随核心版本锁定；
 - 破坏 ABI、增加权限、改变菜单路由或改变默认行为必须升级版本。
 
 发布时由 `release.yml` 或受保护的本地发布环境完成：
@@ -108,33 +108,24 @@ plugins/<category>/<directory>/
 私钥由发布环境离线/受保护保存。正式生产前由维护者执行密钥轮换和
 公钥固定，不要在仓库历史中搜索私钥。
 
-## 6. 内置插件同步到核心
+## 6. 测试夹具同步（非运行时嵌入）
 
-`core.*` 插件需要随核心二进制离线可用，因此需要同步：
+核心生产二进制不嵌入插件，`core.*` 官方插件通过官方市场发布。核心仓库
+`builtin-plugins/` 只是为了单元/集成测试保留的夹具快照，可用以下命令刷新：
 
 ```bash
 ./scripts/sync-builtins.sh ../nexpanel
 ```
 
-同步脚本会：
+同步脚本只做测试夹具同步：
 
 1. 对每个 `plugins/core/*` 执行 `plugin test --builtin` 和 release build；
-2. 清空核心仓库对应 `builtin-plugins/<short-name>/` 下的旧快照；
-3. 复制 `plugin.json`、`module.nvm`、`source/`、`ui/`、`assets/`、`README.md`；
-4. 保留核心仓库的 `builtin-plugins/embed.go`；
-5. 由核心仓库 CI 运行 Go 测试、NVM 校验和内置插件加载测试。
+2. 覆盖核心仓库对应 `builtin-plugins/<short-name>/` 下的测试夹具；
+3. 不修改发布二进制、不生成核心发布资产，也不是插件的生产更新通道。
 
-同步规则：
-
-- 核心快照只允许由脚本生成，手工修改必须在插件仓库修改后重新同步；
-- 同步失败时保留核心旧快照，不删除当前可运行版本；
-- 快照 PR 必须记录插件版本、包哈希和同步提交；
-- 核心仓库的 ABI/入口变化必须先经过 schema/ADR，再由插件仓库适配；
-- 同步 PR 与市场发布 PR 分开审核，避免“源码、包、市场元数据”一次变更跨越
-  过多信任边界。
-
-`.github/workflows/sync-builtins.yml` 提供手动触发入口；需要
-`NEXPANEL_CORE_SYNC_TOKEN` 才能向核心仓库推送同步分支。
+`.github/workflows/sync-builtins.yml` 仅用于手动同步测试夹具；插件版本更新
+以插件仓库标签、官方市场记录和面板市场更新为准。生产更新不会因核心升级
+而自动替换已安装插件。
 
 ## 7. 门禁
 
@@ -165,8 +156,8 @@ CI 工具链固定为 `.nexpanel-toolchain` 中的核心 CLI 版本与 SHA-256�
 
 - 将原先分散的 `nexpanel-plugin-hello` 示例迁入 `plugins/examples/hello`；
 - 将核心仓库 `examples/` 中的 nginx-manager、scheduled-backup 迁入本仓库；
-- 将 5 个 `core.*` 内置插件源码迁入 `plugins/core/`，核心只保留同步快照；
-- 建立全量 CI、发布脚本、内置同步脚本和市场记录草稿脚本；
+- 将官方插件源码统一迁入 `plugins/core/`；核心只保留测试夹具；
+- 建立全量 CI、发布脚本、测试夹具同步脚本和市场记录草稿脚本；
 - 旧示例仓库 `nexpanel-plugin-hello` 已删除；其源码、标签和发布包均已迁移/改指向本仓库，不再保留第二个维护入口。
 
 ## 10. 后续路线

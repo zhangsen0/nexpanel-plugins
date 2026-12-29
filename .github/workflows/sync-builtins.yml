@@ -1,4 +1,4 @@
-name: Sync builtin plugins to core
+name: Sync test plugin fixtures to core
 
 on:
   workflow_dispatch:
@@ -48,7 +48,7 @@ jobs:
           fi
           cd core
           if git diff --quiet -- builtin-plugins; then
-            echo "builtin snapshot already up to date"
+            echo "test fixture snapshot already up to date"
             exit 0
           fi
           branch="plugin-sync/builtins-${GITHUB_RUN_ID}"
@@ -56,11 +56,11 @@ jobs:
           git config user.email "nexpanel-sync@users.noreply.github.com"
           git checkout -b "$branch"
           git add builtin-plugins
-          git commit -m "Sync builtin plugin snapshot from nexpanel-plugins"
+          git commit -m "Sync test plugin fixture snapshot from nexpanel-plugins"
           git push origin "HEAD:$branch"
           gh pr create \
             --repo zhangsen0/nexpanel \
             --base "${{ inputs.core_ref }}" \
             --head "$branch" \
-            --title "Sync builtin plugins from nexpanel-plugins" \
-            --body "Automated snapshot sync. Core tests passed in the workflow before this PR was opened. Source of truth: https://github.com/zhangsen0/nexpanel-plugins"
+            --title "Sync test plugin fixtures from nexpanel-plugins" \
+            --body "Automated test-fixture sync only; production binaries do not embed plugins. Source of truth: https://github.com/zhangsen0/nexpanel-plugins"
