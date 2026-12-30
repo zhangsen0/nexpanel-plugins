@@ -7,6 +7,21 @@
   "repository": "https://github.com/zhangsen0/nexpanel-plugins",
   "versions": [
     {
+      "version": "1.1.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/database.redis-manager-v1.1.0/database.redis-manager-1.1.0.nxp",
+      "size_bytes": 12978,
+      "sha256": "4fcc76ab78c86bb83607bf4969d9bb10f3c02c8a070f20811abb58db974a8299",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/database.redis-manager-v1.1.0/database.redis-manager-1.1.0.sig",
+      "key_id": "nexpanel-2026"
+    },
+    {
       "version": "1.0.0",
       "channel": "stable",
       "min_core_version": "0.1.0",
