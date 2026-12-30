@@ -2,10 +2,26 @@
   "schema_version": 1,
   "id": "core.plugin-center",
   "name": "插件中心",
-  "description": "插件市场、已安装插件、市场源与安装/更新/回滚",
+  "description": "插件市场、已安装插件、市场源与安装/更新/回滚/卸载",
   "author": "NexPanel",
   "repository": "https://github.com/zhangsen0/nexpanel-plugins",
   "versions": [
+    {
+      "version": "1.0.1",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/core.plugin-center-v1.0.1/core.plugin-center-1.0.1.nxp",
+      "size_bytes": 19737,
+      "sha256": "f749802e1b7044c5206422aca7fae1c0efe360a104138722d98c7c88a405b5c4",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/core.plugin-center-v1.0.1/core.plugin-center-1.0.1.sig",
+      "key_id": "nexpanel-2026"
+    },
     {
       "version": "1.0.0",
       "channel": "stable",
