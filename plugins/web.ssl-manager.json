@@ -7,6 +7,22 @@
   "repository": "https://github.com/zhangsen0/nexpanel-plugins",
   "versions": [
     {
+      "version": "1.1.1",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/web.ssl-manager-v1.1.1/web.ssl-manager-1.1.1.nxp",
+      "size_bytes": 19340,
+      "sha256": "77b73b4e207a9aa70cbd1128a191b73db3f76fbdc89de2539e3fabbcabcb8139",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/web.ssl-manager-v1.1.1/web.ssl-manager-1.1.1.sig",
+      "key_id": "nexpanel-2026"
+    },
+    {
       "version": "1.1.0",
       "channel": "stable",
       "min_core_version": "0.1.0",
