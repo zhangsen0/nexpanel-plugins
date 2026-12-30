@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "security.firewall-manager",
   "name": "防火墙管理",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "查看系统防火墙状态与规则，编辑并应用规则集；变更进入待确认状态，需在窗口内显式确认或立即回滚，防止失联。",
   "vendor": "NexPanel",
   "api_version": "1",

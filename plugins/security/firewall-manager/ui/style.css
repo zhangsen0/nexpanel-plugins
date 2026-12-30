@@ -115,3 +115,8 @@ td.actions { white-space: nowrap; text-align: right; }
   .page-head h1 { font-size: 18px; }
   .modal { padding: 12px; }
 }
+
+/* Batch rule operations */
+.batch-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card-2); }
+.batch-count { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.rule-check { width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; vertical-align: middle; }

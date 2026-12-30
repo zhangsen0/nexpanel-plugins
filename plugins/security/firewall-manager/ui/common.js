@@ -196,11 +196,16 @@
   U.input = function (attrs) { return U.h("input", Object.assign({ class: "input", autocomplete: "off" }, attrs || {})); };
   U.textarea = function (attrs) { return U.h("textarea", Object.assign({ class: "textarea" }, attrs || {})); };
   U.select = function (options, attrs) {
-    var s = U.h("select", Object.assign({ class: "select" }, attrs || {}));
+    attrs = attrs || {};
+    var initial = attrs.value;
+    var rest = Object.assign({}, attrs);
+    delete rest.value;
+    var s = U.h("select", Object.assign({ class: "select" }, rest));
     (options || []).forEach(function (o) {
       var val = typeof o === "object" ? o.value : o, label = typeof o === "object" ? o.label : String(o);
       s.appendChild(U.h("option", { value: val, text: label }));
     });
+    if (initial !== undefined && initial !== null) s.value = initial;
     return s;
   };
   U.badge = function (text, tone) { return U.h("span", { class: "badge " + (tone || ""), text: text }); };
@@ -227,7 +232,7 @@
       });
       tbody.appendChild(t);
     });
-    wrap.appendChild(thead); wrap.appendChild(tbody);
+    wrap.appendChild(U.h("table", null, thead, tbody));
     return wrap;
   };
 
