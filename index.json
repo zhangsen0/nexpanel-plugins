@@ -2,7 +2,7 @@
   "schema_version": 1,
   "market_id": "official",
   "name": "NexPanel Official Market",
-  "generated_at": "2026-12-30T04:14:47Z",
+  "generated_at": "2026-12-30T04:15:18Z",
   "categories": "categories.json",
   "plugins": [
     {
@@ -17,7 +17,7 @@
       "name": "容器管理",
       "category": "containers",
       "record": "plugins/containers.manager.json",
-      "latest_stable": "1.0.0"
+      "latest_stable": "1.1.0"
     },
     {
       "id": "core.backup-service",
