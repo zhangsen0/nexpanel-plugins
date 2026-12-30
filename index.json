@@ -2,7 +2,7 @@
   "schema_version": 1,
   "market_id": "official",
   "name": "NexPanel Official Market",
-  "generated_at": "2026-12-30T03:39:56Z",
+  "generated_at": "2026-12-30T03:40:49Z",
   "categories": "categories.json",
   "plugins": [
     {
@@ -157,6 +157,13 @@
       "name": "DNS 解析管理",
       "category": "network",
       "record": "plugins/network.dns-manager.json",
+      "latest_stable": "1.0.0"
+    },
+    {
+      "id": "security.firewall-manager",
+      "name": "防火墙管理",
+      "category": "security",
+      "record": "plugins/security.firewall-manager.json",
       "latest_stable": "1.0.0"
     },
     {

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "security.firewall-manager",
+  "name": "防火墙管理",
+  "description": "查看系统防火墙状态与规则，编辑并应用规则集；变更进入待确认状态，需在窗口内显式确认或立即回滚，防止失联。",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/security.firewall-manager-v1.0.0/security.firewall-manager-1.0.0.nxp",
+      "size_bytes": 15207,
+      "sha256": "3445162a99c938c3374c2d57fad0766a31f4c3c209a6e3ba5b354871a9303bb3",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/security.firewall-manager-v1.0.0/security.firewall-manager-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}
