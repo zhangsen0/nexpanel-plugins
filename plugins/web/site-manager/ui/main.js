@@ -34,6 +34,7 @@
       S.tab = id;
       showTab(id);
     });
+    loadSites();
   }
   function reloadCurrent() { if (S.tab === "sites") loadSites(); else if (S.tab === "files") loadFiles(S.path); else loadServices(); }
 
