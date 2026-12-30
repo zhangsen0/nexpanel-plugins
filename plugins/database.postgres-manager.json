@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "database.postgres-manager",
+  "name": "PostgreSQL 管理",
+  "description": "通过官方 database-service Provider 连接 PostgreSQL，查看数据库、表、用户并执行经确认的 SQL。",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/database.postgres-manager-v1.0.0/database.postgres-manager-1.0.0.nxp",
+      "size_bytes": 17399,
+      "sha256": "4e2ea30cea359e384e2a8e1ac7e28b7574dc867c19b2cb4ff892ed0cdb8d0358",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/database.postgres-manager-v1.0.0/database.postgres-manager-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}
