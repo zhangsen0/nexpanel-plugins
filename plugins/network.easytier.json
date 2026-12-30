@@ -2,10 +2,25 @@
   "schema_version": 1,
   "id": "network.easytier",
   "name": "EasyTier 组网",
-  "description": "管理 EasyTier 去中心组网节点：创建与编辑实例配置、控制服务启停与重启、检测真实运行状态、自动避让端口冲突，支持私有组网、白名单/公共共享中继与出口节点。",
+  "description": "管理 EasyTier 去中心组网节点：创建、编辑与删除实例配置，控制服务启停与重启，检测真实运行状态并自动避让端口冲突，支持私有组网、白名单/公共共享中继与出口节点。",
   "author": "NexPanel",
   "repository": "https://github.com/zhangsen0/nexpanel-plugins",
   "versions": [
+    {
+      "version": "1.0.2",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/network.easytier-v1.0.2/network.easytier-1.0.2.nxp",
+      "size_bytes": 29039,
+      "sha256": "e5a7fd206ebf34218daef9a899da448efd862a9663b834ea2153cba43b8e91cb",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/network.easytier-v1.0.2/network.easytier-1.0.2.sig",
+      "key_id": "nexpanel-2026"
+    },
     {
       "version": "1.0.1",
       "channel": "stable",
