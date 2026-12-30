@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "network.easytier",
   "name": "EasyTier 组网",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "管理 EasyTier 去中心组网节点：创建、编辑与删除实例配置，控制服务启停与重启，检测真实运行状态并自动避让端口冲突，支持私有组网、白名单/公共共享中继与出口节点。",
   "vendor": "NexPanel",
   "api_version": "1",
@@ -21,12 +21,6 @@
   "ui": {
     "entry": "ui/index.html",
     "navigation": {
-      "group": {
-        "id": "plugin.network.easytier",
-        "title": "EasyTier 组网",
-        "icon": "network",
-        "order": 160
-      },
       "items": [
         {
           "id": "easytier",
@@ -38,7 +32,13 @@
             "system.service.read"
           ]
         }
-      ]
+      ],
+      "group": {
+        "id": "plugin.network.easytier",
+        "title": "网络管理",
+        "icon": "network",
+        "order": 120
+      }
     },
     "routes": [
       "easytier"
