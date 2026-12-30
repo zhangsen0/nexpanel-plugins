@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "monitor.metrics-center",
+  "name": "服务器监控增强",
+  "description": "基于 system.metrics/disk/process/network 快照的采样、低频历史环、阈值告警与后台采样任务；快照轮询，不是实时流。",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/monitor.metrics-center-v1.0.0/monitor.metrics-center-1.0.0.nxp",
+      "size_bytes": 24055,
+      "sha256": "362721cb52076b03a2218b578d5146d577f2fa3ee9e40bbc6d72c01495fda58f",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/monitor.metrics-center-v1.0.0/monitor.metrics-center-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}

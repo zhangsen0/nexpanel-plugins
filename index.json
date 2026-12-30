@@ -2,7 +2,7 @@
   "schema_version": 1,
   "market_id": "official",
   "name": "NexPanel Official Market",
-  "generated_at": "2026-12-30T03:34:14Z",
+  "generated_at": "2026-12-30T03:34:31Z",
   "categories": "categories.json",
   "plugins": [
     {
@@ -94,6 +94,13 @@
       "name": "Scheduled Backup",
       "category": "examples",
       "record": "plugins/example.scheduled-backup.json",
+      "latest_stable": "1.0.0"
+    },
+    {
+      "id": "monitor.metrics-center",
+      "name": "服务器监控增强",
+      "category": "monitor",
+      "record": "plugins/monitor.metrics-center.json",
       "latest_stable": "1.0.0"
     },
     {
