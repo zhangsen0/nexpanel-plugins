@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "deploy.git-deployer",
+  "name": "Git 项目部署",
+  "description": "从 GitHub 公开仓库下载分支/标签归档，经授权文件与官方 backup-service Provider 流式写入、校验并解压到目标目录（受插件单次输出上限约束）。",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/deploy.git-deployer-v1.0.0/deploy.git-deployer-1.0.0.nxp",
+      "size_bytes": 21044,
+      "sha256": "78c27495f01eea6c223c163e5854721ffaafeefe6f9cd369899bac7b4b103f4e",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/deploy.git-deployer-v1.0.0/deploy.git-deployer-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}

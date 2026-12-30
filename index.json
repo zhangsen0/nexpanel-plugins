@@ -2,7 +2,7 @@
   "schema_version": 1,
   "market_id": "official",
   "name": "NexPanel Official Market",
-  "generated_at": "2026-12-30T03:37:53Z",
+  "generated_at": "2026-12-30T03:38:25Z",
   "categories": "categories.json",
   "plugins": [
     {
@@ -101,6 +101,13 @@
       "name": "Redis / Valkey 服务状态",
       "category": "database",
       "record": "plugins/database.redis-manager.json",
+      "latest_stable": "1.0.0"
+    },
+    {
+      "id": "deploy.git-deployer",
+      "name": "Git 项目部署",
+      "category": "deploy",
+      "record": "plugins/deploy.git-deployer.json",
       "latest_stable": "1.0.0"
     },
     {
