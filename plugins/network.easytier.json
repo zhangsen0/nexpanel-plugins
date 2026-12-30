@@ -7,6 +7,21 @@
   "repository": "https://github.com/zhangsen0/nexpanel-plugins",
   "versions": [
     {
+      "version": "1.0.3",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/network.easytier-v1.0.3/network.easytier-1.0.3.nxp",
+      "size_bytes": 29050,
+      "sha256": "82087ff3c4a9dc83c9a04b442c6fed66a0669acd932372e176e3cd960f64e141",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/network.easytier-v1.0.3/network.easytier-1.0.3.sig",
+      "key_id": "nexpanel-2026"
+    },
+    {
       "version": "1.0.2",
       "channel": "stable",
       "min_core_version": "0.1.0",
