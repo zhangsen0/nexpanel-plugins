@@ -7,6 +7,21 @@
   "repository": "https://github.com/zhangsen0/nexpanel-plugins",
   "versions": [
     {
+      "version": "1.1.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/files.backup-manager-v1.1.0/files.backup-manager-1.1.0.nxp",
+      "size_bytes": 28986,
+      "sha256": "65735ae6744fc639d4ed84f3b6003f20c3c598f0d503914b1f894775a958767c",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/files.backup-manager-v1.1.0/files.backup-manager-1.1.0.sig",
+      "key_id": "nexpanel-2026"
+    },
+    {
       "version": "1.0.0",
       "channel": "stable",
       "min_core_version": "0.1.0",
