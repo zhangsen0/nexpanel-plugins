@@ -2,7 +2,7 @@
   "schema_version": 1,
   "market_id": "official",
   "name": "NexPanel Official Market",
-  "generated_at": "2026-12-30T03:34:31Z",
+  "generated_at": "2026-12-30T03:34:47Z",
   "categories": "categories.json",
   "plugins": [
     {
@@ -101,6 +101,13 @@
       "name": "服务器监控增强",
       "category": "monitor",
       "record": "plugins/monitor.metrics-center.json",
+      "latest_stable": "1.0.0"
+    },
+    {
+      "id": "web.php-manager",
+      "name": "PHP 多版本管理",
+      "category": "web",
+      "record": "plugins/web.php-manager.json",
       "latest_stable": "1.0.0"
     },
     {

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "web.php-manager",
+  "name": "PHP 多版本管理",
+  "description": "检测与安装 PHP / PHP-FPM 软件包，查看和管理 PHP-FPM 服务，编辑授权目录内的 php.ini 配置文件。",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/web.php-manager-v1.0.0/web.php-manager-1.0.0.nxp",
+      "size_bytes": 17281,
+      "sha256": "78d0b931109f4db1d0a32d4705ee928ee40a3a89c4f9dad935082ae085ca1187",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/web.php-manager-v1.0.0/web.php-manager-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}
