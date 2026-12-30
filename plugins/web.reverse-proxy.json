@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "web.reverse-proxy",
+  "name": "反向代理管理",
+  "description": "维护反向代理站点/上游/域名元数据，在授权目录内浏览编辑配置文件并查看/受控重载服务；无专用配置解析或语法校验能力。",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/web.reverse-proxy-v1.0.0/web.reverse-proxy-1.0.0.nxp",
+      "size_bytes": 19951,
+      "sha256": "fca381a3d69d1bce99c98775985bed16c42a71e6997885b8e912d0b53a66823c",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/web.reverse-proxy-v1.0.0/web.reverse-proxy-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}

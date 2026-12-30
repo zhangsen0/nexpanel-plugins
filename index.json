@@ -2,7 +2,7 @@
   "schema_version": 1,
   "market_id": "official",
   "name": "NexPanel Official Market",
-  "generated_at": "2026-12-30T03:43:08Z",
+  "generated_at": "2026-12-30T03:43:35Z",
   "categories": "categories.json",
   "plugins": [
     {
@@ -199,6 +199,13 @@
       "name": "PHP 多版本管理",
       "category": "web",
       "record": "plugins/web.php-manager.json",
+      "latest_stable": "1.0.0"
+    },
+    {
+      "id": "web.reverse-proxy",
+      "name": "反向代理管理",
+      "category": "web",
+      "record": "plugins/web.reverse-proxy.json",
       "latest_stable": "1.0.0"
     },
     {
