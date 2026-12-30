@@ -65,7 +65,7 @@
       if (!dest.value.trim()) { U.toast("请填写目标路径", "danger"); return; }
       run(ev.currentTarget, function () { return U.invoke("archive_create", { paths: list, destination: dest.value.trim(), format: fmt.value }); }, function (res) { S.results.archive = res; U.toast("归档已创建", "ok"); renderTab(); });
     } }, "创建归档")));
-    c1.appendChild(resultCard("archive", "创建归档"));
+    U.append(c1, [resultCard("archive", "创建归档")]);
     body.appendChild(c1);
 
     // 解压
@@ -83,7 +83,7 @@
         run(ev.currentTarget, function () { return U.invoke("archive_extract", args); }, function (res) { S.results.extract = res; U.toast("解压完成", "ok"); renderTab(); });
       });
     } }, "解压归档…")));
-    c2.appendChild(resultCard("extract", "解压归档"));
+    U.append(c2, [resultCard("extract", "解压归档")]);
     body.appendChild(c2);
 
     // 复制
@@ -101,7 +101,7 @@
         U.confirm({ title: "允许覆盖的复制", message: "已勾选允许覆盖，目标路径已有文件可能被替换。请确认操作。", details: JSON.stringify(args, null, 2), confirmText: "确认复制", danger: true, requireText: "OVERWRITE" }).then(function (ok) { if (ok) go(); });
       } else go();
     } }, "复制…")));
-    c3.appendChild(resultCard("copy", "复制"));
+    U.append(c3, [resultCard("copy", "复制")]);
     body.appendChild(c3);
 
     // 哈希
@@ -118,7 +118,7 @@
       c4.appendChild(h("div", { class: "row" }, h("span", { class: "mono", style: { wordBreak: "break-all" }, text: hr.result.hash }), h("button", { class: "btn sm", onclick: function () { U.copy(hr.result.hash); U.toast("已复制", "ok"); } }, "复制")));
       c4.appendChild(h("div", { class: "small muted", text: "算法：" + U.text(hr.result.algorithm) + " · 大小：" + (hr.result.size != null ? U.bytes(hr.result.size) : "—") }));
     }
-    c4.appendChild(resultCard("hash", "哈希"));
+    U.append(c4, [resultCard("hash", "哈希")]);
     body.appendChild(c4);
   }
   function renderStream(body) {
@@ -213,7 +213,7 @@
         }, function (res) { S.results.write = { ok: true, result: res }; U.toast("写入完成：" + res.bytes + " 字节", "ok"); renderTab(); });
       });
     } }, "写入文件…")));
-    c2.appendChild(resultCard("write", "写入"));
+    U.append(c2, [resultCard("write", "写入")]);
     body.appendChild(c2);
 
     // 传输链接
@@ -252,7 +252,7 @@
         ]),
         h("div", { class: "small muted", text: "插件不会也无法验证链接是否被成功使用；上传/下载结果请以目标文件实际状态或核心记录为准。" })));
     }
-    c3.appendChild(resultCard("transfer", "传输链接"));
+    U.append(c3, [resultCard("transfer", "传输链接")]);
     body.appendChild(c3);
   }
   function fmtExpiry(v) {

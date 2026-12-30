@@ -2,28 +2,65 @@
   "schema_version": 1,
   "id": "web.reverse-proxy",
   "name": "反向代理管理",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "维护反向代理站点/上游/域名元数据，在授权目录内浏览编辑配置文件并查看/受控重载服务；无专用配置解析或语法校验能力。",
   "vendor": "NexPanel",
   "api_version": "1",
   "min_core_version": "0.1.0",
-  "platforms": ["linux/amd64", "linux/arm64", "windows/amd64"],
+  "platforms": [
+    "linux/amd64",
+    "linux/arm64",
+    "windows/amd64"
+  ],
   "entrypoints": {
-    "list_sites": "list_sites", "save_site": "save_site", "delete_site": "delete_site",
-    "fs_list": "fs_list", "fs_stat": "fs_stat", "fs_read": "fs_read", "fs_write": "fs_write",
-    "services_list": "services_list", "service_control": "service_control"
+    "list_sites": "list_sites",
+    "save_site": "save_site",
+    "delete_site": "delete_site",
+    "fs_list": "fs_list",
+    "fs_stat": "fs_stat",
+    "fs_read": "fs_read",
+    "fs_write": "fs_write",
+    "services_list": "services_list",
+    "service_control": "service_control"
   },
   "ui": {
     "entry": "ui/index.html",
     "navigation": {
       "group_id": "web",
       "items": [
-        { "id": "reverse-proxy", "title": "反向代理管理", "icon": "globe", "route": "proxy", "order": 45,
-          "required_capabilities": ["filesystem.list", "filesystem.stat", "filesystem.read", "filesystem.write", "system.service.read", "system.service.control"] }
+        {
+          "id": "reverse-proxy",
+          "title": "反向代理管理",
+          "icon": "globe",
+          "route": "proxy",
+          "order": 45,
+          "required_capabilities": [
+            "filesystem.list",
+            "filesystem.stat",
+            "filesystem.read",
+            "filesystem.write",
+            "system.service.read",
+            "system.service.control"
+          ]
+        }
       ]
     },
-    "routes": ["proxy"]
+    "routes": [
+      "proxy"
+    ]
   },
-  "capabilities": ["filesystem.list", "filesystem.stat", "filesystem.read", "filesystem.write", "system.service.read", "system.service.control"],
-  "limits": { "memory_bytes": 4194304, "fuel_per_call": 1000000, "timeout_ms": 5000, "max_output_bytes": 1048576 }
+  "capabilities": [
+    "filesystem.list",
+    "filesystem.stat",
+    "filesystem.read",
+    "filesystem.write",
+    "system.service.read",
+    "system.service.control"
+  ],
+  "limits": {
+    "memory_bytes": 4194304,
+    "fuel_per_call": 1000000,
+    "timeout_ms": 5000,
+    "max_output_bytes": 1048576
+  }
 }

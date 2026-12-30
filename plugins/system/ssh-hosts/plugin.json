@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "id": "server.ssh-hosts",
-  "name": "SSH 主机清单",
-  "version": "1.0.0",
-  "description": "管理 SSH 主机的别名、地址、端口、用户、分组、环境与备注。仅保存非敏感元数据，不保存密码或私钥；当前核心不支持 WebSSH 会话或远程命令执行。",
+  "name": "WebSSH 网页终端与 SSH 主机",
+  "version": "1.1.0",
+  "description": "通过核心 ssh.session 原语提供真实 PTY + OpenSSH 交互式网页终端，并维护 SSH 主机连接元数据；密码/私钥仅用于当前会话，不写入存储。",
   "vendor": "NexPanel",
   "api_version": "1",
   "min_core_version": "0.1.0",
@@ -15,7 +15,12 @@
   "entrypoints": {
     "list": "list_hosts",
     "save": "save_host",
-    "delete": "delete_host"
+    "delete": "delete_host",
+    "ssh_open": "ssh_open",
+    "ssh_write": "ssh_write",
+    "ssh_read": "ssh_read",
+    "ssh_resize": "ssh_resize",
+    "ssh_close": "ssh_close"
   },
   "ui": {
     "entry": "ui/index.html",
@@ -23,17 +28,27 @@
       "group_id": "system",
       "items": [
         {
+          "id": "webssh",
+          "title": "WebSSH 网页终端",
+          "icon": "server",
+          "route": "terminal",
+          "order": 60
+        },
+        {
           "id": "ssh-hosts",
           "title": "SSH 主机清单",
           "icon": "server",
           "route": "hosts",
-          "order": 60
+          "order": 61
         }
       ]
     },
     "routes": [
+      "terminal",
       "hosts"
     ]
   },
-  "capabilities": []
+  "capabilities": [
+    "ssh.session"
+  ]
 }

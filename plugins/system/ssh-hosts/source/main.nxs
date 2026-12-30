@@ -1,4 +1,5 @@
-// SSH 主机清单：仅管理非敏感的主机连接元数据，不保存密码/私钥，也不执行任何 SSH 操作。
+// WebSSH 网页终端与 SSH 主机清单：主机清单仅保存非敏感连接元数据；
+// 交互式终端通过核心 ssh.session 能力建立真实 PTY + OpenSSH 会话，凭据不落盘。
 import panel.core
 
 fn blank_items() -> list {
@@ -60,4 +61,47 @@ export fn delete_host(args: map) -> Result {
     }
     if (deleted) { panel.storage.put("hosts", "items", items); }
     return {"ok": true, "deleted": deleted, "items": items};
+}
+
+export fn ssh_open(args: map) -> Result {
+    if (args.host == null || args.username == null) {
+        return {"ok": false, "error": "缺少 host 或 username"};
+    }
+    let a = {};
+    a["host"] = args.host;
+    a["username"] = args.username;
+    if (args.port != null) { a["port"] = args.port; }
+    if (args.password != null) { a["password"] = args.password; }
+    if (args.private_key != null) { a["private_key"] = args.private_key; }
+    if (args.passphrase != null) { a["passphrase"] = args.passphrase; }
+    if (args.cols != null) { a["cols"] = args.cols; }
+    if (args.rows != null) { a["rows"] = args.rows; }
+    panel.logs.write("info", "webssh session open", {"host": args.host, "username": args.username});
+    return panel.core.invoke("ssh.session", "open", a);
+}
+
+export fn ssh_write(args: map) -> Result {
+    if (args.session_id == null) { return {"ok": false, "error": "缺少 session_id"}; }
+    let a = {"session_id": args.session_id, "data": args.data};
+    if (args.encoding != null) { a["encoding"] = args.encoding; }
+    return panel.core.invoke("ssh.session", "write", a);
+}
+
+export fn ssh_read(args: map) -> Result {
+    if (args.session_id == null) { return {"ok": false, "error": "缺少 session_id"}; }
+    let a = {"session_id": args.session_id};
+    if (args.timeout_ms != null) { a["timeout_ms"] = args.timeout_ms; }
+    if (args.max_bytes != null) { a["max_bytes"] = args.max_bytes; }
+    return panel.core.invoke("ssh.session", "read", a);
+}
+
+export fn ssh_resize(args: map) -> Result {
+    if (args.session_id == null) { return {"ok": false, "error": "缺少 session_id"}; }
+    let a = {"session_id": args.session_id, "cols": args.cols, "rows": args.rows};
+    return panel.core.invoke("ssh.session", "resize", a);
+}
+
+export fn ssh_close(args: map) -> Result {
+    if (args.session_id == null) { return {"ok": false, "error": "缺少 session_id"}; }
+    return panel.core.invoke("ssh.session", "close", {"session_id": args.session_id});
 }

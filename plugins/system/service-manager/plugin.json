@@ -2,12 +2,16 @@
   "schema_version": 1,
   "id": "server.service-manager",
   "name": "服务管理",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "查看系统服务状态并按需启动、停止、重启或重载（高风险操作需逐个确认）。",
   "vendor": "NexPanel",
   "api_version": "1",
   "min_core_version": "0.1.0",
-  "platforms": ["linux/amd64", "linux/arm64", "windows/amd64"],
+  "platforms": [
+    "linux/amd64",
+    "linux/arm64",
+    "windows/amd64"
+  ],
   "entrypoints": {
     "list_services": "list_services",
     "control_service": "control_service",
@@ -18,12 +22,32 @@
     "navigation": {
       "group_id": "system",
       "items": [
-        { "id": "service-manager", "title": "服务管理", "icon": "settings", "route": "services", "order": 65,
-          "required_capabilities": ["system.service.read", "system.service.control"] }
+        {
+          "id": "service-manager",
+          "title": "服务管理",
+          "icon": "settings",
+          "route": "services",
+          "order": 65,
+          "required_capabilities": [
+            "system.service.read",
+            "system.service.control"
+          ]
+        }
       ]
     },
-    "routes": ["services"]
+    "routes": [
+      "services"
+    ]
   },
-  "capabilities": ["system.service.read", "system.service.control", "system.capabilities.read"],
-  "limits": { "memory_bytes": 4194304, "fuel_per_call": 1000000, "timeout_ms": 5000, "max_output_bytes": 1048576 }
+  "capabilities": [
+    "system.service.read",
+    "system.service.control",
+    "system.capabilities.read"
+  ],
+  "limits": {
+    "memory_bytes": 4194304,
+    "fuel_per_call": 1000000,
+    "timeout_ms": 5000,
+    "max_output_bytes": 1048576
+  }
 }

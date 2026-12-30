@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "network.dns-manager",
   "name": "DNS 解析管理",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "通过管理员预先配置的 HTTPS 出站 profile 调用白名单 DNS 服务商 API（当前内置 Cloudflare 适配器），管理解析记录与连接检查。",
   "vendor": "NexPanel",
   "api_version": "1",

@@ -2,31 +2,62 @@
   "schema_version": 1,
   "id": "web.php-manager",
   "name": "PHP 多版本管理",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "检测与安装 PHP / PHP-FPM 软件包，查看和管理 PHP-FPM 服务，编辑授权目录内的 php.ini 配置文件。",
   "vendor": "NexPanel",
   "api_version": "1",
   "min_core_version": "0.1.0",
-  "platforms": ["linux/amd64", "linux/arm64"],
+  "platforms": [
+    "linux/amd64",
+    "linux/arm64"
+  ],
   "entrypoints": {
-    "query_package": "query_package", "package_managers": "package_managers", "install_package": "install_package",
-    "list_services": "list_services", "control_service": "control_service",
-    "list_dir": "list_dir", "stat_path": "stat_path", "read_file": "read_file", "write_file": "write_file"
+    "query_package": "query_package",
+    "package_managers": "package_managers",
+    "install_package": "install_package",
+    "list_services": "list_services",
+    "control_service": "control_service",
+    "list_dir": "list_dir",
+    "stat_path": "stat_path",
+    "read_file": "read_file",
+    "write_file": "write_file"
   },
   "ui": {
     "entry": "ui/index.html",
     "navigation": {
       "group_id": "web",
       "items": [
-        { "id": "php-manager", "title": "PHP 多版本管理", "icon": "code", "route": "php", "order": 30,
-          "required_capabilities": ["package.query", "package.install"] }
+        {
+          "id": "php-manager",
+          "title": "PHP 多版本管理",
+          "icon": "code",
+          "route": "php",
+          "order": 30,
+          "required_capabilities": [
+            "package.query",
+            "package.install"
+          ]
+        }
       ]
     },
-    "routes": ["php"]
+    "routes": [
+      "php"
+    ]
   },
   "capabilities": [
-    "package.query", "package.install", "system.service.read", "system.service.control",
-    "filesystem.list", "filesystem.stat", "filesystem.read", "filesystem.write"
+    "package.query",
+    "package.install",
+    "system.service.read",
+    "system.service.control",
+    "filesystem.list",
+    "filesystem.stat",
+    "filesystem.read",
+    "filesystem.write"
   ],
-  "limits": { "memory_bytes": 4194304, "fuel_per_call": 1000000, "timeout_ms": 5000, "max_output_bytes": 1048576 }
+  "limits": {
+    "memory_bytes": 4194304,
+    "fuel_per_call": 1000000,
+    "timeout_ms": 5000,
+    "max_output_bytes": 1048576
+  }
 }

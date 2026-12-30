@@ -10,10 +10,10 @@
   function renderApp() {
     var app = U.id("app"); U.clear(app);
     app.appendChild(h("div", { class: "page-head" },
-      h("div", null, h("h1", { text: "日志中心" }), h("p", { text: "优先使用核心 logs.read；不可用时浏览管理员授权目录内的日志文件。" })),
+      h("div", null, h("h1", { text: "日志中心" }), h("p", { text: "通过核心 logs.read 查询面板/插件日志，也可浏览授权目录内的日志文件。" })),
       h("div", { class: "row" }, h("button", { class: "btn", onclick: function () { reloadCurrent(); } }, "刷新"))));
     app.appendChild(h("div", { class: "banner info", style: { marginBottom: "12px" } },
-      "本插件只通过 logs.read（若核心实现并授权）或 filesystem.list/stat/read 读取管理员授权 file roots 内的文件；不读取授权目录之外的日志，不提供全文索引或实时流。核心审计日志与其它插件日志仅在 logs.read 可用时才能查看。"));
+      "面板日志通过核心 logs.read 读取（支持来源/级别/关键词过滤与有界分页）；文件浏览通过 filesystem.list/stat/read 读取授权 file roots 内的文件。"));
     var tabs = U.tabs([
       { id: "panel", label: "面板日志（logs.read）", onShow: function () { S.tab = "panel"; renderTab(); if (!S.logs.loaded && !S.logs.busy) queryLogs(); } },
       { id: "files", label: "授权目录日志文件", onShow: function () { S.tab = "files"; renderTab(); if (!S.file.loaded && !S.file.busy) browseDir(S.file.dir); } }
@@ -43,12 +43,12 @@
     } }, "查询日志");
     body.appendChild(h("div", { class: "card stack", style: { marginBottom: "12px" } },
       h("div", { class: "row" }, src, lvl, q, lim, btn),
-      h("div", { class: "small muted", text: "该查询直接调用 logs.read；参数限定为 Schema 中的 source/level/query/limit。若核心未实现该能力或未授权，会在下方明确提示，不会伪造日志。" })));
+      h("div", { class: "small muted", text: "该查询直接调用核心 logs.read；参数为 source/level/query/limit，返回最近有界日志条目。" })));
     if (L.busy) { body.appendChild(h("div", { class: "card" }, h("div", { class: "empty", text: "读取中…" }))); return; }
     if (L.unsupported) {
       body.appendChild(h("div", { class: "banner warn", style: { marginBottom: "12px" } },
-        h("strong", { text: "logs.read 不可用：" }), L.error || "核心返回 UNSUPPORTED 或未授权。",
-        h("div", { style: { marginTop: "6px" } }, "当前无法查看核心审计日志或所有插件日志。可切换到「授权目录日志文件」浏览管理员授权目录内的日志文件；核心实现该能力并授权后刷新即可自动启用。")));
+        h("strong", { text: "logs.read 查询失败：" }), L.error || "请检查插件权限与用户角色。",
+        h("div", { style: { marginTop: "6px" } }, "可切换到「授权目录日志文件」浏览管理员授权目录内的日志文件，或刷新重试。")));
       return;
     }
     if (L.error) { body.appendChild(U.errorBox(L.error, queryLogs)); return; }
@@ -78,9 +78,7 @@
       L.busy = false; L.entries = U.list(res, ["entries", "items", "logs"]); renderTab();
     }).catch(function (e) {
       L.busy = false; L.entries = []; var msg = U.errText(e); L.error = msg;
-      L.unsupported = /UNSUPPORTED|不支持|not supported|未实现|PLUGIN_HOST_DENIED|CAPABILITY_DENIED/i.test(msg) && !/authorized|授权/i.test(msg);
-      // 明确区分未授权与未实现：未授权也给出降级提示，但文案说明原因
-      if (/CAPABILITY_DENIED/i.test(msg)) L.unsupported = false;
+      L.unsupported = /CAPABILITY_DENIED|PERMISSION_DENIED/i.test(msg);
       renderTab();
     });
   }

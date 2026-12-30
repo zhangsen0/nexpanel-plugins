@@ -2,27 +2,56 @@
   "schema_version": 1,
   "id": "web.ssl-manager",
   "name": "SSL 证书管理",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "管理证书文件记录、解析证书有效期与域名，并扫描授权目录内的证书文件。",
   "vendor": "NexPanel",
   "api_version": "1",
   "min_core_version": "0.1.0",
-  "platforms": ["linux/amd64", "linux/arm64", "windows/amd64"],
+  "platforms": [
+    "linux/amd64",
+    "linux/arm64",
+    "windows/amd64"
+  ],
   "entrypoints": {
-    "list_records": "list_records", "save_record": "save_record", "delete_record": "delete_record",
-    "list_dir": "list_dir", "read_cert": "read_cert", "write_cert": "write_cert", "stat_path": "stat_path"
+    "list_records": "list_records",
+    "save_record": "save_record",
+    "delete_record": "delete_record",
+    "list_dir": "list_dir",
+    "read_cert": "read_cert",
+    "write_cert": "write_cert",
+    "stat_path": "stat_path"
   },
   "ui": {
     "entry": "ui/index.html",
     "navigation": {
       "group_id": "web",
       "items": [
-        { "id": "ssl-manager", "title": "SSL 证书管理", "icon": "lock", "route": "certs", "order": 20,
-          "required_capabilities": ["filesystem.read"] }
+        {
+          "id": "ssl-manager",
+          "title": "SSL 证书管理",
+          "icon": "lock",
+          "route": "certs",
+          "order": 20,
+          "required_capabilities": [
+            "filesystem.read"
+          ]
+        }
       ]
     },
-    "routes": ["certs"]
+    "routes": [
+      "certs"
+    ]
   },
-  "capabilities": ["filesystem.list", "filesystem.stat", "filesystem.read", "filesystem.write"],
-  "limits": { "memory_bytes": 4194304, "fuel_per_call": 1000000, "timeout_ms": 5000, "max_output_bytes": 1048576 }
+  "capabilities": [
+    "filesystem.list",
+    "filesystem.stat",
+    "filesystem.read",
+    "filesystem.write"
+  ],
+  "limits": {
+    "memory_bytes": 4194304,
+    "fuel_per_call": 1000000,
+    "timeout_ms": 5000,
+    "max_output_bytes": 1048576
+  }
 }

@@ -1,4 +1,4 @@
-// 日志中心：logs.read（可能存在但核心未实现，需由 UI 优雅降级）
+// 日志中心：通过核心 logs.read 读取面板与插件结构化日志（有界分页与过滤）
 // + 管理员授权 file roots 内的日志文件浏览、stat 与分段读取。
 import panel.core
 

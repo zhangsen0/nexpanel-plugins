@@ -2,39 +2,95 @@
   "schema_version": 1,
   "id": "files.backup-manager",
   "name": "备份管理增强",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "备份归档/解压/复制/哈希/分块流读写/传输链接与备份计划任务；仅消费官方 backup.* 能力，不托管凭据，不自动删除旧备份。",
   "vendor": "NexPanel",
   "api_version": "1",
   "min_core_version": "0.1.0",
-  "platforms": ["linux/amd64", "linux/arm64"],
+  "platforms": [
+    "linux/amd64",
+    "linux/arm64"
+  ],
   "entrypoints": {
-    "archive_create": "archive_create", "archive_extract": "archive_extract",
-    "copy_path": "copy_path", "hash_path": "hash_path",
-    "stream_open_read": "stream_open_read", "stream_read": "stream_read", "stream_close": "stream_close",
-    "stream_open_write": "stream_open_write", "stream_write": "stream_write",
-    "transfer_download": "transfer_download", "transfer_upload": "transfer_upload",
-    "get_data": "get_data", "save_plan": "save_plan", "delete_plan": "delete_plan",
-    "run_plan": "run_plan", "enqueue_plan": "enqueue_plan", "delete_record": "delete_record", "list_tasks": "list_tasks"
+    "archive_create": "archive_create",
+    "archive_extract": "archive_extract",
+    "copy_path": "copy_path",
+    "hash_path": "hash_path",
+    "stream_open_read": "stream_open_read",
+    "stream_read": "stream_read",
+    "stream_close": "stream_close",
+    "stream_open_write": "stream_open_write",
+    "stream_write": "stream_write",
+    "transfer_download": "transfer_download",
+    "transfer_upload": "transfer_upload",
+    "get_data": "get_data",
+    "save_plan": "save_plan",
+    "delete_plan": "delete_plan",
+    "run_plan": "run_plan",
+    "enqueue_plan": "enqueue_plan",
+    "delete_record": "delete_record",
+    "list_tasks": "list_tasks"
   },
   "ui": {
     "entry": "ui/index.html",
     "navigation": {
       "group_id": "files",
       "items": [
-        { "id": "backup-manager", "title": "备份管理增强", "icon": "backup", "route": "backup", "order": 30,
-          "required_capabilities": ["backup.stream", "backup.archive", "backup.transfer", "backup.copy", "backup.hash", "tasks.read"] }
+        {
+          "id": "backup-manager",
+          "title": "备份管理增强",
+          "icon": "backup",
+          "route": "backup",
+          "order": 30,
+          "required_capabilities": [
+            "backup.stream",
+            "backup.archive",
+            "backup.transfer",
+            "backup.copy",
+            "backup.hash",
+            "tasks.read"
+          ]
+        }
       ]
     },
-    "routes": ["backup"]
+    "routes": [
+      "backup"
+    ]
   },
-  "capabilities": ["backup.stream", "backup.archive", "backup.transfer", "backup.copy", "backup.hash", "tasks.read"],
-  "requires": [
-    { "capability": "backup.stream", "version": "1.0.0" },
-    { "capability": "backup.archive", "version": "1.0.0" },
-    { "capability": "backup.transfer", "version": "1.0.0" },
-    { "capability": "backup.copy", "version": "1.0.0" },
-    { "capability": "backup.hash", "version": "1.0.0" }
+  "capabilities": [
+    "backup.stream",
+    "backup.archive",
+    "backup.transfer",
+    "backup.copy",
+    "backup.hash",
+    "tasks.read"
   ],
-  "limits": { "memory_bytes": 4194304, "fuel_per_call": 1000000, "timeout_ms": 5000, "max_output_bytes": 1048576 }
+  "requires": [
+    {
+      "capability": "backup.stream",
+      "version": "1.0.0"
+    },
+    {
+      "capability": "backup.archive",
+      "version": "1.0.0"
+    },
+    {
+      "capability": "backup.transfer",
+      "version": "1.0.0"
+    },
+    {
+      "capability": "backup.copy",
+      "version": "1.0.0"
+    },
+    {
+      "capability": "backup.hash",
+      "version": "1.0.0"
+    }
+  ],
+  "limits": {
+    "memory_bytes": 4194304,
+    "fuel_per_call": 1000000,
+    "timeout_ms": 5000,
+    "max_output_bytes": 1048576
+  }
 }

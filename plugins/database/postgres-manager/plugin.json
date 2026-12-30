@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "database.postgres-manager",
   "name": "PostgreSQL 管理",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "通过官方 database-service Provider 连接 PostgreSQL，查看数据库、表、用户并执行经确认的 SQL。",
   "vendor": "NexPanel",
   "api_version": "1",

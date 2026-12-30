@@ -2,27 +2,57 @@
   "schema_version": 1,
   "id": "monitor.log-center",
   "name": "日志中心",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "优先使用核心 logs.read 查看面板日志；核心未实现/未授权时优雅降级为管理员授权目录内的日志文件浏览与分段读取。",
   "vendor": "NexPanel",
   "api_version": "1",
   "min_core_version": "0.1.0",
-  "platforms": ["linux/amd64", "linux/arm64", "windows/amd64"],
+  "platforms": [
+    "linux/amd64",
+    "linux/arm64",
+    "windows/amd64"
+  ],
   "entrypoints": {
-    "list_logs": "list_logs", "read_log": "read_log",
-    "list_dir": "list_dir", "stat_path": "stat_path", "read_file": "read_file"
+    "list_logs": "list_logs",
+    "read_log": "read_log",
+    "list_dir": "list_dir",
+    "stat_path": "stat_path",
+    "read_file": "read_file"
   },
   "ui": {
     "entry": "ui/index.html",
     "navigation": {
       "group_id": "monitor",
       "items": [
-        { "id": "log-center", "title": "日志中心", "icon": "logs", "route": "logs", "order": 20,
-          "required_capabilities": ["logs.read", "filesystem.list", "filesystem.stat", "filesystem.read"] }
+        {
+          "id": "log-center",
+          "title": "日志中心",
+          "icon": "logs",
+          "route": "logs",
+          "order": 20,
+          "required_capabilities": [
+            "logs.read",
+            "filesystem.list",
+            "filesystem.stat",
+            "filesystem.read"
+          ]
+        }
       ]
     },
-    "routes": ["logs"]
+    "routes": [
+      "logs"
+    ]
   },
-  "capabilities": ["logs.read", "filesystem.list", "filesystem.stat", "filesystem.read"],
-  "limits": { "memory_bytes": 4194304, "fuel_per_call": 1000000, "timeout_ms": 5000, "max_output_bytes": 1048576 }
+  "capabilities": [
+    "logs.read",
+    "filesystem.list",
+    "filesystem.stat",
+    "filesystem.read"
+  ],
+  "limits": {
+    "memory_bytes": 4194304,
+    "fuel_per_call": 1000000,
+    "timeout_ms": 5000,
+    "max_output_bytes": 1048576
+  }
 }
