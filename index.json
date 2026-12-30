@@ -2,7 +2,7 @@
   "schema_version": 1,
   "market_id": "official",
   "name": "NexPanel Official Market",
-  "generated_at": "2026-12-30T04:21:28Z",
+  "generated_at": "2026-12-30T04:22:00Z",
   "categories": "categories.json",
   "plugins": [
     {
@@ -182,10 +182,10 @@
     },
     {
       "id": "server.ssh-hosts",
-      "name": "SSH 主机清单",
+      "name": "WebSSH 网页终端与 SSH 主机",
       "category": "system",
       "record": "plugins/server.ssh-hosts.json",
-      "latest_stable": "1.0.0"
+      "latest_stable": "1.1.0"
     },
     {
       "id": "system.ftp-sftp-manager",
