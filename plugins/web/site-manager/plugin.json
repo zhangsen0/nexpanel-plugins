@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "id": "web.site-manager",
+  "name": "网站管理",
+  "version": "1.0.0",
+  "description": "管理站点资料（域名、根目录、运行方式）并浏览/编辑授权目录内的站点文件，联动查看与控制系统服务。",
+  "vendor": "NexPanel",
+  "api_version": "1",
+  "min_core_version": "0.1.0",
+  "platforms": [
+    "linux/amd64",
+    "linux/arm64",
+    "windows/amd64"
+  ],
+  "entrypoints": {
+    "list_sites": "list_sites",
+    "save_site": "save_site",
+    "delete_site": "delete_site",
+    "list_dir": "list_dir",
+    "stat_path": "stat_path",
+    "read_file": "read_file",
+    "write_file": "write_file",
+    "mkdir_path": "mkdir_path",
+    "delete_path": "delete_path",
+    "rename_path": "rename_path",
+    "list_services": "list_services",
+    "control_service": "control_service"
+  },
+  "ui": {
+    "entry": "ui/index.html",
+    "navigation": {
+      "group_id": "web",
+      "items": [
+        {
+          "id": "site-manager",
+          "title": "网站管理",
+          "icon": "globe",
+          "route": "sites",
+          "order": 10,
+          "required_capabilities": [
+            "filesystem.list",
+            "filesystem.read",
+            "filesystem.write"
+          ]
+        }
+      ]
+    },
+    "routes": [
+      "sites"
+    ]
+  },
+  "capabilities": [
+    "filesystem.list",
+    "filesystem.stat",
+    "filesystem.read",
+    "filesystem.write",
+    "filesystem.mkdir",
+    "filesystem.delete",
+    "filesystem.rename",
+    "system.service.read",
+    "system.service.control"
+  ],
+  "limits": {
+    "memory_bytes": 4194304,
+    "fuel_per_call": 1000000,
+    "timeout_ms": 5000,
+    "max_output_bytes": 1048576
+  }
+}

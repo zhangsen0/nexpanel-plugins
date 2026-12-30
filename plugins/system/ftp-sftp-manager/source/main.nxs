@@ -1,0 +1,112 @@
+// FTP/SFTP 管理：仅消费系统用户/组 provider 能力（本地系统账号可供 SFTP 登录），
+// 以及插件 KV 中的业务备注；不提供 FTP 服务配置、虚拟用户、配额或 SFTP 子系统配置。
+import panel.core
+
+fn blank_notes() -> list {
+    return [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null];
+}
+
+fn str(v) -> string {
+    if (v == null) { return ""; }
+    return "" + v;
+}
+
+export fn list_users(args: map) -> Result {
+    return {"users": panel.core.invoke("system.user.read", "list", {})};
+}
+
+export fn list_groups(args: map) -> Result {
+    return {"groups": panel.core.invoke("system.group.read", "list", {})};
+}
+
+export fn user_apply(args: map) -> Result {
+    let ch = args.change;
+    if (ch == null) { return {"ok": false, "error": "缺少 change"}; }
+    let action = str(ch.action);
+    if (action != "create" && action != "update" && action != "delete" && action != "set_password" && action != "add_group" && action != "remove_group" && action != "lock" && action != "unlock") {
+        return {"ok": false, "error": "不支持的用户操作：" + action};
+    }
+    let username = str(ch.username);
+    if (username == "") { return {"ok": false, "error": "缺少 username"}; }
+    let c = {"action": action, "username": username};
+    if (ch.uid != null && str(ch.uid) != "") { c["uid"] = str(ch.uid); }
+    if (ch.gid != null && str(ch.gid) != "") { c["gid"] = str(ch.gid); }
+    if (ch.home != null && str(ch.home) != "") { c["home"] = str(ch.home); }
+    if (ch.shell != null && str(ch.shell) != "") { c["shell"] = str(ch.shell); }
+    if (ch.groups != null) { c["groups"] = ch.groups; }
+    if (ch.password != null && str(ch.password) != "") { c["password"] = str(ch.password); }
+    if (ch.remove_home != null) { c["remove_home"] = ch.remove_home; }
+    if (ch.system != null) { c["system"] = ch.system; }
+    // 严禁记录 password 字段；仅记录动作与用户名
+    let r = panel.core.invoke("system.user.write", "apply", {"change": c});
+    panel.logs.write("warn", "ftp-sftp-manager user change applied", {"action": action, "username": username});
+    return {"ok": true, "result": r};
+}
+
+export fn group_apply(args: map) -> Result {
+    let ch = args.change;
+    if (ch == null) { return {"ok": false, "error": "缺少 change"}; }
+    let action = str(ch.action);
+    if (action != "create" && action != "delete" && action != "add_member" && action != "remove_member") {
+        return {"ok": false, "error": "不支持的组操作：" + action};
+    }
+    let name = str(ch.name);
+    if (name == "") { return {"ok": false, "error": "缺少组名 name"}; }
+    let c = {"action": action, "name": name};
+    if (ch.gid != null && str(ch.gid) != "") { c["gid"] = str(ch.gid); }
+    if (ch.member != null && str(ch.member) != "") { c["member"] = str(ch.member); }
+    if (action == "add_member" || action == "remove_member") {
+        if (c.member == null) { return {"ok": false, "error": "缺少成员用户名 member"}; }
+    }
+    if (ch.system != null) { c["system"] = ch.system; }
+    let r = panel.core.invoke("system.group.write", "apply", {"change": c});
+    panel.logs.write("info", "ftp-sftp-manager group change applied", {"action": action, "group": name});
+    return {"ok": true, "result": r};
+}
+
+export fn get_notes(args: map) -> Result {
+    let notes = panel.storage.get("notes", "items");
+    if (notes == null) { notes = blank_notes(); }
+    return {"notes": notes};
+}
+
+export fn save_note(args: map) -> Result {
+    let username = str(args.username);
+    if (username == "") { return {"ok": false, "error": "缺少 username"}; }
+    let note = str(args.note);
+    if (len(note) > 500) { return {"ok": false, "error": "备注最多 500 字符"}; }
+    let rec = {"username": username, "note": note, "updated_at": args.updated_at};
+    let notes = panel.storage.get("notes", "items");
+    if (notes == null) { notes = blank_notes(); }
+    let i = 0; let replaced = false; let free = -1;
+    while (i < len(notes)) {
+        let it = notes[i];
+        if (it != null && it.username == username) { notes[i] = rec; replaced = true; }
+        if (it == null && free < 0) { free = i; }
+        i = i + 1;
+    }
+    if (!replaced) {
+        if (free < 0) { return {"ok": false, "error": "业务备注容量已满（80 条），请先删除旧备注"}; }
+        notes[free] = rec;
+    }
+    panel.storage.put("notes", "items", notes);
+    return {"ok": true, "notes": notes};
+}
+
+export fn delete_note(args: map) -> Result {
+    let username = str(args.username);
+    if (username == "") { return {"ok": false, "error": "缺少 username"}; }
+    let notes = panel.storage.get("notes", "items");
+    if (notes == null) { return {"ok": true, "notes": blank_notes()}; }
+    let i = 0; let removed = false;
+    while (i < len(notes)) {
+        let it = notes[i];
+        if (it != null && it.username == username) { notes[i] = null; removed = true; }
+        i = i + 1;
+    }
+    if (removed) { panel.storage.put("notes", "items", notes); }
+    return {"ok": true, "removed": removed, "notes": notes};
+}

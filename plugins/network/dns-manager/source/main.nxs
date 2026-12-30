@@ -1,0 +1,97 @@
+// DNS 解析管理：仅通过管理员配置的 HTTPS profile 发起出站请求；不保存 API Token。
+// 响应体以 base64 原样返回给浏览器端解析，避免在插件中保存明文凭据。
+import panel.core
+
+fn blank_list() -> list {
+    return [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null];
+}
+
+export fn list_accounts(args: map) -> Result {
+    let items = panel.storage.get("dns", "accounts");
+    if (items == null) { items = blank_list(); }
+    return {"items": items};
+}
+
+export fn save_account(args: map) -> Result {
+    if (args.id == null || args.label == null) { return {"ok": false, "error": "缺少账户 id 或名称"}; }
+    let items = panel.storage.get("dns", "accounts");
+    if (items == null) { items = blank_list(); }
+    let rec = {
+        "id": args.id, "label": args.label, "provider": args.provider, "profile": args.profile,
+        "base_url": args.base_url, "notes": args.notes, "created_at": args.created_at, "updated_at": args.updated_at
+    };
+    let i = 0; let replaced = false; let free = -1;
+    while (i < len(items)) {
+        let it = items[i];
+        if (it != null && it.id == rec.id) { items[i] = rec; replaced = true; }
+        if (it == null && free < 0) { free = i; }
+        i = i + 1;
+    }
+    if (!replaced) {
+        if (free < 0) { return {"ok": false, "error": "DNS 账户容量已满（40 条）"}; }
+        items[free] = rec;
+    }
+    panel.storage.put("dns", "accounts", items);
+    return {"ok": true, "record": rec, "items": items};
+}
+
+export fn delete_account(args: map) -> Result {
+    if (args.id == null) { return {"ok": false, "error": "缺少账户 id"}; }
+    let items = panel.storage.get("dns", "accounts");
+    if (items == null) { return {"ok": true, "deleted": false, "items": blank_list()}; }
+    let i = 0; let deleted = false;
+    while (i < len(items)) {
+        let it = items[i];
+        if (it != null && it.id == args.id) { items[i] = null; deleted = true; }
+        i = i + 1;
+    }
+    if (deleted) { panel.storage.put("dns", "accounts", items); }
+    return {"ok": true, "deleted": deleted, "items": items};
+}
+
+export fn http_call(args: map) -> Result {
+    if (args.profile == null || args.url == null) { return {"ok": false, "error": "缺少 profile 或 URL"}; }
+    let req = {"method": args.method, "url": args.url, "timeout_ms": 15000};
+    if (args.body != null) { req["body"] = args.body; }
+    if (args.headers != null) { req["headers"] = args.headers; }
+    return panel.http.request(args.profile, req);
+}
+
+export fn list_probes(args: map) -> Result {
+    let items = panel.storage.get("dns", "probes");
+    if (items == null) { items = blank_list(); }
+    return {"items": items};
+}
+
+export fn schedule_probe(args: map) -> Result {
+    if (args.profile == null || args.url == null || args.label == null || args.schedule == null) { return {"ok": false, "error": "缺少探测参数或调度表达式"}; }
+    let payload = {"profile": args.profile, "url": args.url, "label": args.label};
+    let job = panel.jobs.enqueue("dns_probe", payload, args.schedule);
+    return {"ok": true, "job": job};
+}
+
+// 计划任务 handler：对指定 URL 做一次 GET 连通性检查，不解析响应体。
+export fn dns_probe(args: map) -> Result {
+    if (args.profile == null || args.url == null || args.label == null) { return {"ok": false, "error": "缺少探测参数"}; }
+    let resp = panel.http.request(args.profile, {"method": "GET", "url": args.url, "timeout_ms": 10000});
+    let items = panel.storage.get("dns", "probes");
+    if (items == null) { items = blank_list(); }
+    let rec = {"label": args.label, "status": resp.status, "elapsed_ms": resp.elapsed_ms, "checked_at": null};
+    let i = 0; let replaced = false; let free = -1;
+    while (i < len(items)) {
+        let it = items[i];
+        if (it != null && it.label == rec.label) { items[i] = rec; replaced = true; }
+        if (it == null && free < 0) { free = i; }
+        i = i + 1;
+    }
+    if (!replaced) {
+        if (free < 0) { free = 0; }
+        items[free] = rec;
+    }
+    panel.storage.put("dns", "probes", items);
+    return {"ok": true, "status": resp.status, "elapsed_ms": resp.elapsed_ms};
+}
+
+export fn read_tasks(args: map) -> Result {
+    return {"tasks": panel.core.invoke("tasks.read", "list", {"limit": 100})};
+}

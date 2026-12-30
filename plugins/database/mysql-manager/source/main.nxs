@@ -1,0 +1,43 @@
+// MySQL / MariaDB 管理：所有数据库操作通过官方 database-service Provider 的 database.read / database.manage。
+// 连接口令只在单次调用中透传，不写入存储、不记录日志。
+import panel.core
+
+fn build_conn(a: map) -> map {
+    let c = {"engine": a.engine};
+    if (a.host != null) { c["host"] = a.host; }
+    if (a.port != null) { c["port"] = a.port; }
+    if (a.user != null) { c["user"] = a.user; }
+    if (a.password != null) { c["password"] = a.password; }
+    if (a.database != null) { c["database"] = a.database; }
+    if (a.socket != null) { c["socket"] = a.socket; }
+    if (a.ssl_mode != null) { c["ssl_mode"] = a.ssl_mode; }
+    return c;
+}
+
+export fn list_engines(args: map) -> Result {
+    return {"engines": panel.core.invoke("database.read", "engines", {})};
+}
+
+export fn list_databases(args: map) -> Result {
+    if (args.engine == null) { return {"ok": false, "error": "缺少数据库引擎 engine"}; }
+    return {"databases": panel.core.invoke("database.read", "databases", {"connection": build_conn(args)})};
+}
+
+export fn list_tables(args: map) -> Result {
+    if (args.engine == null) { return {"ok": false, "error": "缺少数据库引擎 engine"}; }
+    let a = {"connection": build_conn(args)};
+    if (args.database != null && args.database != "") { a["database"] = args.database; }
+    return {"tables": panel.core.invoke("database.read", "tables", a)};
+}
+
+export fn list_users(args: map) -> Result {
+    if (args.engine == null) { return {"ok": false, "error": "缺少数据库引擎 engine"}; }
+    return {"users": panel.core.invoke("database.read", "users", {"connection": build_conn(args)})};
+}
+
+export fn execute_sql(args: map) -> Result {
+    if (args.engine == null) { return {"ok": false, "error": "缺少数据库引擎 engine"}; }
+    if (args.sql == null || args.sql == "") { return {"ok": false, "error": "SQL 不能为空"}; }
+    let out = panel.core.invoke("database.manage", "execute", {"connection": build_conn(args), "sql": args.sql});
+    return out;
+}

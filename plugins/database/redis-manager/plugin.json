@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "database.redis-manager",
+  "name": "Redis / Valkey 服务状态",
+  "version": "1.0.0",
+  "description": "降级实现：仅查看并控制 Redis / Valkey 系统服务状态；当前核心无 Redis Provider，不提供键浏览或命令执行。",
+  "vendor": "NexPanel",
+  "api_version": "1",
+  "min_core_version": "0.1.0",
+  "platforms": ["linux/amd64", "linux/arm64"],
+  "entrypoints": { "list_services": "list_services", "control_service": "control_service" },
+  "ui": {
+    "entry": "ui/index.html",
+    "navigation": {
+      "group_id": "database",
+      "items": [
+        { "id": "redis-manager", "title": "Redis / Valkey 状态", "icon": "layers", "route": "redis", "order": 30,
+          "required_capabilities": ["system.service.read"] }
+      ]
+    },
+    "routes": ["redis"]
+  },
+  "capabilities": ["system.service.read", "system.service.control"],
+  "limits": { "memory_bytes": 4194304, "fuel_per_call": 1000000, "timeout_ms": 5000, "max_output_bytes": 1048576 }
+}

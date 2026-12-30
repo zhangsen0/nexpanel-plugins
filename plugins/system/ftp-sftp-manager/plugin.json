@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "system.ftp-sftp-manager",
+  "name": "FTP/SFTP 管理",
+  "version": "1.0.0",
+  "description": "管理本地系统账号与组（可供 SFTP 登录）并维护业务备注；不提供 FTP/SFTP 服务配置、虚拟用户或配额能力。",
+  "vendor": "NexPanel",
+  "api_version": "1",
+  "min_core_version": "0.1.0",
+  "platforms": ["linux/amd64", "linux/arm64"],
+  "entrypoints": {
+    "list_users": "list_users", "list_groups": "list_groups",
+    "user_apply": "user_apply", "group_apply": "group_apply",
+    "get_notes": "get_notes", "save_note": "save_note", "delete_note": "delete_note"
+  },
+  "ui": {
+    "entry": "ui/index.html",
+    "navigation": {
+      "group_id": "system",
+      "items": [
+        { "id": "ftp-sftp-manager", "title": "FTP/SFTP 管理", "icon": "users", "route": "accounts", "order": 30,
+          "required_capabilities": ["system.user.read", "system.user.write", "system.group.read", "system.group.write"] }
+      ]
+    },
+    "routes": ["accounts"]
+  },
+  "capabilities": ["system.user.read", "system.user.write", "system.group.read", "system.group.write"],
+  "requires": [
+    { "capability": "system.user.read", "version": "1.0.0" },
+    { "capability": "system.user.write", "version": "1.0.0" },
+    { "capability": "system.group.read", "version": "1.0.0" },
+    { "capability": "system.group.write", "version": "1.0.0" }
+  ],
+  "limits": { "memory_bytes": 4194304, "fuel_per_call": 1000000, "timeout_ms": 5000, "max_output_bytes": 1048576 }
+}

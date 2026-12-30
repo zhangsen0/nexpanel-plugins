@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "security.intrusion-guard",
+  "name": "入侵防护",
+  "version": "1.0.0",
+  "description": "基于进程、服务与防火墙状态的定期巡检和告警记录，支持白名单/忽略规则与显式确认的防火墙处置；不是完整 IDS/IPS。",
+  "vendor": "NexPanel",
+  "api_version": "1",
+  "min_core_version": "0.1.0",
+  "platforms": ["linux/amd64", "linux/arm64"],
+  "entrypoints": {
+    "get_config": "get_config", "save_config": "save_config", "list_state": "list_state",
+    "scan_processes": "scan_processes", "scan_services": "scan_services", "scan_firewall": "scan_firewall", "get_firewall": "get_firewall",
+    "record_patrol": "record_patrol", "run_patrol": "run_patrol", "enqueue_patrol": "enqueue_patrol", "list_tasks": "list_tasks",
+    "ignore_alert": "ignore_alert", "remove_alert": "remove_alert", "clear_alerts": "clear_alerts", "delete_ignore": "delete_ignore",
+    "apply_firewall": "apply_firewall", "confirm_firewall": "confirm_firewall", "rollback_firewall": "rollback_firewall"
+  },
+  "ui": {
+    "entry": "ui/index.html",
+    "navigation": {
+      "group_id": "security",
+      "items": [
+        { "id": "intrusion-guard", "title": "入侵防护", "icon": "shield", "route": "guard", "order": 20,
+          "required_capabilities": ["system.process.read", "system.service.read", "system.firewall.read", "system.firewall.apply", "tasks.read"] }
+      ]
+    },
+    "routes": ["guard"]
+  },
+  "capabilities": ["system.process.read", "system.service.read", "system.firewall.read", "system.firewall.apply", "tasks.read"],
+  "limits": { "memory_bytes": 4194304, "fuel_per_call": 1000000, "timeout_ms": 5000, "max_output_bytes": 1048576 }
+}

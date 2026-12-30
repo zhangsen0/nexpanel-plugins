@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "database.postgres-manager",
+  "name": "PostgreSQL 管理",
+  "version": "1.0.0",
+  "description": "通过官方 database-service Provider 连接 PostgreSQL，查看数据库、表、用户并执行经确认的 SQL。",
+  "vendor": "NexPanel",
+  "api_version": "1",
+  "min_core_version": "0.1.0",
+  "platforms": [
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "entrypoints": {
+    "list_engines": "list_engines",
+    "list_databases": "list_databases",
+    "list_tables": "list_tables",
+    "list_users": "list_users",
+    "execute_sql": "execute_sql"
+  },
+  "ui": {
+    "entry": "ui/index.html",
+    "navigation": {
+      "group_id": "database",
+      "items": [
+        {
+          "id": "postgres-manager",
+          "title": "PostgreSQL",
+          "icon": "database",
+          "route": "db",
+          "order": 20,
+          "required_capabilities": [
+            "database.read"
+          ]
+        }
+      ]
+    },
+    "routes": [
+      "db"
+    ]
+  },
+  "capabilities": [
+    "database.read",
+    "database.manage"
+  ],
+  "requires": [
+    {
+      "capability": "database.read",
+      "version": "1.0.0"
+    },
+    {
+      "capability": "database.manage",
+      "version": "1.0.0"
+    }
+  ],
+  "limits": {
+    "memory_bytes": 4194304,
+    "fuel_per_call": 1000000,
+    "timeout_ms": 5000,
+    "max_output_bytes": 1048576
+  }
+}

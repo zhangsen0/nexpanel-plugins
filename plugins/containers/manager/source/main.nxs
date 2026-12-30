@@ -1,0 +1,83 @@
+// 容器管理：通过官方 core.container-service Provider 的 container.read / control / create。
+import panel.core
+
+export fn status(args: map) -> Result {
+    return panel.core.invoke("container.read", "status", {});
+}
+
+export fn list(args: map) -> Result {
+    let a = {};
+    if (args.all != null) { a["all"] = args.all; }
+    if (args.limit != null) { a["limit"] = args.limit; }
+    return panel.core.invoke("container.read", "list", a);
+}
+
+export fn inspect(args: map) -> Result {
+    if (args.id == null) { return {"ok": false, "error": "缺少容器 ID"}; }
+    return panel.core.invoke("container.read", "inspect", {"id": args.id});
+}
+
+export fn logs(args: map) -> Result {
+    if (args.id == null) { return {"ok": false, "error": "缺少容器 ID"}; }
+    let a = {"id": args.id};
+    if (args.tail != null) { a["tail"] = args.tail; }
+    if (args.timestamps != null) { a["timestamps"] = args.timestamps; }
+    return panel.core.invoke("container.read", "logs", a);
+}
+
+export fn images(args: map) -> Result {
+    return panel.core.invoke("container.read", "images", {});
+}
+
+export fn volumes(args: map) -> Result {
+    return panel.core.invoke("container.read", "volumes", {});
+}
+
+export fn networks(args: map) -> Result {
+    return panel.core.invoke("container.read", "networks", {});
+}
+
+export fn control(args: map) -> Result {
+    if (args.action == null) { return {"ok": false, "error": "缺少操作类型"}; }
+    let action = args.action;
+    if (action == "start") { return panel.core.invoke("container.control", "start", {"id": args.id}); }
+    if (action == "stop") {
+        let a = {"id": args.id};
+        if (args.timeout != null) { a["timeout"] = args.timeout; }
+        return panel.core.invoke("container.control", "stop", a);
+    }
+    if (action == "restart") {
+        let a = {"id": args.id};
+        if (args.timeout != null) { a["timeout"] = args.timeout; }
+        return panel.core.invoke("container.control", "restart", a);
+    }
+    if (action == "kill") {
+        let a = {"id": args.id};
+        if (args.timeout != null) { a["timeout"] = args.timeout; }
+        return panel.core.invoke("container.control", "kill", a);
+    }
+    if (action == "remove") {
+        let a = {"id": args.id};
+        if (args.force != null) { a["force"] = args.force; }
+        if (args.volumes != null) { a["volumes"] = args.volumes; }
+        return panel.core.invoke("container.control", "remove", a);
+    }
+    if (action == "image_pull") { return panel.core.invoke("container.control", "image_pull", {"name": args.name}); }
+    if (action == "image_remove") {
+        let a = {"name": args.name};
+        if (args.force != null) { a["force"] = args.force; }
+        return panel.core.invoke("container.control", "image_remove", a);
+    }
+    if (action == "volume_create") { return panel.core.invoke("container.control", "volume_create", {"name": args.name}); }
+    if (action == "volume_remove") { return panel.core.invoke("container.control", "volume_remove", {"name": args.name}); }
+    if (action == "network_create") { return panel.core.invoke("container.control", "network_create", {"name": args.name}); }
+    if (action == "network_remove") { return panel.core.invoke("container.control", "network_remove", {"name": args.name}); }
+    return {"ok": false, "error": "不支持的操作：" + action};
+}
+
+export fn create_container(args: map) -> Result {
+    if (args.spec == null || args.spec.image == null) { return {"ok": false, "error": "缺少容器规格或镜像"}; }
+    if (args.op == "create") { return panel.core.invoke("container.create", "create", args.spec); }
+    if (args.op == "run") { return panel.core.invoke("container.create", "run", args.spec); }
+    return {"ok": false, "error": "op 只能是 create 或 run"};
+}

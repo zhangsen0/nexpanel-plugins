@@ -1,0 +1,485 @@
+// 入侵防护：巡检（进程/服务/防火墙）+ 告警记录 + 忽略规则 + 显式确认的防火墙处置。
+// 本插件不提供 IDS/IPS、包捕获或自动封禁；所有防火墙变更都必须用户在 UI 显式确认。
+import panel.core
+
+fn default_settings() -> map {
+    return {
+        "sensitive_names": ["xmrig", "minerd", "nc", "ncat", "socat"],
+        "whitelist": [],
+        "ignore_rules": [],
+        "max_processes": 400,
+        "check_services": true,
+        "check_firewall": true
+    };
+}
+
+fn blank40() -> list {
+    return [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null];
+}
+
+fn copy_list(src) -> list {
+    let out = blank40();
+    if (src != null) {
+        let n = len(src);
+        if (n > 40) { n = 40; }
+        let i = 0;
+        while (i < n) { out[i] = src[i]; i = i + 1; }
+    }
+    return out;
+}
+
+fn normalize(raw) -> map {
+    let d = default_settings();
+    if (raw == null) { return d; }
+    let s = {
+        "sensitive_names": copy_list(raw.sensitive_names),
+        "whitelist": copy_list(raw.whitelist),
+        "ignore_rules": copy_list(raw.ignore_rules),
+        "max_processes": raw.max_processes,
+        "check_services": raw.check_services,
+        "check_firewall": raw.check_firewall
+    };
+    if (s.max_processes == null) { s.max_processes = 400; }
+    if (s.max_processes < 50) { s.max_processes = 50; }
+    if (s.max_processes > 5000) { s.max_processes = 5000; }
+    if (s.check_services == null) { s.check_services = true; }
+    if (s.check_firewall == null) { s.check_firewall = true; }
+    return s;
+}
+
+fn load_settings() -> map {
+    let raw = panel.storage.get("config", "settings");
+    if (raw == null) { return default_settings(); }
+    return normalize(raw);
+}
+
+fn starts_with(hay, needle, at) -> bool {
+    if (at + len(needle) > len(hay)) { return false; }
+    let j = 0;
+    while (j < len(needle)) {
+        if (hay[at + j] != needle[j]) { return false; }
+        j = j + 1;
+    }
+    return true;
+}
+
+fn contains(hay, needle) -> bool {
+    if (needle == "") { return true; }
+    let h = "" + hay;
+    let n = "" + needle;
+    if (len(h) < len(n)) { return false; }
+    let i = 0;
+    while (i <= len(h) - len(n)) {
+        if (starts_with(h, n, i)) { return true; }
+        i = i + 1;
+    }
+    return false;
+}
+
+fn in_whitelist(settings, name, cmd) -> bool {
+    let wl = settings.whitelist;
+    if (wl == null) { return false; }
+    let i = 0;
+    while (i < len(wl)) {
+        let w = wl[i];
+        if (w != null) {
+            let p = w.pattern;
+            if (p != null && p != "") {
+                if (name == p) { return true; }
+                if (cmd != null && contains(cmd, p)) { return true; }
+                if (name != null && contains(name, p)) { return true; }
+            }
+        }
+        i = i + 1;
+    }
+    return false;
+}
+
+fn is_ignored(settings, typ, subject) -> bool {
+    let rules = settings.ignore_rules;
+    if (rules == null) { return false; }
+    let i = 0;
+    while (i < len(rules)) {
+        let r = rules[i];
+        if (r != null && r.type == typ) {
+            if (r.match == "*" || r.match == subject) { return true; }
+        }
+        i = i + 1;
+    }
+    return false;
+}
+
+export fn get_config(args: map) -> Result {
+    return {"settings": load_settings()};
+}
+
+export fn save_config(args: map) -> Result {
+    let raw = args.settings;
+    if (raw == null) { return {"ok": false, "error": "缺少 settings"}; }
+    if (raw.sensitive_names != null && len(raw.sensitive_names) > 30) { return {"ok": false, "error": "敏感进程关键词最多 30 个"}; }
+    if (raw.whitelist != null && len(raw.whitelist) > 40) { return {"ok": false, "error": "白名单最多 40 条"}; }
+    if (raw.ignore_rules != null && len(raw.ignore_rules) > 40) { return {"ok": false, "error": "忽略规则最多 40 条"}; }
+    let s = normalize(raw);
+    panel.storage.put("config", "settings", s);
+    panel.logs.write("info", "save intrusion-guard settings", {});
+    return {"ok": true, "settings": s};
+}
+
+fn blank_alerts() -> list {
+    return [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null];
+}
+
+export fn list_state(args: map) -> Result {
+    let alerts = panel.storage.get("state", "alerts");
+    if (alerts == null) { alerts = blank_alerts(); }
+    return {"settings": load_settings(), "alerts": alerts, "last_patrol": panel.storage.get("state", "last_patrol")};
+}
+
+export fn scan_processes(args: map) -> Result {
+    let s = args.settings;
+    if (s == null) { s = load_settings(); }
+    let lim = args.limit;
+    if (lim == null) { lim = 500; }
+    if (lim < 50) { lim = 50; }
+    if (lim > 1000) { lim = 1000; }
+    let procs = panel.core.invoke("system.process.read", "list", {"limit": lim});
+    let findings = blank40();
+    let n = 0; let total = 0;
+    if (procs != null) {
+        total = len(procs);
+        let i = 0;
+        while (i < total) {
+            let p = procs[i];
+            if (p != null) {
+                let name = "" + p.name;
+                let cmd = "";
+                if (p.command != null) { cmd = "" + p.command; }
+                let user = "";
+                if (p.user != null) { user = "" + p.user; }
+                if (!in_whitelist(s, name, cmd)) {
+                    let kws = s.sensitive_names;
+                    let k = 0; let hit = false;
+                    if (kws != null) {
+                        while (k < len(kws) && !hit) {
+                            let kw = kws[k];
+                            if (kw != null && kw != "") {
+                                if (name == kw || contains(name, kw) || (cmd != "" && contains(cmd, kw))) {
+                                    hit = true;
+                                    if (n < 40) {
+                                        findings[n] = {
+                                            "type": "suspicious_process", "subject": name, "level": "warn",
+                                            "title": "敏感进程线索：" + name,
+                                            "detail": "进程名=" + name + "，用户=" + user + "，命令=" + cmd + "；命中关键词「" + kw + "」。基于进程名称/命令行的启发式检查，不等同于入侵检测结论。"
+                                        };
+                                        n = n + 1;
+                                    }
+                                }
+                            }
+                            k = k + 1;
+                        }
+                    }
+                }
+            }
+            i = i + 1;
+        }
+    }
+    let maxp = s.max_processes;
+    if (maxp == null) { maxp = 400; }
+    if (total > maxp) {
+        if (n < 40) {
+            findings[n] = {
+                "type": "process_count", "subject": "processes", "level": "warn",
+                "title": "进程数量超出阈值",
+                "detail": "当前读取到的进程数量超过所设置的阈值，可在「巡检设置与任务」中调整阈值。"
+            };
+            n = n + 1;
+        }
+    }
+    return {"ok": true, "total": total, "finding_count": n, "findings": findings, "truncated": n >= 40};
+}
+
+export fn scan_services(args: map) -> Result {
+    let s = args.settings;
+    if (s == null) { s = load_settings(); }
+    let services = panel.core.invoke("system.service.read", "list", {});
+    let findings = blank40();
+    let n = 0; let total = 0;
+    if (services != null) {
+        total = len(services);
+        let i = 0;
+        while (i < total) {
+            let svc = services[i];
+            if (svc != null) {
+                let st = "" + svc.state;
+                let down = st == "stopped" || st == "failed" || st == "inactive" || st == "dead" || st == "error";
+                if (down && n < 40) {
+                    let lvl = "warn";
+                    if (st == "failed" || st == "error") { lvl = "critical"; }
+                    findings[n] = {
+                        "type": "service_down", "subject": "" + svc.name,
+                        "level": lvl,
+                        "title": "服务未运行：" + ("" + svc.name),
+                        "detail": "状态=" + st + "；由 system.service.read 巡检发现。"
+                    };
+                    n = n + 1;
+                }
+            }
+            i = i + 1;
+        }
+    }
+    return {"ok": true, "total": total, "finding_count": n, "findings": findings, "truncated": n >= 40};
+}
+
+export fn get_firewall(args: map) -> Result {
+    return panel.core.invoke("system.firewall.read", "status", {});
+}
+
+export fn scan_firewall(args: map) -> Result {
+    let info = panel.core.invoke("system.firewall.read", "status", {});
+    let findings = [null, null, null, null];
+    let n = 0;
+    let enabled = false; let backend = ""; let ruleCount = 0;
+    if (info != null) {
+        if (info.backend != null) { backend = "" + info.backend; }
+        if (info.enabled != null) { enabled = info.enabled; }
+        if (info.active != null && info.enabled == null) { enabled = info.active; }
+        if (info.rules != null) { ruleCount = len(info.rules); }
+    }
+    if (!enabled) {
+        findings[n] = {
+            "type": "firewall_off", "subject": "firewall", "level": "critical",
+            "title": "防火墙未启用",
+            "detail": "后端=" + backend + "；system.firewall.read 返回 enabled/active=false。"
+        };
+        n = n + 1;
+    } else if (ruleCount == 0) {
+        findings[n] = {
+            "type": "firewall_empty", "subject": "firewall", "level": "warn",
+            "title": "防火墙已启用但未读取到规则",
+            "detail": "后端=" + backend + "；规则数为 0，可能未配置任何规则。"
+        };
+        n = n + 1;
+    }
+    return {"ok": true, "backend": backend, "enabled": enabled, "rule_count": ruleCount, "finding_count": n, "findings": findings};
+}
+
+fn merge_findings(alerts, settings, findings, ts) -> map {
+    let added = 0; let updated = 0; let ignored = 0;
+    if (findings == null) { return {"added": 0, "updated": 0, "ignored": 0}; }
+    let f = 0;
+    while (f < len(findings)) {
+        let fd = findings[f];
+        if (fd != null && fd.type != null && fd.subject != null) {
+            if (is_ignored(settings, fd.type, fd.subject)) {
+                ignored = ignored + 1;
+            } else {
+                let found = -1; let free = -1; let oldest = -1; let oldestTs = 0;
+                let i = 0;
+                while (i < len(alerts)) {
+                    let a = alerts[i];
+                    if (a == null) {
+                        if (free < 0) { free = i; }
+                    } else {
+                        if (a.type == fd.type && a.subject == fd.subject) { found = i; }
+                        let lt = a.last_ts;
+                        if (lt == null) { lt = a.ts; }
+                        if (lt == null) { lt = 0; }
+                        if (oldest < 0 || lt < oldestTs) { oldest = i; oldestTs = lt; }
+                    }
+                    i = i + 1;
+                }
+                if (found >= 0) {
+                    let a = alerts[found];
+                    a.count = a.count + 1;
+                    a.last_ts = ts;
+                    a.level = fd.level;
+                    a.title = fd.title;
+                    a.detail = fd.detail;
+                    a.status = "open";
+                    alerts[found] = a;
+                    updated = updated + 1;
+                } else {
+                    let slot = free;
+                    if (slot < 0) { slot = oldest; }
+                    if (slot >= 0) {
+                        alerts[slot] = {
+                            "id": "al-" + fd.type + "-" + fd.subject,
+                            "type": fd.type, "subject": fd.subject, "level": fd.level,
+                            "title": fd.title, "detail": fd.detail,
+                            "status": "open", "count": 1, "first_ts": ts, "last_ts": ts
+                        };
+                        added = added + 1;
+                    }
+                }
+            }
+        }
+        f = f + 1;
+    }
+    return {"added": added, "updated": updated, "ignored": ignored};
+}
+
+fn blank_checks() -> list {
+    return [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null];
+}
+
+export fn record_patrol(args: map) -> Result {
+    let s = load_settings();
+    let ts = args.ts;
+    if (ts == null) { ts = 0; }
+    let checks = args.checks;
+    let alerts = panel.storage.get("state", "alerts");
+    if (alerts == null) { alerts = blank_alerts(); }
+    let summary = blank_checks();
+    let c = 0; let totalFindings = 0; let added = 0; let updated = 0; let ignored = 0;
+    if (checks != null) {
+        let i = 0;
+        while (i < len(checks)) {
+            let ch = checks[i];
+            if (ch != null) {
+                let name = "" + ch.name;
+                let ok = ch.ok == true;
+                let fc = 0;
+                let err = "";
+                if (ch.error != null) { err = "" + ch.error; }
+                if (ok) {
+                    if (ch.findings != null) {
+                        let m = merge_findings(alerts, s, ch.findings, ts);
+                        added = added + m.added; updated = updated + m.updated; ignored = ignored + m.ignored;
+                        let j = 0;
+                        while (j < len(ch.findings)) { if (ch.findings[j] != null) { fc = fc + 1; totalFindings = totalFindings + 1; } j = j + 1; }
+                    }
+                }
+                if (c < 20) {
+                    summary[c] = {"name": name, "ok": ok, "findings": fc, "error": err};
+                    c = c + 1;
+                }
+            }
+            i = i + 1;
+        }
+    }
+    let last = {"ts": ts, "checks": summary, "check_count": c, "total_findings": totalFindings, "alerts_added": added, "alerts_updated": updated, "ignored": ignored};
+    panel.storage.put("state", "alerts", alerts);
+    panel.storage.put("state", "last_patrol", last);
+    panel.logs.write("info", "intrusion-guard patrol recorded", {"findings": totalFindings, "alerts_added": added, "alerts_updated": updated, "ignored": ignored});
+    return {"ok": true, "last_patrol": last};
+}
+
+// 由 panel.jobs.enqueue("run_patrol", {ts}, schedule) 调用；也可被前台直接调用。
+export fn run_patrol(args: map) -> Result {
+    let s = load_settings();
+    let ts = args.ts;
+    if (ts == null) { ts = 0; }
+    let checks = blank_checks();
+    let c = 0;
+    let p = scan_processes({"settings": s});
+    checks[c] = {"name": "process", "ok": true, "findings": p.findings}; c = c + 1;
+    if (s.check_services == true) {
+        let sv = scan_services({"settings": s});
+        checks[c] = {"name": "service", "ok": true, "findings": sv.findings}; c = c + 1;
+    }
+    if (s.check_firewall == true) {
+        let fw = scan_firewall({});
+        checks[c] = {"name": "firewall", "ok": true, "findings": fw.findings}; c = c + 1;
+    }
+    return record_patrol({"ts": ts, "checks": checks});
+}
+
+export fn enqueue_patrol(args: map) -> Result {
+    let schedule = "";
+    if (args.schedule != null) { schedule = "" + args.schedule; }
+    let ts = 0;
+    if (args.ts != null) { ts = args.ts; }
+    let id = panel.jobs.enqueue("run_patrol", {"ts": ts}, schedule);
+    return {"ok": true, "job_id": id};
+}
+
+export fn list_tasks(args: map) -> Result {
+    return {"tasks": panel.core.invoke("tasks.read", "list", {"limit": args.limit})};
+}
+
+export fn ignore_alert(args: map) -> Result {
+    if (args.id == null) { return {"ok": false, "error": "缺少告警 id"}; }
+    let alerts = panel.storage.get("state", "alerts");
+    if (alerts == null) { alerts = blank_alerts(); }
+    let s = load_settings();
+    let rules = s.ignore_rules;
+    if (rules == null) { rules = blank40(); }
+    let i = 0; let found = false; let typ = ""; let subj = "";
+    while (i < len(alerts)) {
+        let a = alerts[i];
+        if (a != null && a.id == args.id) {
+            a.status = "ignored";
+            alerts[i] = a;
+            typ = a.type; subj = a.subject; found = true;
+        }
+        i = i + 1;
+    }
+    if (!found) { return {"ok": false, "error": "未找到告警"}; }
+    let exists = is_ignored(s, typ, subj);
+    if (!exists) {
+        let slot = -1; i = 0;
+        while (i < len(rules)) { if (rules[i] == null && slot < 0) { slot = i; } i = i + 1; }
+        if (slot < 0) { return {"ok": false, "error": "忽略规则已满（40 条），请先删除旧规则"}; }
+        rules[slot] = {"type": typ, "match": subj, "note": "由告警「" + args.id + "」添加"};
+        s.ignore_rules = rules;
+        panel.storage.put("config", "settings", s);
+    }
+    panel.storage.put("state", "alerts", alerts);
+    return {"ok": true, "alerts": alerts, "settings": s};
+}
+
+export fn remove_alert(args: map) -> Result {
+    if (args.id == null) { return {"ok": false, "error": "缺少告警 id"}; }
+    let alerts = panel.storage.get("state", "alerts");
+    if (alerts == null) { return {"ok": true, "alerts": blank_alerts()}; }
+    let i = 0; let removed = false;
+    while (i < len(alerts)) {
+        let a = alerts[i];
+        if (a != null && a.id == args.id) { alerts[i] = null; removed = true; }
+        i = i + 1;
+    }
+    if (removed) { panel.storage.put("state", "alerts", alerts); }
+    return {"ok": true, "removed": removed, "alerts": alerts};
+}
+
+export fn clear_alerts(args: map) -> Result {
+    let alerts = blank_alerts();
+    panel.storage.put("state", "alerts", alerts);
+    return {"ok": true, "alerts": alerts};
+}
+
+export fn delete_ignore(args: map) -> Result {
+    let idx = args.index;
+    if (idx == null) { return {"ok": false, "error": "缺少忽略规则索引"}; }
+    let s = load_settings();
+    let rules = s.ignore_rules;
+    if (rules == null) { return {"ok": true, "settings": s}; }
+    if (idx < 0 || idx >= len(rules)) { return {"ok": false, "error": "索引无效"}; }
+    rules[idx] = null;
+    s.ignore_rules = rules;
+    panel.storage.put("config", "settings", s);
+    return {"ok": true, "settings": s};
+}
+
+export fn apply_firewall(args: map) -> Result {
+    if (args.rules == null) { return {"ok": false, "error": "缺少完整规则数组 rules"}; }
+    let op = panel.core.invoke("system.firewall.apply", "apply", {"rules": args.rules});
+    panel.logs.write("warn", "intrusion-guard firewall apply requested", {});
+    return {"ok": true, "operation_id": op};
+}
+
+export fn confirm_firewall(args: map) -> Result {
+    if (args.operation_id == null) { return {"ok": false, "error": "缺少 operation_id"}; }
+    let r = panel.core.invoke("system.firewall.apply", "confirm", {"operation_id": args.operation_id});
+    return {"ok": true, "result": r};
+}
+
+export fn rollback_firewall(args: map) -> Result {
+    if (args.operation_id == null) { return {"ok": false, "error": "缺少 operation_id"}; }
+    let r = panel.core.invoke("system.firewall.apply", "rollback", {"operation_id": args.operation_id});
+    return {"ok": true, "result": r};
+}

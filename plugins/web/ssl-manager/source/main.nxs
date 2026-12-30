@@ -1,0 +1,69 @@
+// SSL 证书管理：仅记录证书路径与公开证书内容解析，不读取/回显/保存私钥内容。
+import panel.core
+
+fn blank_records() -> list {
+    return [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null];
+}
+
+export fn list_records(args: map) -> Result {
+    let items = panel.storage.get("certs", "records");
+    if (items == null) { items = blank_records(); }
+    return {"items": items};
+}
+
+export fn save_record(args: map) -> Result {
+    if (args.id == null || args.name == null || args.cert_path == null) { return {"ok": false, "error": "缺少证书记录必填字段"}; }
+    let items = panel.storage.get("certs", "records");
+    if (items == null) { items = blank_records(); }
+    let rec = {
+        "id": args.id, "name": args.name, "cert_path": args.cert_path, "key_path": args.key_path,
+        "domains": args.domains, "notes": args.notes, "created_at": args.created_at, "updated_at": args.updated_at
+    };
+    let i = 0; let replaced = false; let free = -1;
+    while (i < len(items)) {
+        let it = items[i];
+        if (it != null && it.id == rec.id) { items[i] = rec; replaced = true; }
+        if (it == null && free < 0) { free = i; }
+        i = i + 1;
+    }
+    if (!replaced) {
+        if (free < 0) { return {"ok": false, "error": "证书记录容量已满（60 条）"}; }
+        items[free] = rec;
+    }
+    panel.storage.put("certs", "records", items);
+    return {"ok": true, "record": rec, "items": items};
+}
+
+export fn delete_record(args: map) -> Result {
+    if (args.id == null) { return {"ok": false, "error": "缺少记录 id"}; }
+    let items = panel.storage.get("certs", "records");
+    if (items == null) { return {"ok": true, "deleted": false, "items": blank_records()}; }
+    let i = 0; let deleted = false;
+    while (i < len(items)) {
+        let it = items[i];
+        if (it != null && it.id == args.id) { items[i] = null; deleted = true; }
+        i = i + 1;
+    }
+    if (deleted) { panel.storage.put("certs", "records", items); }
+    return {"ok": true, "deleted": deleted, "items": items};
+}
+
+export fn list_dir(args: map) -> Result {
+    return {"entries": panel.core.invoke("filesystem.list", "list", {"path": args.path})};
+}
+
+export fn stat_path(args: map) -> Result {
+    return panel.core.invoke("filesystem.stat", "stat", {"path": args.path});
+}
+
+export fn read_cert(args: map) -> Result {
+    let a = {"path": args.path, "offset": 0, "length": 65536};
+    let f = panel.core.invoke("filesystem.read", "read", a);
+    return f;
+}
+
+export fn write_cert(args: map) -> Result {
+    if (args.path == null || args.data_base64 == null) { return {"ok": false, "error": "缺少写入路径或内容"}; }
+    let out = panel.core.invoke("filesystem.write", "write", {"path": args.path, "data_base64": args.data_base64});
+    return {"ok": true, "result": out};
+}

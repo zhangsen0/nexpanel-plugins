@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "deploy.git-deployer",
+  "name": "Git 项目部署",
+  "version": "1.0.0",
+  "description": "从 GitHub 公开仓库下载分支/标签归档，经授权文件与官方 backup-service Provider 流式写入、校验并解压到目标目录（受插件单次输出上限约束）。",
+  "vendor": "NexPanel",
+  "api_version": "1",
+  "min_core_version": "0.1.0",
+  "platforms": ["linux/amd64", "linux/arm64", "windows/amd64"],
+  "entrypoints": {
+    "list_projects": "list_projects", "save_project": "save_project", "delete_project": "delete_project",
+    "http_get": "http_get", "stat_path": "stat_path", "mkdir_path": "mkdir_path",
+    "stream_open_write": "stream_open_write", "stream_write": "stream_write", "stream_close": "stream_close",
+    "archive_extract": "archive_extract", "hash_file": "hash_file", "delete_path": "delete_path"
+  },
+  "ui": {
+    "entry": "ui/index.html",
+    "navigation": {
+      "group": { "id": "plugin.deploy.git-deployer", "title": "Git 部署", "icon": "code", "order": 160 },
+      "items": [
+        { "id": "git-deployer", "title": "Git 项目部署", "icon": "rocket", "route": "deploy", "order": 10,
+          "required_capabilities": ["backup.stream", "backup.archive"] }
+      ]
+    },
+    "routes": ["deploy"]
+  },
+  "capabilities": [
+    "filesystem.stat", "filesystem.mkdir", "filesystem.delete",
+    "backup.stream", "backup.archive", "backup.hash"
+  ],
+  "requires": [
+    { "capability": "backup.stream", "version": "1.0.0" },
+    { "capability": "backup.archive", "version": "1.0.0" },
+    { "capability": "backup.hash", "version": "1.0.0" }
+  ],
+  "limits": { "memory_bytes": 4194304, "fuel_per_call": 1000000, "timeout_ms": 5000, "max_output_bytes": 1048576 }
+}

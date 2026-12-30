@@ -35,6 +35,33 @@
 | `example.nginx-manager` | `plugins/examples/nginx-manager` | 示例/市场 | 已发布 `1.0.0` |
 | `example.scheduled-backup` | `plugins/examples/scheduled-backup` | 示例/市场 | 已发布 `1.0.0` |
 
+### V3.1 业务插件（19 个，`1.0.0`，按能力边界诚实降级）
+
+> 完整交付文档：[docs/v3.1/README.md](docs/v3.1/README.md)。指南中插件 1 WebSSH 因当前 Core 无 PTY/SSH session 原语不可实现（见 [可行性说明](docs/plugin-reports/webssh-feasibility.md)），降级为插件 2 `server.ssh-hosts`。
+
+| 指南编号 | 插件 ID | 路径 | 说明（降级/受限能力以文档为准） |
+|---|---|---|---|
+| 2 | `server.ssh-hosts` | `plugins/system/ssh-hosts` | SSH 主机清单（纯元数据；WebSSH 降级） |
+| 3 | `server.service-manager` | `plugins/system/service-manager` | 服务管理增强 |
+| 4 | `web.site-manager` | `plugins/web/site-manager` | 网站管理（文件编辑≠配置校验/reload） |
+| 5 | `web.ssl-manager` | `plugins/web/ssl-manager` | SSL 证书文件与解析（无 ACME） |
+| 6 | `web.php-manager` | `plugins/web/php-manager` | PHP 包/服务/文件管理（无 FPM pool 专用 API） |
+| 7 | `network.dns-manager` | `plugins/network/dns-manager` | DNS 管理（Cloudflare API，走 panel.http.request） |
+| 8 | `database.mysql-manager` | `plugins/database/mysql-manager` | 通过 `database.read/manage` |
+| 9 | `database.postgres-manager` | `plugins/database/postgres-manager` | 通过 `database.read/manage` |
+| 10 | `database.redis-manager` | `plugins/database/redis-manager` | Redis 服务级降级（无 Redis Provider） |
+| 11 | `containers.manager` | `plugins/containers/manager` | 通过 `container.read/control/create` |
+| 12 | `containers.app-store` | `plugins/containers/app-store` | 模板化部署（非 Compose 事务） |
+| 13 | `deploy.git-deployer` | `plugins/deploy/git-deployer` | GitHub 归档部署（无 git/build 执行） |
+| 14 | `security.firewall-manager` | `plugins/security/firewall-manager` | 防火墙规则 + APPLY 确认/回滚 |
+| 15 | `security.intrusion-guard` | `plugins/security/intrusion-guard` | 巡检/告警/受控防火墙处置 |
+| 16 | `monitor.metrics-center` | `plugins/monitor/metrics-center` | 监控采样/阈值告警（KV 环） |
+| 17 | `monitor.log-center` | `plugins/monitor/log-center` | `logs.read` UNSUPPORTED 时诚实横幅降级 |
+| 18 | `files.backup-manager` | `plugins/files/backup-manager` | 备份 Provider 组合/计划/记录 |
+| 19 | `system.ftp-sftp-manager` | `plugins/system/ftp-sftp-manager` | OS 用户/组 + 备注（无 FTP 虚拟用户/配额 API） |
+| 20 | `web.reverse-proxy` | `plugins/web/reverse-proxy` | 站点元数据 + 授权文件/服务操作 |
+
+
 ## 仓库结构
 
 ```text
@@ -113,6 +140,8 @@ export NEXPANEL_CLI=/path/to/nexpanel
 ## 相关文档
 
 - [插件开发手册（唯一开发入口）](docs/PLUGIN_DEVELOPMENT_MANUAL.md)
+- [V3.1 Provider/20 插件交付文档与门禁报告](docs/v3.1/README.md)
+- [V3.1 架构与插件指南](docs/NexPanel_Provider_Architecture_and_20_Plugins_Guide_V3.md)
 - [仓库规划](docs/PLUGIN_REPO_PLAN.md)
 - [新增插件](docs/ADDING_A_PLUGIN.md)
 - [发布与市场](docs/RELEASING.md)

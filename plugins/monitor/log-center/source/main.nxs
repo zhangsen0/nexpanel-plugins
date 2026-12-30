@@ -1,0 +1,56 @@
+// 日志中心：logs.read（可能存在但核心未实现，需由 UI 优雅降级）
+// + 管理员授权 file roots 内的日志文件浏览、stat 与分段读取。
+import panel.core
+
+export fn list_logs(args: map) -> Result {
+    let a = {};
+    if (args.source != null && args.source != "") { a["source"] = args.source; }
+    if (args.level != null && args.level != "") { a["level"] = args.level; }
+    if (args.query != null && args.query != "") { a["query"] = args.query; }
+    let lim = args.limit;
+    if (lim == null) { lim = 100; }
+    if (lim < 1) { lim = 1; }
+    if (lim > 200) { lim = 200; }
+    a["limit"] = lim;
+    panel.logs.write("info", "log-center list panel logs", {"source": args.source});
+    return panel.core.invoke("logs.read", "list", a);
+}
+
+export fn read_log(args: map) -> Result {
+    let a = {};
+    if (args.source != null && args.source != "") { a["source"] = args.source; }
+    if (args.id != null && args.id != "") { a["id"] = args.id; }
+    let off = args.offset;
+    if (off == null) { off = 0; }
+    if (off < 0) { off = 0; }
+    let lim = args.limit;
+    if (lim == null) { lim = 100; }
+    if (lim < 1) { lim = 1; }
+    if (lim > 200) { lim = 200; }
+    a["offset"] = off;
+    a["limit"] = lim;
+    return panel.core.invoke("logs.read", "read", a);
+}
+
+export fn list_dir(args: map) -> Result {
+    if (args.path == null || args.path == "") { return {"ok": false, "error": "缺少目录路径"}; }
+    return panel.core.invoke("filesystem.list", "list", {"path": args.path});
+}
+
+export fn stat_path(args: map) -> Result {
+    if (args.path == null || args.path == "") { return {"ok": false, "error": "缺少文件路径"}; }
+    return panel.core.invoke("filesystem.stat", "stat", {"path": args.path});
+}
+
+export fn read_file(args: map) -> Result {
+    if (args.path == null || args.path == "") { return {"ok": false, "error": "缺少文件路径"}; }
+    let off = args.offset;
+    if (off == null) { off = 0; }
+    if (off < 0) { off = 0; }
+    let length = args.length;
+    if (length == null) { length = 65536; }
+    if (length < 1) { length = 1; }
+    if (length > 262144) { length = 262144; }
+    panel.logs.write("info", "log-center read file range", {"path": args.path});
+    return panel.core.invoke("filesystem.read", "read", {"path": args.path, "offset": off, "length": length});
+}

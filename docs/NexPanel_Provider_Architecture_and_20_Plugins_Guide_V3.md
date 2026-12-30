@@ -1679,3 +1679,328 @@ Provider 调用是受限的插件调用，不应把长流程塞进单次同步�
 **最终目标：通过一组可复用、可组合、可独立升级的官方 Provider 插件，为
 20 个业务插件提供共同基础能力；在不修改 NexPanel
 Core、不绕过沙箱的前提下，尽可能实现完整的服务器面板功能。**
+
+
+---
+
+# 21. 多 Agent 分阶段实施与验收门禁（V3.1 强制执行）
+
+本节将 Provider 基础层与业务插件的开发顺序明确为项目执行规则。所有参与开发的 Agent、集成 Agent 和发布 Agent 均必须遵守。本节与前文存在表述差异时，以本节规定的分阶段门禁为准。
+
+## 21.1 核心协作规则
+
+**必须先由一个 Provider Foundation Agent 负责完成并冻结首批 Provider 基础层；通过 Gate 1 后，其他业务插件 Agent 才能并行开发依赖这些 Provider 的业务插件。**
+
+不允许所有 Agent 从第一天起同时自行设计 Provider 接口并实现业务插件。这样会造成 capability 名称、operation、参数结构、错误码、权限和版本约束互相冲突，最终无法稳定集成。
+
+执行顺序如下：
+
+1. 先完成 Provider 清单、依赖关系和契约冻结。
+2. Provider Foundation Agent 开发、测试并发布首批 Provider。
+3. Gate 1 验收通过后，业务插件 Agent 根据已发布的真实契约并行开发。
+4. Integration Agent 统一完成跨插件集成、兼容性和安全验收。
+5. Release Agent 完成市场元数据、签名和正式发布。
+
+业务插件 Agent 可以在 Provider 阶段提前开展不依赖具体 Provider 接口的工作，例如需求拆分、页面草图、交互原型、数据模型草案、测试场景和文档。但在 Provider 契约正式冻结前，不得把自行假设的接口、临时 stub 或 mock 当成最终集成依据。
+
+## 21.2 Phase 0：架构盘点与契约冻结
+
+**负责人：** Project Architect / Technical Lead（可由项目总 Agent 担任）。
+
+**目标：** 在编写 Provider 和业务插件代码之前，形成唯一可信的 Provider Contract Registry（Provider 契约注册表）。
+
+必须完成：
+
+- 盘点 Core 当前 Host API Schema、`provider: true` capability、已有官方 Provider 及其实际版本。
+- 将能力分为三类：
+  1. 已存在且可直接复用的 Provider。
+  2. 可以仅使用当前 Core 已开放原语及 `provider: true` capability 实现的新 Provider。
+  3. 缺少底层 Host 原语或 Schema 未允许导出的能力；在 Core 不修改的前提下不可实现，必须登记缺口并设计降级。
+- 为每个拟建设 Provider 定义唯一 ID、capability 名称、capability 版本、operation、输入输出 Schema、错误契约和权限边界。
+- 定义 Provider 之间的依赖 DAG，禁止循环依赖。
+- 确定首批 Provider 的实现优先级，并映射到 20 个业务插件。
+- 冻结插件 ID、仓库目录、维护责任人和测试要求。
+
+**必须交付：**
+
+- `Provider Contract Registry`：每个 capability 的权威契约记录。
+- Provider inventory：已有、待开发、不可实现/待降级清单。
+- Provider dependency DAG。
+- 20 个业务插件到 Provider capability 的依赖矩阵。
+- 首批 Provider 的版本和兼容性策略。
+- Core 不修改检查清单。
+
+Contract Registry 至少包含：
+
+```text
+Provider Plugin ID:
+Provider Capability:
+Capability Version:
+Manifest provides entry:
+Allowed Operations:
+Input Schema:
+Output Schema:
+Error Codes:
+Required Host API Capabilities:
+Provider Dependencies:
+File-root / identity propagation:
+Permission Requirements:
+Platform Constraints:
+Compatibility Policy:
+Owner:
+Status: proposed | frozen | implemented | tested | released | deprecated
+```
+
+**Gate 0：** Provider 清单、契约、依赖 DAG 和缺口报告经项目负责人审查并冻结后，才能进入 Provider 实现阶段。若后续必须调整契约，必须更新注册表、版本策略和受影响 Agent 的任务说明，不得只在代码中私自变更。
+
+## 21.3 Phase 1：Provider 基础层先行开发
+
+**负责人：Provider Foundation Agent（Agent A）。**
+
+Agent A 对首批 Provider 基础层负单一责任，负责协调 Provider 的接口一致性。可以由 Agent A 自行实现，也可以在其管理下拆分子任务，但不得出现多个 Agent 各自定义同一 capability 契约的情况。
+
+Agent A 的职责：
+
+1. 审查 Core 已提供的 Host API 和 Provider 路由能力，不假设未公开的接口存在。
+2. 按冻结的 Contract Registry 实现首批 Provider。
+3. Provider 之间如有依赖，只能通过正式的 `provides` / `requires` / `panel.core.invoke()` 机制调用。
+4. 在 `plugin.json` 中准确声明 `provides`、`requires`、权限和 operation allowlist。
+5. 实现输入校验、输出稳定性、错误映射、权限失败处理、Provider 不可用处理和部分失败处理。
+6. 编写 Provider 单元测试、契约测试、路由集成测试和安全测试。
+7. 更新市场元数据、版本信息、依赖约束和安装说明。
+8. 发布可供业务插件 Agent 安装和测试的明确版本。
+
+Agent A 必须按以下顺序处理能力：
+
+- 优先完善多个业务插件共同依赖的基础 Provider。
+- 再实现被多个业务插件依赖的领域 Provider。
+- 最后实现特定业务域需要的 Provider。
+- 对不可实现的能力及时提交缺口报告，不得通过 Shell、子进程、Socket、任意网络请求、读取其他插件私有数据或修改 Core 来填补缺口。
+
+**Agent A 必须交付：**
+
+- 所有首批 Provider 的完整源码和 `plugin.json`。
+- Provider Contract Registry 的实现状态更新。
+- 自动化测试及测试结果。
+- Provider 依赖 DAG 和兼容性矩阵。
+- 可安装、可调用的版本或 release tag。
+- 安装、升级、卸载和依赖说明。
+- 不可实现能力及降级方案报告。
+- Core 未修改的验证报告。
+
+### Gate 1：Provider 基础层验收
+
+业务插件的依赖实现不得早于 Gate 1 通过。Gate 1 至少检查：
+
+- Provider 插件能够构建，manifest 和市场元数据校验通过。
+- `provides` 与 Contract Registry 完全一致。
+- `requires` 声明完整，依赖 DAG 无环。
+- Provider 可以通过 Core 正式路由安装、发现和调用。
+- 每个 operation 的输入、输出和错误契约均有测试。
+- 权限拒绝、Provider 缺失、Provider 禁用、版本不兼容等场景行为正确。
+- 调用身份、审计信息和文件 roots 按 Core 规则传递，Provider 不得扩大原始 Consumer 授权范围。
+- 递归深度限制和 Provider 链调用测试通过。
+- Provider 不直接访问其他插件的私有存储、源码、目录或内部实现。
+- Provider 不使用禁止的 Shell、子进程、Socket、守护进程或绕过沙箱方式。
+- Provider 发布版本可以被业务插件 Agent 实际安装并调用，而不只是本地 mock 测试通过。
+- Core 仓库无修改。
+
+**Gate 1 未通过：** 不得启动依赖该 Provider 的业务插件正式实现。可以继续做 UI 原型、文档、测试设计等不依赖接口的准备工作，但必须等待 Provider 修复并重新验收。
+
+## 21.4 Phase 2：业务插件 Agent 并行开发
+
+**启动条件：Gate 1 通过，Provider Contract Registry 已冻结，所需 Provider 已发布可安装版本。**
+
+此阶段由多个业务插件 Agent 并行开发。每个 Agent 只负责其分配的业务插件，不得擅自修改 Provider 契约或 Core。
+
+建议分工如下（可按实际 Agent 数量调整，但依赖和责任必须明确）：
+
+| Agent | 负责业务插件 |
+|---|---|
+| Agent B：Web 与运行环境 | 服务管理增强、网站管理、SSL 证书管理、PHP 多版本管理、反向代理管理 |
+| Agent C：数据库与缓存 | MySQL / MariaDB 管理、PostgreSQL 管理、Redis 管理 |
+| Agent D：容器与应用交付 | Docker 管理、应用商店 / 一键部署 |
+| Agent E：域名与代码部署 | DNS 管理、Git 项目部署 |
+| Agent F：安全与可观测性 | 防火墙管理、入侵防护、服务器监控增强、日志中心 |
+| Agent G：运维与访问管理 | 备份管理增强、FTP / SFTP 管理、SSH 主机管理、WebSSH 网页 SSH 终端 |
+
+WebSSH 必须先做能力可行性审查。若当前 Core 没有 PTY/SSH session 等必要原语，不得伪造终端或使用被禁止的执行通道；应提交不可实现说明和诚实的降级方案。
+
+### 每个业务插件 Agent 的强制工作流程
+
+1. 阅读 Provider Contract Registry，不得仅凭口头说明或其他 Agent 的猜测开发。
+2. 只使用已发布、已验收的 Provider capability。
+3. 在任务开始时声明直接依赖的 Provider、最低 capability 版本、operation 和所需权限。
+4. 在 `plugin.json` 中准确填写 `requires` 和所需 `capabilities`。
+5. 通过 `panel.core.invoke()` 调用 Provider，不得读取 Provider 内部数据或绕过正式路由。
+6. 实现 Provider 缺失、Provider 不可用、权限拒绝、版本不兼容和部分失败时的 UI 提示与恢复路径。
+7. 编写独立测试，并使用真实已发布 Provider 做集成测试。
+8. 提交 Consumer Plugin Dependency Report。
+
+业务插件 Agent 不得：
+
+- 自行发明 Provider capability、operation 或参数结构。
+- 将 mock/stub 作为最终依赖实现。
+- 直接依赖 Provider 私有代码、文件或存储。
+- 通过 Shell、子进程、Socket、任意网络请求或其他方式绕过 Provider。
+- 修改 NexPanel Core。
+- 为了让测试通过而放宽 Provider 权限或绕过 Core 授权。
+
+如果开发中发现契约缺失或 Provider 无法满足需求，Agent 必须提交 blocker，说明业务场景、缺少的 capability/operation、所需输入输出、权限影响和降级方案。由 Provider Foundation Agent 与架构负责人评估是否在现有 Core 能力边界内扩展 Provider。契约变更必须经过版本和兼容性评审，不能由 Consumer Agent 私自实现。
+
+### Gate 2：单个业务插件验收
+
+每个业务插件独立验收，至少满足：
+
+- 构建和插件自身测试通过。
+- `plugin.json` 的 `requires`、`capabilities` 与真实 Provider 契约匹配。
+- 依赖 Provider 已发布，且最低版本约束正确。
+- 使用真实 Provider 完成集成测试，不以 mock 代替。
+- 最小权限原则通过检查。
+- Provider 缺失、禁用、版本不兼容和权限拒绝时，用户界面能给出明确反馈。
+- 菜单、一级分组、二级导航和页面权限符合插件导航规范。
+- 关键成功路径、失败路径、重复操作和部分失败路径均有测试。
+- 无 Core 修改、无私有数据访问、无绕过沙箱行为。
+
+Gate 2 通过的插件才可进入最终集成分支或候选发布集合。
+
+## 21.5 Phase 3：统一集成与系统验收
+
+**负责人：Integration Agent / QA Agent。**
+
+Integration Agent 不应重新发明各插件接口，而应以 Contract Registry 和已发布 Provider 版本为准，统一验证所有插件组合。
+
+必须覆盖：
+
+- 全部 20 个业务插件的安装、启用、禁用、升级和卸载。
+- Provider 依赖安装顺序、依赖阻止卸载和升级兼容性。
+- Provider 缺失、禁用、崩溃或版本不兼容时的恢复行为。
+- Provider 间多级调用和完整调用链审计。
+- 权限拒绝、身份传递、文件 roots 传递和递归深度限制。
+- 多 Provider 工作流中的超时、重试、重复提交、部分成功和补偿处理。
+- 长任务的进度、取消、失败和重试行为。
+- 插件菜单冲突、导航分组、路由冲突和权限隔离。
+- 不同受支持 Linux 发行版和架构的兼容性。
+- 极小内存 VPS 下的启动、空闲内存、任务并发和资源释放表现。
+- 全仓库构建、测试、manifest 校验和市场元数据校验。
+
+**Gate 3：** 20 个插件的依赖链可安装、可调用、可升级；依赖 DAG 无环；关键业务流程和安全测试通过；所有暂不支持能力均有明确降级说明；Core 仓库无改动。未通过的插件不得标记为正式可用。
+
+## 21.6 Phase 4：市场发布与版本管理
+
+**负责人：Release Agent。**
+
+Release Agent 负责把通过 Gate 3 的插件整理为可发布版本，不得以“代码已合并”替代发布验收。
+
+必须完成：
+
+- `nexpanel-plugins` 中插件源码、市场索引、分类、插件元数据和 Schema 一致。
+- 每个插件的 ID、版本、依赖、兼容性和权限声明准确。
+- 按项目现有机制生成和验证签名。
+- 创建明确的 release tag 和变更记录。
+- 提供安装、升级、卸载、回滚和故障排查说明。
+- 更新 Provider Contract Registry 的正式发布版本。
+- 明确标注实验性、受限或不可用能力，不得将降级功能宣传为完整功能。
+
+**Gate 4：** 市场校验、构建、签名验证、依赖解析和发布检查全部通过后，才允许标记为正式发布。具体命令及参数必须以仓库当前脚本的 `--help` 和实际实现为准，不得臆造参数。
+
+## 21.7 Agent 之间的交付协议
+
+所有 Agent 必须通过文件化交付物协作，不以聊天记录作为唯一接口依据。
+
+### Provider Foundation Agent 交付报告
+
+```text
+# Provider Foundation Delivery Report
+
+- Provider Plugin ID:
+- Provider Capability:
+- Capability Version:
+- Contract Registry Entry:
+- provides declaration:
+- requires declarations:
+- Operations Implemented:
+- Host API Capabilities Used:
+- Provider Dependencies:
+- Permission Review:
+- Identity / File-root Propagation Tests:
+- Audit / Recursion Tests:
+- Missing / Unsupported Operations:
+- Build Result:
+- Unit / Contract / Integration Test Result:
+- Installable Release Tag:
+- Core files changed: NO
+- Bypass / Shell / Subprocess / Socket used: NO
+```
+
+### Consumer Agent 交付报告
+
+```text
+# Consumer Plugin Delivery Report
+
+- Consumer Plugin ID:
+- Required Provider Capabilities:
+- Minimum Capability Versions:
+- Required Operations:
+- Manifest requires/capabilities match: YES/NO
+- Real Provider Integration Tests:
+- Provider Missing Behavior:
+- Permission-denied Behavior:
+- Version Incompatibility Behavior:
+- Partial Failure Behavior:
+- UI / Navigation Tests:
+- Build / Test Result:
+- Core files changed: NO
+- Provider private data accessed: NO
+- Bypass / Shell / Subprocess / Socket used: NO
+```
+
+### Integration Agent 交付报告
+
+```text
+# Integration Acceptance Report
+
+- Plugin Count:
+- Provider Count:
+- Dependency DAG Valid: YES/NO
+- Install / Upgrade / Uninstall Tests:
+- Provider Chain Tests:
+- Permission / Identity / File-root Tests:
+- Long-running Job Tests:
+- Partial Failure / Recovery Tests:
+- Platform Matrix:
+- Low-memory Resource Tests:
+- Full Repository Check Result:
+- Unsupported Features and Degradations:
+- Core files changed: NO
+- Gate 3: PASS/FAIL
+```
+
+## 21.8 并行开发规则总结
+
+| 工作阶段 | 是否允许并行 | 规则 |
+|---|---|---|
+| Phase 0 契约设计 | 有限并行 | 由架构负责人统一冻结，不能多头定义同一契约 |
+| Phase 1 Provider 基础层 | 可拆分任务，但单一负责人统筹 | Agent A 对接口一致性、集成和 Gate 1 负责 |
+| Phase 1 与业务插件正式实现 | **不允许并行** | Gate 1 通过前，业务插件不得实现对未验收 Provider 的正式依赖 |
+| Phase 2 业务插件开发 | **允许并行** | 各 Agent 依据冻结契约和已发布 Provider 独立开发 |
+| Phase 3 统一集成 | 以集成为主 | 修复可并行分派，但由 Integration Agent 统一验收 |
+| Phase 4 市场发布 | 由 Release Agent 统一负责 | 只能发布通过 Gate 3 的版本 |
+
+**项目执行时必须坚持：Provider 基础层先行、契约先冻结、Gate 1 先验收；之后业务插件再并行开发；最后统一集成和发布。** 这不是建议性的排期，而是防止接口漂移、重复造轮子和跨 Agent 集成失败的强制协作约束。
+
+---
+
+# 22. V3.1 变更记录
+
+相较 V3，本版本新增第 21 节，将多 Agent 协作从分散的开发建议升级为强制阶段流程：
+
+- 明确 Phase 0–4 的责任人、输入、产出和验收门禁。
+- 明确由 Provider Foundation Agent（Agent A）先行建设 Provider 基础层。
+- 明确 Gate 1 通过后，业务插件 Agent B–G 才能并行开展依赖 Provider 的正式实现。
+- 明确业务插件 Agent 必须依赖真实、已发布的 Provider 契约，不得自行假设接口或以 mock 代替集成。
+- 明确 Integration Agent 和 Release Agent 的职责及 Gate 3、Gate 4。
+- 增加 Provider、Consumer 和 Integration 三类标准交付报告。
+- 再次强调 NexPanel Core 不修改、不绕过沙箱、不访问其他插件私有数据的边界。
+
+V3.1 保留 V3 的架构和插件需求内容；本次变更重点是把 Agent 协作顺序、接口冻结和验收门禁写成可执行的项目规则。

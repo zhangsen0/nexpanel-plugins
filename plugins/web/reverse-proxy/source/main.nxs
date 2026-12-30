@@ -1,0 +1,110 @@
+// 反向代理管理：站点元数据（插件 KV）+ 授权目录配置文件读写 + 服务状态/受控重载。
+// 边界：无专用 Nginx/Apache 配置解析、语法校验、vhost CRUD、证书绑定或 reload 前测试 API；
+// 不执行 nginx -t / apachectl configtest 或任意命令；文件编辑不等于配置验证成功。
+import panel.core
+
+fn blank_sites() -> list {
+    return [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null];
+}
+
+fn str(v) -> string {
+    if (v == null) { return ""; }
+    return "" + v;
+}
+
+export fn list_sites(args: map) -> Result {
+    let items = panel.storage.get("sites", "items");
+    if (items == null) { items = blank_sites(); }
+    return {"items": items};
+}
+
+export fn save_site(args: map) -> Result {
+    let rec = args.site;
+    if (rec == null) { return {"ok": false, "error": "缺少 site"}; }
+    let id = str(rec.id);
+    let domain = str(rec.domain);
+    if (id == "" || domain == "") { return {"ok": false, "error": "缺少站点 id 或域名"}; }
+    let out = {
+        "id": id, "domain": domain, "upstream": str(rec.upstream), "listen": str(rec.listen),
+        "ssl": rec.ssl == true, "config_path": str(rec.config_path), "service": str(rec.service),
+        "notes": str(rec.notes), "created_at": rec.created_at, "updated_at": rec.updated_at
+    };
+    let items = panel.storage.get("sites", "items");
+    if (items == null) { items = blank_sites(); }
+    let i = 0; let replaced = false; let free = -1;
+    while (i < len(items)) {
+        let it = items[i];
+        if (it != null && it.id == out.id) { items[i] = out; replaced = true; }
+        if (it == null && free < 0) { free = i; }
+        i = i + 1;
+    }
+    if (!replaced) {
+        if (free < 0) { return {"ok": false, "error": "站点记录容量已满（40 条），请先删除旧记录"}; }
+        items[free] = out;
+    }
+    panel.storage.put("sites", "items", items);
+    return {"ok": true, "site": out, "items": items};
+}
+
+export fn delete_site(args: map) -> Result {
+    let id = str(args.id);
+    if (id == "") { return {"ok": false, "error": "缺少站点 id"}; }
+    let items = panel.storage.get("sites", "items");
+    if (items == null) { return {"ok": true, "deleted": false, "items": blank_sites()}; }
+    let i = 0; let deleted = false;
+    while (i < len(items)) {
+        let it = items[i];
+        if (it != null && it.id == id) { items[i] = null; deleted = true; }
+        i = i + 1;
+    }
+    if (deleted) { panel.storage.put("sites", "items", items); }
+    return {"ok": true, "deleted": deleted, "items": items};
+}
+
+export fn fs_list(args: map) -> Result {
+    let p = str(args.path);
+    if (p == "") { return {"ok": false, "error": "缺少目录路径"}; }
+    return panel.core.invoke("filesystem.list", "list", {"path": p});
+}
+
+export fn fs_stat(args: map) -> Result {
+    let p = str(args.path);
+    if (p == "") { return {"ok": false, "error": "缺少文件路径"}; }
+    return panel.core.invoke("filesystem.stat", "stat", {"path": p});
+}
+
+export fn fs_read(args: map) -> Result {
+    let p = str(args.path);
+    if (p == "") { return {"ok": false, "error": "缺少文件路径"}; }
+    let off = args.offset; if (off == null) { off = 0; } if (off < 0) { off = 0; }
+    let length = args.length; if (length == null) { length = 65536; } if (length < 1) { length = 1; } if (length > 262144) { length = 262144; }
+    return panel.core.invoke("filesystem.read", "read", {"path": p, "offset": off, "length": length});
+}
+
+export fn fs_write(args: map) -> Result {
+    let p = str(args.path);
+    if (p == "") { return {"ok": false, "error": "缺少文件路径"}; }
+    if (args.data_base64 == null) { return {"ok": false, "error": "缺少 data_base64"}; }
+    let a = {"path": p, "data_base64": args.data_base64};
+    if (args.mode != null && str(args.mode) != "") { a["mode"] = str(args.mode); }
+    let r = panel.core.invoke("filesystem.write", "write", a);
+    panel.logs.write("warn", "reverse-proxy config file written", {"path": p});
+    return {"ok": true, "result": r};
+}
+
+export fn services_list(args: map) -> Result {
+    return {"services": panel.core.invoke("system.service.read", "list", {})};
+}
+
+export fn service_control(args: map) -> Result {
+    let name = str(args.name);
+    let action = str(args.action);
+    if (name == "") { return {"ok": false, "error": "缺少服务名"}; }
+    if (action != "reload" && action != "restart" && action != "start" && action != "stop") {
+        return {"ok": false, "error": "支持的操作：reload / restart / start / stop"};
+    }
+    let r = panel.core.invoke("system.service.control", "control", {"name": name, "action": action});
+    panel.logs.write("warn", "reverse-proxy service control requested", {"service": name, "action": action});
+    return {"ok": true, "result": r};
+}

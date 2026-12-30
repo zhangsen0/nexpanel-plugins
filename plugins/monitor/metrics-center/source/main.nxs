@@ -1,0 +1,257 @@
+// 服务器监控增强：快照采样 + 插件自有低频历史环 + 阈值告警 + 后台采样任务。
+// 注意：Host API 返回的是快照，不是实时流；NVS 数值为整数，浮点指标会被截断。
+import panel.core
+
+fn blank_items() -> list {
+    return [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null];
+}
+
+fn blank_alerts() -> list {
+    return [null,null,null,null,null,null,null,null,null,null,null,null];
+}
+
+fn default_settings() -> map {
+    return {
+        "thresholds": {"cpu": 90, "mem": 90, "disk": 90, "load1": 4, "procs": 400},
+        "max_points": 120
+    };
+}
+
+fn load_settings() -> map {
+    let raw = panel.storage.get("config", "settings");
+    if (raw == null) { return default_settings(); }
+    let d = default_settings();
+    let th = raw.thresholds;
+    let out = {"thresholds": d.thresholds, "max_points": raw.max_points};
+    if (th != null) {
+        let mt = out.thresholds;
+        if (th.cpu != null) { mt.cpu = th.cpu; }
+        if (th.mem != null) { mt.mem = th.mem; }
+        if (th.disk != null) { mt.disk = th.disk; }
+        if (th.load1 != null) { mt.load1 = th.load1; }
+        if (th.procs != null) { mt.procs = th.procs; }
+        out.thresholds = mt;
+    }
+    if (out.max_points == null) { out.max_points = 120; }
+    if (out.max_points < 10) { out.max_points = 10; }
+    if (out.max_points > 120) { out.max_points = 120; }
+    return out;
+}
+
+export fn get_state(args: map) -> Result {
+    let items = panel.storage.get("state", "items");
+    if (items == null) { items = blank_items(); }
+    let alerts = panel.storage.get("state", "alerts");
+    if (alerts == null) { alerts = blank_alerts(); }
+    return {
+        "settings": load_settings(),
+        "items": items,
+        "meta": panel.storage.get("state", "meta"),
+        "alerts": alerts,
+        "last": panel.storage.get("state", "last")
+    };
+}
+
+export fn save_settings(args: map) -> Result {
+    let raw = args.settings;
+    if (raw == null) { return {"ok": false, "error": "缺少 settings"}; }
+    let mp = raw.max_points;
+    if (mp == null) { mp = 120; }
+    if (mp < 10 || mp > 120) { return {"ok": false, "error": "最大保存点数必须在 10–120 之间"}; }
+    let th = raw.thresholds;
+    if (th == null) { return {"ok": false, "error": "缺少 thresholds"}; }
+    let out = {"thresholds": {}, "max_points": mp};
+    let names = ["cpu", "mem", "disk", "load1", "procs"];
+    let i = 0;
+    let mt = {};
+    while (i < 5) {
+        let k = names[i];
+        let v = th[k];
+        if (v == null) { return {"ok": false, "error": "缺少阈值 " + k}; }
+        if (v < 1 || v > 100000) { return {"ok": false, "error": "阈值 " + k + " 必须在 1–100000 之间"}; }
+        mt[k] = v;
+        i = i + 1;
+    }
+    out.thresholds = mt;
+    panel.storage.put("config", "settings", out);
+    return {"ok": true, "settings": out};
+}
+
+fn metric_alert(alerts, metric, level, value, threshold, ts) -> map {
+    let idx = -1; let free = -1; let oldest = -1; let oldestTs = 0; let i = 0;
+    while (i < len(alerts)) {
+        let a = alerts[i];
+        if (a == null) { if (free < 0) { free = i; } }
+        else {
+            if (a.metric == metric) { idx = i; }
+            let lt = a.last_ts; if (lt == null) { lt = 0; }
+            if (oldest < 0 || lt < oldestTs) { oldest = i; oldestTs = lt; }
+        }
+        i = i + 1;
+    }
+    let changed = false;
+    if (idx >= 0) {
+        let a = alerts[idx];
+        if (a.status != "open") {
+            a.status = "open"; a.count = a.count + 1; a.first_ts = ts; a.level = level;
+            changed = true;
+        }
+        a.value = value; a.threshold = threshold; a.last_ts = ts;
+        alerts[idx] = a;
+    } else {
+        let slot = free; if (slot < 0) { slot = oldest; }
+        if (slot >= 0) {
+            alerts[slot] = {"id": "metric-" + metric, "metric": metric, "level": level, "status": "open", "value": value, "threshold": threshold, "count": 1, "first_ts": ts, "last_ts": ts, "resolved_ts": 0};
+            changed = true;
+        }
+    }
+    return {"alerts": alerts, "changed": changed};
+}
+
+fn resolve_metric(alerts, metric, ts) -> map {
+    let changed = false; let i = 0;
+    while (i < len(alerts)) {
+        let a = alerts[i];
+        if (a != null && a.metric == metric && a.status == "open") {
+            a.status = "resolved"; a.resolved_ts = ts; alerts[i] = a; changed = true;
+        }
+        i = i + 1;
+    }
+    return {"alerts": alerts, "changed": changed};
+}
+
+export fn scan_disks(args: map) -> Result {
+    return panel.core.invoke("system.disk.read", "list", {});
+}
+
+export fn scan_network(args: map) -> Result {
+    return panel.core.invoke("system.network.read", "interfaces", {});
+}
+
+fn do_sample(ts, dtotal, dused, dpct, ifaces) -> map {
+    let s = load_settings();
+    let m = panel.core.invoke("system.metrics.read", "metrics", {});
+    let procs = panel.core.invoke("system.process.read", "list", {"limit": 500});
+    if (m == null) { m = {}; }
+    // CPU
+    let cpu = 0;
+    if (m.cpu_percent != null) { cpu = m.cpu_percent; }
+    // 内存：兼容真实字段与 mock 的 memory 嵌套
+    let memTotal = 0; let memUsed = 0;
+    if (m.mem_total_bytes != null) { memTotal = m.mem_total_bytes; }
+    if (m.mem_used_bytes != null) { memUsed = m.mem_used_bytes; }
+    if (m.memory != null) {
+        if (memTotal == 0 && m.memory.total != null) { memTotal = m.memory.total; }
+        if (memUsed == 0 && m.memory.used != null) { memUsed = m.memory.used; }
+    }
+    let memPct = 0;
+    if (m.mem_percent != null) { memPct = m.mem_percent; }
+    else { if (memTotal > 0) { memPct = (memUsed * 100) / memTotal; } }
+    // 负载
+    let load1 = 0;
+    if (m.load1 != null) { load1 = m.load1; }
+    else { if (m.load != null && len(m.load) > 0 && m.load[0] != null) { load1 = m.load[0]; } }
+    // 磁盘：优先使用参数（由 UI 归一化 scan_disks 后传入），否则使用 metrics 自带磁盘字段
+    let diskTotal = dtotal; let diskUsed = dused; let diskPct = dpct;
+    if (diskTotal == null) { diskTotal = 0; }
+    if (diskUsed == null) { diskUsed = 0; }
+    if (diskPct == null) { diskPct = 0; }
+    if (diskTotal == 0 && m.disk_total_bytes != null) { diskTotal = m.disk_total_bytes; }
+    if (diskUsed == 0 && m.disk_used_bytes != null) { diskUsed = m.disk_used_bytes; }
+    if (diskPct == 0 && m.disk_percent != null) { diskPct = m.disk_percent; }
+    if (diskPct == 0 && diskTotal > 0) { diskPct = (diskUsed * 100) / diskTotal; }
+    // 进程数
+    let procCount = 0;
+    if (m.process_count != null) { procCount = m.process_count; }
+    else { if (procs != null) { procCount = len(procs); } }
+    let rx = 0; let tx = 0;
+    if (m.net_rx_bytes != null) { rx = m.net_rx_bytes; }
+    if (m.net_tx_bytes != null) { tx = m.net_tx_bytes; }
+    let ifaceCount = ifaces;
+    if (ifaceCount == null) { ifaceCount = 0; }
+    let up = 0; if (m.uptime_seconds != null) { up = m.uptime_seconds; }
+    let cores = 0; if (m.cpu_count != null) { cores = m.cpu_count; }
+    let meta = panel.storage.get("state", "meta");
+    if (meta == null) { meta = {"seq": 0, "next": 0, "count": 0}; }
+    let seq = meta.seq + 1;
+    let sample = {
+        "seq": seq, "ts": ts, "cpu": cpu, "mem_pct": memPct, "mem_used": memUsed, "mem_total": memTotal,
+        "load1": load1, "disk_pct": diskPct, "disk_used": diskUsed, "disk_total": diskTotal,
+        "net_rx": rx, "net_tx": tx, "procs": procCount, "ifaces": ifaceCount, "uptime": up, "cores": cores
+    };
+    let items = panel.storage.get("state", "items");
+    if (items == null) { items = blank_items(); }
+    let cap = s.max_points;
+    if (cap < 10) { cap = 10; }
+    if (cap > 120) { cap = 120; }
+    let next = meta.next;
+    if (next == null) { next = 0; }
+    if (next >= cap) { next = 0; }
+    items[next] = sample;
+    next = next + 1;
+    if (next >= cap) { next = 0; }
+    let count = meta.count; if (count == null) { count = 0; }
+    count = count + 1;
+    if (count > cap) { count = cap; }
+    meta = {"seq": seq, "next": next, "count": count, "cap": cap};
+    panel.storage.put("state", "meta", meta);
+    panel.storage.put("state", "items", items);
+    panel.storage.put("state", "last", sample);
+    // 阈值检查
+    let alerts = panel.storage.get("state", "alerts");
+    if (alerts == null) { alerts = blank_alerts(); }
+    let th = s.thresholds;
+    let changed = false;
+    let r = {};
+    if (cpu >= th.cpu) { r = metric_alert(alerts, "cpu", "warn", cpu, th.cpu, ts); alerts = r.alerts; if (r.changed) { changed = true; } } else { r = resolve_metric(alerts, "cpu", ts); alerts = r.alerts; if (r.changed) { changed = true; } }
+    if (memPct >= th.mem) { r = metric_alert(alerts, "mem", "warn", memPct, th.mem, ts); alerts = r.alerts; if (r.changed) { changed = true; } } else { r = resolve_metric(alerts, "mem", ts); alerts = r.alerts; if (r.changed) { changed = true; } }
+    if (diskPct >= th.disk) { r = metric_alert(alerts, "disk", "warn", diskPct, th.disk, ts); alerts = r.alerts; if (r.changed) { changed = true; } } else { r = resolve_metric(alerts, "disk", ts); alerts = r.alerts; if (r.changed) { changed = true; } }
+    if (load1 >= th.load1) { r = metric_alert(alerts, "load1", "warn", load1, th.load1, ts); alerts = r.alerts; if (r.changed) { changed = true; } } else { r = resolve_metric(alerts, "load1", ts); alerts = r.alerts; if (r.changed) { changed = true; } }
+    if (procCount >= th.procs) { r = metric_alert(alerts, "procs", "warn", procCount, th.procs, ts); alerts = r.alerts; if (r.changed) { changed = true; } } else { r = resolve_metric(alerts, "procs", ts); alerts = r.alerts; if (r.changed) { changed = true; } }
+    if (changed) { panel.storage.put("state", "alerts", alerts); }
+    panel.logs.write("info", "metrics sample stored", {"seq": seq});
+    return {"ok": true, "sample": sample, "meta": meta, "alerts": alerts, "alerts_changed": changed};
+}
+
+export fn sample_now(args: map) -> Result {
+    let ts = 0;
+    if (args.ts != null) { ts = args.ts; }
+    return do_sample(ts, args.disk_total, args.disk_used, args.disk_pct, args.iface_count);
+}
+
+// 后台采样任务 handler：由 panel.jobs.enqueue("sample_job", {"ts":0}, "@every 1m") 调用。
+export fn sample_job(args: map) -> Result {
+    let ts = 0;
+    if (args.ts != null) { ts = args.ts; }
+    return do_sample(ts, 0, 0, 0, 0);
+}
+
+export fn enqueue_sample(args: map) -> Result {
+    let schedule = "";
+    if (args.schedule != null) { schedule = "" + args.schedule; }
+    let ts = 0;
+    if (args.ts != null) { ts = args.ts; }
+    let id = panel.jobs.enqueue("sample_job", {"ts": ts}, schedule);
+    return {"ok": true, "job_id": id};
+}
+
+export fn list_tasks(args: map) -> Result {
+    return {"tasks": panel.core.invoke("tasks.read", "list", {"limit": args.limit})};
+}
+
+export fn clear_history(args: map) -> Result {
+    panel.storage.put("state", "items", blank_items());
+    panel.storage.put("state", "last", null);
+    panel.storage.put("state", "meta", {"seq": 0, "next": 0, "count": 0});
+    return {"ok": true};
+}
+
+export fn clear_alerts(args: map) -> Result {
+    panel.storage.put("state", "alerts", blank_alerts());
+    return {"ok": true, "alerts": blank_alerts()};
+}

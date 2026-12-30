@@ -1,0 +1,16 @@
+// Redis 降级实现：仅通过 system.service.* 查看/控制服务，不包含键操作或命令执行。
+import panel.core
+
+export fn list_services(args: map) -> Result {
+    return {"services": panel.core.invoke("system.service.read", "list", {})};
+}
+
+export fn control_service(args: map) -> Result {
+    if (args.name == null || args.action == null) { return {"ok": false, "error": "缺少服务名或操作类型"}; }
+    let action = args.action;
+    if (action == "start") { return {"ok": true, "result": panel.core.invoke("system.service.control", "control", {"name": args.name, "action": "start"})}; }
+    if (action == "stop") { return {"ok": true, "result": panel.core.invoke("system.service.control", "control", {"name": args.name, "action": "stop"})}; }
+    if (action == "restart") { return {"ok": true, "result": panel.core.invoke("system.service.control", "control", {"name": args.name, "action": "restart"})}; }
+    if (action == "reload") { return {"ok": true, "result": panel.core.invoke("system.service.control", "control", {"name": args.name, "action": "reload"})}; }
+    return {"ok": false, "error": "不支持的操作：" + action};
+}

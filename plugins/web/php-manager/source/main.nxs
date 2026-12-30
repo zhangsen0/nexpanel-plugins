@@ -1,0 +1,49 @@
+// PHP 多版本管理：包查询/安装、PHP-FPM 服务控制、php.ini 文件读写。
+// 说明：没有独立 PHP Runtime Provider，本插件使用系统包管理器与授权文件能力。
+import panel.core
+
+export fn query_package(args: map) -> Result {
+    if (args.name == null || args.name == "") { return {"ok": false, "error": "缺少包名"}; }
+    return panel.core.invoke("package.query", "query", {"name": args.name});
+}
+
+export fn package_managers(args: map) -> Result {
+    return {"managers": panel.core.invoke("package.query", "managers", {})};
+}
+
+export fn install_package(args: map) -> Result {
+    if (args.name == null || args.name == "") { return {"ok": false, "error": "缺少包名"}; }
+    return {"ok": true, "result": panel.core.invoke("package.install", "install", {"name": args.name})};
+}
+
+export fn list_services(args: map) -> Result {
+    return {"services": panel.core.invoke("system.service.read", "list", {})};
+}
+
+export fn control_service(args: map) -> Result {
+    if (args.name == null || args.action == null) { return {"ok": false, "error": "缺少服务名或操作类型"}; }
+    let action = args.action;
+    if (action == "start") { return {"ok": true, "result": panel.core.invoke("system.service.control", "control", {"name": args.name, "action": "start"})}; }
+    if (action == "stop") { return {"ok": true, "result": panel.core.invoke("system.service.control", "control", {"name": args.name, "action": "stop"})}; }
+    if (action == "restart") { return {"ok": true, "result": panel.core.invoke("system.service.control", "control", {"name": args.name, "action": "restart"})}; }
+    if (action == "reload") { return {"ok": true, "result": panel.core.invoke("system.service.control", "control", {"name": args.name, "action": "reload"})}; }
+    return {"ok": false, "error": "不支持的操作：" + action};
+}
+
+export fn list_dir(args: map) -> Result {
+    return {"entries": panel.core.invoke("filesystem.list", "list", {"path": args.path})};
+}
+
+export fn stat_path(args: map) -> Result {
+    return panel.core.invoke("filesystem.stat", "stat", {"path": args.path});
+}
+
+export fn read_file(args: map) -> Result {
+    let a = {"path": args.path, "offset": 0, "length": 262144};
+    return panel.core.invoke("filesystem.read", "read", a);
+}
+
+export fn write_file(args: map) -> Result {
+    if (args.path == null || args.data_base64 == null) { return {"ok": false, "error": "缺少写入路径或内容"}; }
+    return {"ok": true, "result": panel.core.invoke("filesystem.write", "write", {"path": args.path, "data_base64": args.data_base64})};
+}

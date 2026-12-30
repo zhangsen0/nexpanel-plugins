@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "server.ssh-hosts",
+  "name": "SSH 主机清单",
+  "version": "1.0.0",
+  "description": "管理 SSH 主机的别名、地址、端口、用户、分组、环境与备注。仅保存非敏感元数据，不保存密码或私钥；当前核心不支持 WebSSH 会话或远程命令执行。",
+  "vendor": "NexPanel",
+  "api_version": "1",
+  "min_core_version": "0.1.0",
+  "platforms": [
+    "linux/amd64",
+    "linux/arm64",
+    "windows/amd64"
+  ],
+  "entrypoints": {
+    "list": "list_hosts",
+    "save": "save_host",
+    "delete": "delete_host"
+  },
+  "ui": {
+    "entry": "ui/index.html",
+    "navigation": {
+      "group_id": "system",
+      "items": [
+        {
+          "id": "ssh-hosts",
+          "title": "SSH 主机清单",
+          "icon": "server",
+          "route": "hosts",
+          "order": 60
+        }
+      ]
+    },
+    "routes": [
+      "hosts"
+    ]
+  },
+  "capabilities": []
+}

@@ -1,0 +1,24 @@
+// 防火墙管理：system.firewall.read 读取状态，system.firewall.apply 应用/确认/回滚规则集。
+import panel.core
+
+export fn status(args: map) -> Result {
+    return panel.core.invoke("system.firewall.read", "status", {});
+}
+
+export fn apply_rules(args: map) -> Result {
+    if (args.rules == null) { return {"ok": false, "error": "缺少规则数组 rules"}; }
+    let op = panel.core.invoke("system.firewall.apply", "apply", {"rules": args.rules});
+    return {"ok": true, "operation_id": op};
+}
+
+export fn confirm_apply(args: map) -> Result {
+    if (args.operation_id == null) { return {"ok": false, "error": "缺少 operation_id"}; }
+    let r = panel.core.invoke("system.firewall.apply", "confirm", {"operation_id": args.operation_id});
+    return {"ok": true, "result": r};
+}
+
+export fn rollback_apply(args: map) -> Result {
+    if (args.operation_id == null) { return {"ok": false, "error": "缺少 operation_id"}; }
+    let r = panel.core.invoke("system.firewall.apply", "rollback", {"operation_id": args.operation_id});
+    return {"ok": true, "result": r};
+}

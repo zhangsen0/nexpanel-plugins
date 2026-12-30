@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "security.firewall-manager",
+  "name": "防火墙管理",
+  "version": "1.0.0",
+  "description": "查看系统防火墙状态与规则，编辑并应用规则集；变更进入待确认状态，需在窗口内显式确认或立即回滚，防止失联。",
+  "vendor": "NexPanel",
+  "api_version": "1",
+  "min_core_version": "0.1.0",
+  "platforms": ["linux/amd64", "linux/arm64"],
+  "entrypoints": {
+    "status": "status", "apply_rules": "apply_rules", "confirm_apply": "confirm_apply", "rollback_apply": "rollback_apply"
+  },
+  "ui": {
+    "entry": "ui/index.html",
+    "navigation": {
+      "group_id": "security",
+      "items": [
+        { "id": "firewall-manager", "title": "防火墙管理", "icon": "shield", "route": "firewall", "order": 10,
+          "required_capabilities": ["system.firewall.read", "system.firewall.apply"] }
+      ]
+    },
+    "routes": ["firewall"]
+  },
+  "capabilities": ["system.firewall.read", "system.firewall.apply"],
+  "limits": { "memory_bytes": 4194304, "fuel_per_call": 1000000, "timeout_ms": 5000, "max_output_bytes": 1048576 }
+}

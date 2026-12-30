@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "containers.app-store",
+  "name": "应用一键部署",
+  "version": "1.0.0",
+  "description": "基于官方 container-service Provider 的应用模板与一键部署（非原子，逐步执行并记录结果），支持部署历史与容器清理。",
+  "vendor": "NexPanel",
+  "api_version": "1",
+  "min_core_version": "0.1.0",
+  "platforms": ["linux/amd64", "linux/arm64"],
+  "entrypoints": {
+    "status": "status", "list_containers": "list_containers", "run_container": "run_container", "control": "control",
+    "list_records": "list_records", "save_record": "save_record", "delete_record": "delete_record"
+  },
+  "ui": {
+    "entry": "ui/index.html",
+    "navigation": {
+      "group_id": "software",
+      "items": [
+        { "id": "app-store", "title": "应用一键部署", "icon": "rocket", "route": "store", "order": 10,
+          "required_capabilities": ["container.create"] }
+      ]
+    },
+    "routes": ["store"]
+  },
+  "capabilities": ["container.read", "container.control", "container.create"],
+  "requires": [
+    { "capability": "container.read", "version": "1.0.0" },
+    { "capability": "container.control", "version": "1.0.0" },
+    { "capability": "container.create", "version": "1.0.0" }
+  ],
+  "limits": { "memory_bytes": 4194304, "fuel_per_call": 1000000, "timeout_ms": 5000, "max_output_bytes": 1048576 }
+}

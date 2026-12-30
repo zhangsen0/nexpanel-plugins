@@ -1,0 +1,45 @@
+# Integration Acceptance Report
+
+- Plugin Count: 19 个业务插件（覆盖指南插件 2–20）；指南插件 1 WebSSH 不可实现并降级（不提供伪终端/远程执行）
+- Provider Count: 4 个官方 Provider（`core.container-service`、`core.database-service`、`core.user-service`、`core.backup-service`，均 `1.0.0`；本轮无新增 Provider）
+- Dependency DAG Valid: **YES**（19 个 Consumer 仅依赖 14 个官方 Provider capability 1.0.0 或 Core 原语；Provider 无相互依赖；无环）
+- Install / Upgrade / Uninstall Tests:
+  - **安装**：在 `62.234.222.223`（NexPanel 0.1.0，CentOS 9，linux/amd64）通过公开测试市场源 `test-v31`（`https://github.com/zhangsen0/nexpanel-test-market`，Ed25519 测试密钥 `test-v31-2026`）刷新 19 个插件，`signature_verified=true`；`POST /api/v1/market/plugins/{id}/install` `approve_all:true` **19/19 成功**（均 ACTIVE）。
+  - **禁用/启用**：`server.ssh-hosts` 实测 `disable` → DISABLED，调用返回 `PLUGIN_INCOMPATIBLE: 插件当前未启用`；`enable` → ACTIVE，调用成功。
+  - **卸载/重装**：`server.ssh-hosts` 实测 `uninstall` 返回 `removed:true, data_preserved:true`，再调用返回 `NOT_FOUND: 插件不存在`；随后重装返回 `409 该版本已经存在`——原因为 Core 保留插件文件目录（`data_preserved`），需人工清理 `/var/lib/nexpanel/plugins/<id>/<ver>` 后重装成功并调用成功。**这是 Core 既有行为/限制，未修改 Core。**
+  - **升级**：未执行真实升级回归（需要发布新版本包与 tag；Gate 4 未完成，不伪造升级结果）。
+- Provider Chain Tests:
+  - `database.mysql-manager.list_engines` / `database.postgres-manager.list_engines` → 通过 `core.database-service` 返回 2 个客户端（mariadb/mysql），真实路由成功。
+  - `containers.manager.status` / `containers.app-store.status` → 通过 `core.container-service` 返回 `{"runtime":"podman","version":"5.8.5","path":"/usr/bin/podman"}`（真实 runtime 为 podman，不谎称 Docker）。
+  - `system.ftp-sftp-manager.list_users` / `list_groups` → 通过 `core.user-service` 返回 26 个 OS 用户、46 个 OS 组。
+  - `files.backup-manager.get_data` → 通过（KV 记录）；`hash_path` 在未授权 file roots 时返回 `CAPABILITY_DENIED`（Core 权限边界生效，Provider 未扩大授权）。
+  - 其余请求 `requires` 的插件（git-deployer）完成安装与 `list_projects` 调用；实际文件链路需 file roots 授权，未在测试机授权。
+- Permission / Identity / File-root Tests:
+  - 未授权 file roots 的真实拒绝：`monitor.log-center.list_dir /var/log` → `CAPABILITY_DENIED: 当前插件未获得文件系统根目录授权`；`files.backup-manager.hash_path /etc/hostname` → 同错误。
+  - 能力不支持：`monitor.log-center.list_logs` → `UNSUPPORTED: 不支持的插件能力: logs.read`。
+  - 禁用插件调用：`PLUGIN_INCOMPATIBLE: 插件当前未启用`；未安装插件调用：`NOT_FOUND: 插件不存在`。
+  - 身份/审计：调用均通过带登录会话与 CSRF 的正式 `/api/v1/plugins/{id}/invoke/{method}` 路由；审计日志记录 `plugin.invoke`。
+  - 高风险操作安全：未在测试机执行 `firewall-manager.apply_rules`、`intrusion-guard.apply_firewall`、容器 run/control、用户写操作，避免影响测试服务器；这些路径仅通过 devhost/静态审查，未宣称真机通过。
+- Long-running Job Tests: devhost 验证了入侵防护 `run_patrol` 入队、监控 `sample_job`/`enqueue_sample` 等 job handler 与 KV 持久化；**测试服务器未执行真实后台 job 等待与取消回归**。
+- Partial Failure / Recovery Tests: 通过未授权 file roots、`logs.read` UNSUPPORTED、Provider/插件缺失错误验证了诚实失败路径；未执行跨 Provider 事务补偿/超时重试的真机注入测试。
+- Platform Matrix: 真机仅验证 **linux/amd64 / CentOS 9**（内核/工具：systemd、firewalld/nftables、podman、dnf）。`linux/arm64`、其他发行版、`windows/amd64` 仅 manifest 声明，未执行真机矩阵。
+- Low-memory Resource Tests: **未执行**极小内存 VPS 压测；未测并发调用/任务资源释放曲线。
+- Full Repository Check Result: 19/19 插件 `plugin test` PASS、`plugin build` PASS（生成 `dist/*.nxp`，被 gitignore）；测试市场 19 个包均签名验证通过。全仓库 `scripts/check-all.sh` 未作为最终门禁运行（包含官方市场校验依赖正式私钥/环境，本轮未改官方市场文件）。
+- Unsupported Features and Degradations:
+  - 插件 1 WebSSH 不可实现（无 PTY/SSH session 原语），降级为 `server.ssh-hosts` SSH 主机清单。
+  - 日志中心 `logs.read` Core 返回 UNSUPPORTED，降级为授权文件根浏览；测试机未授权文件根，显示 CAPABILITY_DENIED。
+  - Redis 仅 service 级降级；PHP 安装受 `package.install=false` 限制；网站/反向代理/SSL/Git/备份文件操作需 file roots 授权且不谎称配置校验或传输完成。
+  - 全部缺口见 `../phase1/capability-gap-report.md`。
+- 真实调用结果摘要（2026-12-30）：
+  - `server.ssh-hosts.list` OK（80 槽 KV）；`server.service-manager.list_services` OK（116 服务），`capabilities` OK。
+  - `web.site-manager.list_sites` OK；`web.ssl-manager.list_records` OK；`web.php-manager.package_managers` OK（dnf/yum）、`list_services` OK；`network.dns-manager.list_accounts` OK。
+  - `monitor.metrics-center.scan_disks` OK（1 盘 ext4 `/`）、`sample_now` OK（seq=1，cpu/mem/disk/load/net 指标）、`get_state` OK。
+  - `security.firewall-manager.status` OK（`nftables`, enabled=true, 63 rules）；`security.intrusion-guard.scan_processes` OK（124 进程，2 findings）、`scan_services` OK（116 服务，40 槽 findings）、`scan_firewall` OK（63 rules，0 findings）。
+  - `containers.app-store.list_records` OK；`deploy.git-deployer.list_projects` OK；`files.backup-manager.get_data` OK；`web.reverse-proxy.services_list`（116）/`list_sites` OK。
+- Known Core Issues Observed（未修改 Core，仅记录）:
+  1. **安装后首次调用崩溃/死锁**：`nexpanel/internal/plugin/manager/manager.go` 安装时执行 `m.modules[entry.Manifest.ID] = nil`；当已安装插件 >16 个（本机 9 官方 + 19 新 = 28）后，首次调用触发 `ensureModule` 插入新缓存并调用 `evictLocked()`；`len(m.modules)>maxCache` 但收集到的非 nil `ids` 数量不足，执行 `ids[:len(ids)-maxCache]` 出现负切片 panic（日志 `slice bounds out of range [:-15]`）。该 panic 发生在持有 `m.mu.Lock()` 且未 `defer Unlock()` 的区间，导致互斥锁永久不释放，后续所有插件调用阻塞超时。**规避**：重启 `nexpanel` 服务（新进程 modules map 为空，无 nil 占位）后 19 个插件调用恢复正常；未修改核心源码/二进制。建议 Core 后续修复（对 nil 占位不计入淘汰或在安装时不写 nil / 使用 defer Unlock / 收集长度保护）。
+  2. **同版本卸载后无法直接重装**：`Remove` 保留插件目录（`data_preserved:true`），重装同版本检查 `finalDir` 已存在返回 `409 该版本已经存在`；本次测试通过清理测试机 `/var/lib/nexpanel/plugins/server.ssh-hosts` 后重装恢复。建议 Core 提供“保留数据重装”或卸载清理文件选项。
+- Core files changed: **NO**（核心仓库 `git status --short` 为空，未修改源码/schema/内置插件）
+- Gate 3: **FAIL（未完全通过，诚实结论）**
+  - 已通过部分：19 个插件全部真实安装且签名验证通过；关键只读/查询入口与真实 Provider 路由通过；依赖 DAG 无环；权限拒绝/能力降级/禁用/卸载行为得到真实验证；Core 未改。
+  - 未满足项：20 项中 WebSSH 为不可实现降级而非 20 个可用插件；未完成全部插件的升级/回滚回归、浏览器 UI E2E、跨发行版/架构与低内存矩阵、真实长任务/超时/补偿注入测试；发现上述 Core 缺陷需 Core 侧修复。因此本轮不将任何插件标记为“正式发布可用”，进入 Gate 4 前需补齐。

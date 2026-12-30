@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "network.dns-manager",
+  "name": "DNS 解析管理",
+  "version": "1.0.0",
+  "description": "通过管理员预先配置的 HTTPS 出站 profile 调用白名单 DNS 服务商 API（当前内置 Cloudflare 适配器），管理解析记录与连接检查。",
+  "vendor": "NexPanel",
+  "api_version": "1",
+  "min_core_version": "0.1.0",
+  "platforms": [
+    "linux/amd64",
+    "linux/arm64",
+    "windows/amd64"
+  ],
+  "entrypoints": {
+    "list_accounts": "list_accounts",
+    "save_account": "save_account",
+    "delete_account": "delete_account",
+    "http_call": "http_call",
+    "list_probes": "list_probes",
+    "dns_probe": "dns_probe",
+    "schedule_probe": "schedule_probe",
+    "read_tasks": "read_tasks"
+  },
+  "ui": {
+    "entry": "ui/index.html",
+    "navigation": {
+      "group": {
+        "id": "plugin.network.dns-manager",
+        "title": "DNS 管理",
+        "icon": "network",
+        "order": 150
+      },
+      "items": [
+        {
+          "id": "dns-manager",
+          "title": "DNS 解析管理",
+          "icon": "network",
+          "route": "dns",
+          "order": 10,
+          "required_capabilities": [
+            "tasks.read"
+          ]
+        }
+      ]
+    },
+    "routes": [
+      "dns"
+    ]
+  },
+  "capabilities": [
+    "tasks.read"
+  ],
+  "limits": {
+    "memory_bytes": 4194304,
+    "fuel_per_call": 1000000,
+    "timeout_ms": 5000,
+    "max_output_bytes": 1048576
+  }
+}

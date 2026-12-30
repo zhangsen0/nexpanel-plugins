@@ -1,0 +1,32 @@
+// 服务管理：薄封装 system.service.read / system.service.control。
+import panel.core
+
+export fn list_services(args: map) -> Result {
+    let services = panel.core.invoke("system.service.read", "list", {});
+    return {"services": services};
+}
+
+export fn control_service(args: map) -> Result {
+    if (args.name == null || args.action == null) {
+        return {"ok": false, "error": "缺少服务名或操作类型"};
+    }
+    let action = args.action;
+    let out = {"ok": true, "name": args.name, "action": action};
+    if (action == "start") {
+        out["result"] = panel.core.invoke("system.service.control", "control", {"name": args.name, "action": "start"});
+    } else if (action == "stop") {
+        out["result"] = panel.core.invoke("system.service.control", "control", {"name": args.name, "action": "stop"});
+    } else if (action == "restart") {
+        out["result"] = panel.core.invoke("system.service.control", "control", {"name": args.name, "action": "restart"});
+    } else if (action == "reload") {
+        out["result"] = panel.core.invoke("system.service.control", "control", {"name": args.name, "action": "reload"});
+    } else {
+        return {"ok": false, "error": "不支持的操作：" + action};
+    }
+    return out;
+}
+
+export fn capabilities(args: map) -> Result {
+    let caps = panel.core.invoke("system.capabilities.read", "list", {});
+    return {"capabilities": caps};
+}

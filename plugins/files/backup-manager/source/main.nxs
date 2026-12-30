@@ -1,0 +1,289 @@
+// 备份管理增强：消费官方 backup.* 能力（核心内置 backup provider）。
+// 不托管任何凭据/私钥；大文件传输链接仅在 UI 展示并提示需手工使用；不自动删除旧备份（无删除 API）。
+import panel.core
+
+fn blank_plans() -> list {
+    return [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null];
+}
+fn blank_records() -> list {
+    return [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null];
+}
+fn blank_paths() -> list {
+    return [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,
+            null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null];
+}
+
+fn validate_paths(src) -> map {
+    if (src == null) { return {"ok": false, "error": "缺少 paths"}; }
+    let n = 0; let i = 0;
+    while (i < len(src)) {
+        let p = src[i];
+        if (p != null) {
+            let s = "" + p;
+            if (s != "") {
+                n = n + 1;
+                if (n > 60) { return {"ok": false, "error": "路径最多 60 条"}; }
+            }
+        }
+        i = i + 1;
+    }
+    if (n == 0) { return {"ok": false, "error": "至少需要一个路径"}; }
+    return {"ok": true, "count": n};
+}
+
+fn trim_name(v) -> string {
+    if (v == null) { return ""; }
+    return "" + v;
+}
+
+export fn archive_create(args: map) -> Result {
+    let cp = validate_paths(args.paths);
+    if (cp.ok != true) { return {"ok": false, "error": cp.error}; }
+    let dest = trim_name(args.destination);
+    if (dest == "") { return {"ok": false, "error": "缺少归档目标路径 destination"}; }
+    let fmt = trim_name(args.format);
+    if (fmt == "") { fmt = "tar.gz"; }
+    if (fmt != "tar" && fmt != "tar.gz" && fmt != "tgz" && fmt != "zip") { return {"ok": false, "error": "format 仅支持 tar / tar.gz / tgz / zip"}; }
+    let a = {"paths": args.paths, "destination": dest, "format": fmt};
+    let r = panel.core.invoke("backup.archive", "create", a);
+    panel.logs.write("info", "backup archive created", {"destination": dest, "format": fmt});
+    return {"ok": true, "result": r};
+}
+
+export fn archive_extract(args: map) -> Result {
+    let arc = trim_name(args.archive);
+    let dest = trim_name(args.destination);
+    if (arc == "" || dest == "") { return {"ok": false, "error": "缺少 archive 或 destination"}; }
+    let a = {"archive": arc, "destination": dest};
+    let fmt = trim_name(args.format);
+    if (fmt != "") { a["format"] = fmt; }
+    let r = panel.core.invoke("backup.archive", "extract", a);
+    panel.logs.write("warn", "backup archive extracted", {"archive": arc, "destination": dest});
+    return {"ok": true, "result": r};
+}
+
+export fn copy_path(args: map) -> Result {
+    let src = trim_name(args.source);
+    let dest = trim_name(args.destination);
+    if (src == "" || dest == "") { return {"ok": false, "error": "缺少 source 或 destination"}; }
+    let recursive = false;
+    if (args.recursive == true) { recursive = true; }
+    let overwrite = false;
+    if (args.overwrite == true) { overwrite = true; }
+    let r = panel.core.invoke("backup.copy", "copy", {"source": src, "destination": dest, "recursive": recursive, "overwrite": overwrite});
+    panel.logs.write("info", "backup copy completed", {"source": src, "destination": dest});
+    return {"ok": true, "result": r};
+}
+
+export fn hash_path(args: map) -> Result {
+    let p = trim_name(args.path);
+    if (p == "") { return {"ok": false, "error": "缺少 path"}; }
+    let algo = trim_name(args.algorithm);
+    if (algo == "") { algo = "sha256"; }
+    if (algo != "sha256" && algo != "sha512") { return {"ok": false, "error": "algorithm 仅支持 sha256 或 sha512"}; }
+    return panel.core.invoke("backup.hash", "hash", {"path": p, "algorithm": algo});
+}
+
+export fn stream_open_read(args: map) -> Result {
+    let p = trim_name(args.path);
+    if (p == "") { return {"ok": false, "error": "缺少 path"}; }
+    return panel.core.invoke("backup.stream", "open_read", {"path": p});
+}
+
+export fn stream_read(args: map) -> Result {
+    if (args.stream_id == null || args.stream_id == "") { return {"ok": false, "error": "缺少 stream_id"}; }
+    let mb = args.max_bytes;
+    if (mb == null) { mb = 65536; }
+    if (mb < 1) { mb = 1; }
+    if (mb > 524288) { mb = 524288; }
+    return panel.core.invoke("backup.stream", "read", {"stream_id": args.stream_id, "max_bytes": mb});
+}
+
+export fn stream_close(args: map) -> Result {
+    if (args.stream_id == null || args.stream_id == "") { return {"ok": false, "error": "缺少 stream_id"}; }
+    return panel.core.invoke("backup.stream", "close", {"stream_id": args.stream_id});
+}
+
+export fn stream_open_write(args: map) -> Result {
+    let p = trim_name(args.path);
+    if (p == "") { return {"ok": false, "error": "缺少 path"}; }
+    return panel.core.invoke("backup.stream", "open_write", {"path": p});
+}
+
+export fn stream_write(args: map) -> Result {
+    if (args.stream_id == null || args.stream_id == "") { return {"ok": false, "error": "缺少 stream_id"}; }
+    if (args.data_base64 == null) { return {"ok": false, "error": "缺少 data_base64"}; }
+    return panel.core.invoke("backup.stream", "write", {"stream_id": args.stream_id, "data_base64": args.data_base64});
+}
+
+fn clamp_expire(v) -> int {
+    if (v == null) { return 900; }
+    if (v < 60) { return 60; }
+    if (v > 86400) { return 86400; }
+    return v;
+}
+
+export fn transfer_download(args: map) -> Result {
+    let p = trim_name(args.path);
+    if (p == "") { return {"ok": false, "error": "缺少 path"}; }
+    let exp = clamp_expire(args.expires_in_seconds);
+    let r = panel.core.invoke("backup.transfer", "create_download", {"path": p, "expires_in_seconds": exp});
+    panel.logs.write("info", "backup transfer download link created", {"path": p});
+    return {"ok": true, "result": r};
+}
+
+export fn transfer_upload(args: map) -> Result {
+    let p = trim_name(args.path);
+    if (p == "") { return {"ok": false, "error": "缺少 path"}; }
+    let exp = clamp_expire(args.expires_in_seconds);
+    let a = {"path": p, "expires_in_seconds": exp, "overwrite": false};
+    if (args.overwrite == true) { a["overwrite"] = true; }
+    if (args.max_bytes != null && args.max_bytes > 0) { a["max_bytes"] = args.max_bytes; }
+    let r = panel.core.invoke("backup.transfer", "create_upload", a);
+    panel.logs.write("info", "backup transfer upload link created", {"path": p});
+    return {"ok": true, "result": r};
+}
+
+export fn get_data(args: map) -> Result {
+    let plans = panel.storage.get("data", "plans");
+    if (plans == null) { plans = blank_plans(); }
+    let records = panel.storage.get("data", "records");
+    if (records == null) { records = blank_records(); }
+    return {"plans": plans, "records": records};
+}
+
+export fn save_plan(args: map) -> Result {
+    let p = args.plan;
+    if (p == null || p.id == null || p.id == "") { return {"ok": false, "error": "缺少计划 id"}; }
+    let cp = validate_paths(p.paths);
+    if (cp.ok != true) { return {"ok": false, "error": cp.error}; }
+    let dest = trim_name(p.destination);
+    if (dest == "") { return {"ok": false, "error": "缺少 destination"}; }
+    let fmt = trim_name(p.format); if (fmt == "") { fmt = "tar.gz"; }
+    if (fmt != "tar" && fmt != "tar.gz" && fmt != "tgz" && fmt != "zip") { return {"ok": false, "error": "format 无效"}; }
+    let keep = p.keep; if (keep == null) { keep = 5; }
+    if (keep < 1) { keep = 1; }
+    if (keep > 100) { keep = 100; }
+    let rec = {
+        "id": p.id, "name": trim_name(p.name), "paths": p.paths, "destination": dest, "format": fmt,
+        "schedule": trim_name(p.schedule), "keep": keep, "updated_at": p.updated_at
+    };
+    let plans = panel.storage.get("data", "plans");
+    if (plans == null) { plans = blank_plans(); }
+    let i = 0; let replaced = false; let free = -1;
+    while (i < len(plans)) {
+        let it = plans[i];
+        if (it != null && it.id == rec.id) { plans[i] = rec; replaced = true; }
+        if (it == null && free < 0) { free = i; }
+        i = i + 1;
+    }
+    if (!replaced) {
+        if (free < 0) { return {"ok": false, "error": "备份计划容量已满（20 条），请先删除旧计划"}; }
+        plans[free] = rec;
+    }
+    panel.storage.put("data", "plans", plans);
+    return {"ok": true, "plans": plans};
+}
+
+export fn delete_plan(args: map) -> Result {
+    if (args.id == null) { return {"ok": false, "error": "缺少计划 id"}; }
+    let plans = panel.storage.get("data", "plans");
+    if (plans == null) { return {"ok": true, "plans": blank_plans()}; }
+    let i = 0; let removed = false;
+    while (i < len(plans)) {
+        let it = plans[i];
+        if (it != null && it.id == args.id) { plans[i] = null; removed = true; }
+        i = i + 1;
+    }
+    if (removed) { panel.storage.put("data", "plans", plans); }
+    return {"ok": true, "removed": removed, "plans": plans};
+}
+
+fn upsert_record(args, ok, summary, hash) -> map {
+    let run_id = trim_name(args.run_id);
+    if (run_id == "") { run_id = "run-unknown"; }
+    let ts = 0; if (args.ts != null) { ts = args.ts; }
+    let records = panel.storage.get("data", "records");
+    if (records == null) { records = blank_records(); }
+    let rec = {
+        "id": run_id, "plan_id": trim_name(args.plan_id), "name": trim_name(args.name),
+        "destination": trim_name(args.destination), "format": trim_name(args.format),
+        "schedule": trim_name(args.schedule), "keep": args.keep, "ok": ok,
+        "summary": summary, "hash": hash, "last_ts": ts, "count": 1
+    };
+    let i = 0; let found = -1; let free = -1; let oldest = -1; let oldestTs = 0;
+    while (i < len(records)) {
+        let it = records[i];
+        if (it == null) { if (free < 0) { free = i; } }
+        else {
+            if (it.id == rec.id) { found = i; }
+            let lt = it.last_ts; if (lt == null) { lt = 0; }
+            if (oldest < 0 || lt < oldestTs) { oldest = i; oldestTs = lt; }
+        }
+        i = i + 1;
+    }
+    if (found >= 0) {
+        rec.count = records[found].count + 1;
+        rec.first_ts = records[found].first_ts;
+        records[found] = rec;
+    } else {
+        let slot = free; if (slot < 0) { slot = oldest; }
+        if (slot >= 0) { rec.first_ts = ts; records[slot] = rec; }
+    }
+    panel.storage.put("data", "records", records);
+    return {"ok": true, "records": records, "record": rec};
+}
+
+// 后台任务 handler：由 enqueue_plan 以 handler="run_plan" 入队；执行归档 + SHA-256 校验并写入成功记录。
+// 失败时由核心任务系统标记失败/重试（插件无法捕获错误，因此不写失败记录）。
+export fn run_plan(args: map) -> Result {
+    let cp = validate_paths(args.paths);
+    if (cp.ok != true) { return {"ok": false, "error": cp.error}; }
+    let dest = trim_name(args.destination);
+    if (dest == "") { return {"ok": false, "error": "缺少 destination"}; }
+    let fmt = trim_name(args.format); if (fmt == "") { fmt = "tar.gz"; }
+    let a = {"paths": args.paths, "destination": dest, "format": fmt};
+    let r = panel.core.invoke("backup.archive", "create", a);
+    let h = panel.core.invoke("backup.hash", "hash", {"path": dest, "algorithm": "sha256"});
+    let hash = "";
+    if (h != null && h.hash != null) { hash = "" + h.hash; }
+    let size = 0;
+    if (r != null && r.size != null) { size = r.size; }
+    let up = upsert_record(args, true, {"size": size, "files": r.files, "entries": r.entries}, hash);
+    panel.logs.write("info", "backup plan executed", {"destination": dest});
+    return {"ok": true, "archive": r, "hash": h, "record": up.record};
+}
+
+export fn enqueue_plan(args: map) -> Result {
+    let plan = args.plan;
+    if (plan == null) { return {"ok": false, "error": "缺少 plan"}; }
+    let schedule = trim_name(args.schedule);
+    let job_args = {
+        "run_id": trim_name(args.run_id), "plan_id": trim_name(plan.id), "name": trim_name(plan.name),
+        "paths": plan.paths, "destination": trim_name(plan.destination), "format": trim_name(plan.format),
+        "schedule": schedule, "keep": plan.keep, "ts": args.ts
+    };
+    // 任务参数不包含任何凭据（本插件也不保存凭据）
+    let id = panel.jobs.enqueue("run_plan", job_args, schedule);
+    return {"ok": true, "job_id": id};
+}
+
+export fn delete_record(args: map) -> Result {
+    if (args.id == null) { return {"ok": false, "error": "缺少记录 id"}; }
+    let records = panel.storage.get("data", "records");
+    if (records == null) { return {"ok": true, "records": blank_records()}; }
+    let i = 0; let removed = false;
+    while (i < len(records)) {
+        let it = records[i];
+        if (it != null && it.id == args.id) { records[i] = null; removed = true; }
+        i = i + 1;
+    }
+    if (removed) { panel.storage.put("data", "records", records); }
+    return {"ok": true, "removed": removed, "records": records};
+}
+
+export fn list_tasks(args: map) -> Result {
+    return {"tasks": panel.core.invoke("tasks.read", "list", {"limit": args.limit})};
+}
