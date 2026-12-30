@@ -7,6 +7,21 @@
   "repository": "https://github.com/zhangsen0/nexpanel-plugins",
   "versions": [
     {
+      "version": "1.1.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/database.mysql-manager-v1.1.0/database.mysql-manager-1.1.0.nxp",
+      "size_bytes": 17471,
+      "sha256": "82f89ce8c4d9d9f25f7dda0bb075760f00e4e625cc6445bd39b768c25d5e3b52",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/database.mysql-manager-v1.1.0/database.mysql-manager-1.1.0.sig",
+      "key_id": "nexpanel-2026"
+    },
+    {
       "version": "1.0.0",
       "channel": "stable",
       "min_core_version": "0.1.0",
