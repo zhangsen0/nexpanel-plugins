@@ -2,7 +2,7 @@
   "schema_version": 1,
   "market_id": "official",
   "name": "NexPanel Official Market",
-  "generated_at": "2026-12-30T04:18:08Z",
+  "generated_at": "2026-12-30T04:18:40Z",
   "categories": "categories.json",
   "plugins": [
     {
@@ -143,7 +143,7 @@
       "name": "日志中心",
       "category": "monitor",
       "record": "plugins/monitor.log-center.json",
-      "latest_stable": "1.0.0"
+      "latest_stable": "1.1.0"
     },
     {
       "id": "monitor.metrics-center",
