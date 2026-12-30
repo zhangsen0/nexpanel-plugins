@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "database.mysql-manager",
+  "name": "MySQL / MariaDB 管理",
+  "description": "通过官方 database-service Provider 连接 MySQL / MariaDB，查看数据库、表、用户并执行经确认的 SQL。",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/database.mysql-manager-v1.0.0/database.mysql-manager-1.0.0.nxp",
+      "size_bytes": 17442,
+      "sha256": "9505f69937227d7aab2bd23c750fe43172d1b8db25da7b72dde2d084d73e3027",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/database.mysql-manager-v1.0.0/database.mysql-manager-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}
