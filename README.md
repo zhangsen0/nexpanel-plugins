@@ -35,9 +35,9 @@
 | `example.nginx-manager` | `plugins/examples/nginx-manager` | 示例/市场 | 已发布 `1.0.0` |
 | `example.scheduled-backup` | `plugins/examples/scheduled-backup` | 示例/市场 | 已发布 `1.0.0` |
 
-### V3.1 业务插件（19 个，`1.0.0`，按能力边界诚实降级）
+### V3.1 业务插件（19 个，`1.0.0`，已发布官方市场，按能力边界诚实降级）
 
-> 完整交付文档：[docs/v3.1/README.md](docs/v3.1/README.md)。指南中插件 1 WebSSH 因当前 Core 无 PTY/SSH session 原语不可实现（见 [可行性说明](docs/plugin-reports/webssh-feasibility.md)），降级为插件 2 `server.ssh-hosts`。
+> 完整交付文档：[docs/v3.1/README.md](docs/v3.1/README.md)。19 个业务插件均以 `1.0.0` 正式签名发布到官方市场（key id `nexpanel-2026`）。指南中插件 1 WebSSH 因当前 Core 无 PTY/SSH session 原语不可实现（见 [可行性说明](docs/plugin-reports/webssh-feasibility.md)），降级为插件 2 `server.ssh-hosts`。
 
 | 指南编号 | 插件 ID | 路径 | 说明（降级/受限能力以文档为准） |
 |---|---|---|---|
