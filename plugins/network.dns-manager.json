@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "network.dns-manager",
+  "name": "DNS 解析管理",
+  "description": "通过管理员预先配置的 HTTPS 出站 profile 调用白名单 DNS 服务商 API（当前内置 Cloudflare 适配器），管理解析记录与连接检查。",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/network.dns-manager-v1.0.0/network.dns-manager-1.0.0.nxp",
+      "size_bytes": 20209,
+      "sha256": "5b73d36f64eccc767ee0ebc3700e22d15118e925da9702c49353bf90a233394e",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/network.dns-manager-v1.0.0/network.dns-manager-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}
