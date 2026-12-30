@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "server.ssh-hosts",
+  "name": "SSH 主机清单",
+  "description": "管理 SSH 主机的别名、地址、端口、用户、分组、环境与备注。仅保存非敏感元数据，不保存密码或私钥；当前核心不支持 WebSSH 会话或远程命令执行。",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/server.ssh-hosts-v1.0.0/server.ssh-hosts-1.0.0.nxp",
+      "size_bytes": 16006,
+      "sha256": "31f7870b6378bafc0c9b3e2e9bc3cc694f62dae7c3ab3e5628898080e5b80479",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/server.ssh-hosts-v1.0.0/server.ssh-hosts-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}
