@@ -16,6 +16,8 @@
 `scripts/validate_market.py`。面板直接读取本仓库这些静态文件，不再需要独立的
 `nexpanel-market` 仓库。
 
+**插件开发者请先阅读：[插件开发手册](docs/PLUGIN_DEVELOPMENT_MANUAL.md)。** 该手册覆盖工具链、清单、NexScript、完整 Host API、UI、能力提供者、典型插件、测试和发布流程；不要求再阅读其他零散文档。
+
 ## 插件清单
 
 | 插件 ID | 路径 | 类型 | 当前状态 |
@@ -110,6 +112,7 @@ export NEXPANEL_CLI=/path/to/nexpanel
 
 ## 相关文档
 
+- [插件开发手册（唯一开发入口）](docs/PLUGIN_DEVELOPMENT_MANUAL.md)
 - [仓库规划](docs/PLUGIN_REPO_PLAN.md)
 - [新增插件](docs/ADDING_A_PLUGIN.md)
 - [发布与市场](docs/RELEASING.md)
