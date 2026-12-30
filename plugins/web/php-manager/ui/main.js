@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var U = window.NPUI, h = U.h;
-  var S = { tab: "versions", quick: [], managers: [], services: [], cfgPath: "/etc/php", entries: [] };
+  var S = { tab: "versions", quick: [], managers: [], services: [], cfgPath: "/etc", entries: [] };
   var QUICK = ["php", "php-fpm", "php7.4", "php8.0", "php8.1", "php8.2", "php8.3", "php8.4"];
   function join(d, n) { return d === "/" ? "/" + n : String(d || "/").replace(/\/+$/, "") + "/" + n; }
   function parent(p) { p = String(p || "/").replace(/\/+$/, ""); var i = p.lastIndexOf("/"); return i <= 0 ? "/" : p.slice(0, i); }
@@ -125,11 +125,20 @@
   function loadConfig(path) {
     S.cfgPath = path || "/etc/php";
     var pane = U.id("pane-config"); U.clear(pane); U.loading(pane, "正在读取目录…");
-    U.invoke("list_dir", { path: S.cfgPath }).then(function (res) { S.entries = U.list(res, ["entries"]); renderConfig(); }).catch(function (e) { renderConfigShell(); U.showError(U.id("cfg-list"), e, function () { loadConfig(S.cfgPath); }); });
+    U.invoke("list_dir", { path: S.cfgPath }).then(function (res) { S.entries = U.list(res, ["entries"]); renderConfig(); }).catch(function (e) {
+      renderConfigShell();
+      var box = U.id("cfg-list");
+      var msg = U.errText(e) || "";
+      if (/NOT_FOUND|not found|不存在/i.test(msg)) {
+        box.appendChild(h("div", { class: "banner info", text: "该目录不存在或本机尚未安装 PHP：当前路径 " + S.cfgPath + " 不可访问。请在上方输入存在的目录（例如 /etc）或 php.ini 路径后点击「进入」。" }));
+      } else {
+        U.showError(box, e, function () { loadConfig(S.cfgPath); });
+      }
+    });
   }
   function renderConfigShell() {
     var pane = U.id("pane-config"); U.clear(pane);
-    var input = U.input({ value: S.cfgPath, class: "input mono", placeholder: "/etc/php 或 /etc/php/8.2/fpm/php.ini" });
+    var input = U.input({ value: S.cfgPath, class: "input mono", placeholder: "/etc/php、/etc/php.ini 或 /etc/php/8.2/fpm/php.ini" });
     input.addEventListener("keydown", function (ev) { if (ev.key === "Enter") loadConfig(input.value.trim() || "/etc/php"); });
     pane.appendChild(h("div", { class: "card stack" },
       h("div", { class: "banner info", text: "仅可浏览/编辑管理员为 web.php-manager 授权的目录。保存 php.ini 不会自动校验或重载服务，请在「PHP-FPM 服务」中人工确认后重载。" }),

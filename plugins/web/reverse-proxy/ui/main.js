@@ -3,7 +3,7 @@
   var U = window.NPUI, h = U.h;
   var S = {
     tab: "sites", sites: [], editing: null,
-    editor: { dir: "/etc/nginx", entries: [], path: "", stat: null, content: null, text: "", err: "", dirErr: "", busy: false, saved: "" },
+    editor: { dir: "/etc", entries: [], path: "", stat: null, content: null, text: "", err: "", dirErr: "", busy: false, saved: "" },
     services: [], showAllServices: false
   };
   function tsId(p) { return p + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6); }
@@ -94,7 +94,7 @@
     var E = S.editor; E.busy = true; E.dir = path; E.dirErr = ""; renderTab();
     U.invoke("fs_list", { path: path }).then(function (res) {
       E.busy = false; E.entries = Array.isArray(res) ? res : U.list(res, ["entries", "items"]); renderTab();
-    }).catch(function (e) { E.busy = false; E.entries = []; E.dirErr = U.errText(e); renderTab(); });
+    }).catch(function (e) { E.busy = false; E.entries = []; var msg = U.errText(e) || ""; E.dirErr = /NOT_FOUND|not found|不存在/i.test(msg) ? "目录不存在或本机尚未安装 Web 服务：当前路径 " + path + " 不可访问。请确认路径（例如 /etc/nginx、/etc/httpd）或输入存在目录后点击「进入目录」。" : msg; renderTab(); });
   }
   function openFile(path) {
     var E = S.editor; E.path = path; E.err = ""; E.saved = ""; E.content = null; E.text = ""; E.stat = null; renderTab();
@@ -108,7 +108,7 @@
   }
   function renderConfig(body) {
     var E = S.editor;
-    var pathIn = U.input({ value: E.dir, placeholder: "/etc/nginx" });
+    var pathIn = U.input({ value: E.dir, placeholder: "/etc/nginx 或 /etc" });
     body.appendChild(h("div", { class: "card stack", style: { marginBottom: "12px" } },
       h("div", { class: "banner warn", text: "文件编辑不等于配置验证成功：这里只做纯文本读写，不做 Nginx/Apache/Caddy 语法解析或测试；保存后需自行在「服务重载」中确认重载，是否生效以 Host API 与系统实际结果为准。" }),
       h("div", { class: "row" }, pathIn,

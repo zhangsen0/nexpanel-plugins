@@ -151,8 +151,13 @@ export fn scan_processes(args: map) -> Result {
     let n = 0; let total = 0;
     if (procs != null) {
         total = len(procs);
+        // NVM calls have a bounded fuel budget. Compare short process names
+        // against keywords and cap how many entries are inspected; scanning
+        // every full command line in interpreted NVM code exhausts fuel on
+        // busy hosts and makes the whole check fail.
+        let max_scan = 160;
         let i = 0;
-        while (i < total) {
+        while (i < total && i < max_scan) {
             let p = procs[i];
             if (p != null) {
                 let name = "" + p.name;
@@ -167,13 +172,15 @@ export fn scan_processes(args: map) -> Result {
                         while (k < len(kws) && !hit) {
                             let kw = kws[k];
                             if (kw != null && kw != "") {
-                                if (name == kw || contains(name, kw) || (cmd != "" && contains(cmd, kw))) {
+                                let matched = name == kw;
+                                if (!matched && len(kw) >= 4) { matched = contains(name, kw); }
+                                if (matched) {
                                     hit = true;
                                     if (n < 40) {
                                         findings[n] = {
                                             "type": "suspicious_process", "subject": name, "level": "warn",
                                             "title": "敏感进程线索：" + name,
-                                            "detail": "进程名=" + name + "，用户=" + user + "，命令=" + cmd + "；命中关键词「" + kw + "」。基于进程名称/命令行的启发式检查，不等同于入侵检测结论。"
+                                            "detail": "进程名=" + name + "，用户=" + user + "，命令=" + cmd + "；进程名命中关键词「" + kw + "」。基于进程名称的启发式检查，不等同于入侵检测结论。"
                                         };
                                         n = n + 1;
                                     }
