@@ -7,6 +7,22 @@
   "repository": "https://github.com/zhangsen0/nexpanel-plugins",
   "versions": [
     {
+      "version": "1.1.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/network.dns-manager-v1.1.0/network.dns-manager-1.1.0.nxp",
+      "size_bytes": 20225,
+      "sha256": "0e4c4d426524168532a8c0d977a3eed2054076b95272609ce129f95a667e5639",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/network.dns-manager-v1.1.0/network.dns-manager-1.1.0.sig",
+      "key_id": "nexpanel-2026"
+    },
+    {
       "version": "1.0.0",
       "channel": "stable",
       "min_core_version": "0.1.0",
