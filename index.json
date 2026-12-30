@@ -2,7 +2,7 @@
   "schema_version": 1,
   "market_id": "official",
   "name": "NexPanel Official Market",
-  "generated_at": "2026-12-30T03:37:26Z",
+  "generated_at": "2026-12-30T03:37:53Z",
   "categories": "categories.json",
   "plugins": [
     {
@@ -94,6 +94,13 @@
       "name": "PostgreSQL 管理",
       "category": "database",
       "record": "plugins/database.postgres-manager.json",
+      "latest_stable": "1.0.0"
+    },
+    {
+      "id": "database.redis-manager",
+      "name": "Redis / Valkey 服务状态",
+      "category": "database",
+      "record": "plugins/database.redis-manager.json",
       "latest_stable": "1.0.0"
     },
     {

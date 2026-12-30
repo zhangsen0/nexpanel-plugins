@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "database.redis-manager",
+  "name": "Redis / Valkey 服务状态",
+  "description": "降级实现：仅查看并控制 Redis / Valkey 系统服务状态；当前核心无 Redis Provider，不提供键浏览或命令执行。",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/database.redis-manager-v1.0.0/database.redis-manager-1.0.0.nxp",
+      "size_bytes": 12953,
+      "sha256": "b6cb3a95081715f641538838728eec68d35a456f219296eb6eb5f4dec4050ee9",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/database.redis-manager-v1.0.0/database.redis-manager-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}
