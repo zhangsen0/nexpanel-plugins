@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "web.site-manager",
+  "name": "网站管理",
+  "description": "管理站点资料（域名、根目录、运行方式）并浏览/编辑授权目录内的站点文件，联动查看与控制系统服务。",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/web.site-manager-v1.0.0/web.site-manager-1.0.0.nxp",
+      "size_bytes": 20379,
+      "sha256": "9bd0a5241f757efa4dd275c7de6e07d43cd6bdaba6e996e50bd904c820489a7a",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/web.site-manager-v1.0.0/web.site-manager-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}
