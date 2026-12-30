@@ -7,6 +7,21 @@
   "repository": "https://github.com/zhangsen0/nexpanel-plugins",
   "versions": [
     {
+      "version": "1.1.1",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/system.ftp-sftp-manager-v1.1.1/system.ftp-sftp-manager-1.1.1.nxp",
+      "size_bytes": 20248,
+      "sha256": "d674417e0968e7b58114f3002204c8b21d7d7acc1f767b156d0b9bb06c7f2a05",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/system.ftp-sftp-manager-v1.1.1/system.ftp-sftp-manager-1.1.1.sig",
+      "key_id": "nexpanel-2026"
+    },
+    {
       "version": "1.1.0",
       "channel": "stable",
       "min_core_version": "0.1.0",
