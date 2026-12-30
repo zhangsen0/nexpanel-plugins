@@ -1,5 +1,7 @@
 # 20 个业务插件 → Provider capability 依赖矩阵（Phase 0）
 
+> 状态说明（2026-12-30 更新）：本文件为 Phase 0/2/3 阶段历史基线；WebSSH 已由核心 `ssh.session` + `server.ssh-hosts` WebSSH 终端完整实现，`monitor.log-center` 已接入核心 `logs.read`，测试服务器已配置插件 `plugin_file_roots` 授权，19 个插件已发布至官方市场 1.1.x。当前状态见 [V3.1 交付索引](../README.md) 与 [能力补齐与覆盖报告](../phase1/capability-gap-report.md)。
+
 > 说明：`requires` 列是必须通过官方 Provider 路由的能力（含最低版本）；`其他 Core capabilities` 是直接消费的 Core Host API 原语，不是 Provider。插件 1（WebSSH）诚实降级，不提供终端/命令执行。
 
 | 指南编号与插件 | 实现插件 ID / 路径 | 版本 | Provider requires（最低版本） | 其他 Core capabilities | 真实集成/降级结论 |

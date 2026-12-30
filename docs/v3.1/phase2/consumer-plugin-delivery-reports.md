@@ -1,5 +1,7 @@
 # Consumer Plugin Delivery Reports（Phase 2，19 份）
 
+> 状态说明（2026-12-30 更新）：本文件为 Phase 0/2/3 阶段历史基线；WebSSH 已由核心 `ssh.session` + `server.ssh-hosts` WebSSH 终端完整实现，`monitor.log-center` 已接入核心 `logs.read`，测试服务器已配置插件 `plugin_file_roots` 授权，19 个插件已发布至官方市场 1.1.x。当前状态见 [V3.1 交付索引](../README.md) 与 [能力补齐与覆盖报告](../phase1/capability-gap-report.md)。
+
 日期：2026-12-30。测试环境：`62.234.222.223`（CentOS 9，linux/amd64，NexPanel 0.1.0），通过自签名测试市场 `test-v31` 安装。
 
 > 复查说明：用户授权后，核心仅做最小缺陷修复（`262f870`），两处插件 UI JS 语法错误已修复并重新构建 1.0.0 包；所有 19 个插件的安装/禁用/启用/升级/回滚/卸载/同版本重装与关键入口调用已在测试服务器 19/19 验证通过。
