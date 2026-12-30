@@ -2,7 +2,7 @@
   "schema_version": 1,
   "market_id": "official",
   "name": "NexPanel Official Market",
-  "generated_at": "2026-12-30T03:41:19Z",
+  "generated_at": "2026-12-30T03:41:45Z",
   "categories": "categories.json",
   "plugins": [
     {
@@ -171,6 +171,13 @@
       "name": "入侵防护",
       "category": "security",
       "record": "plugins/security.intrusion-guard.json",
+      "latest_stable": "1.0.0"
+    },
+    {
+      "id": "system.ftp-sftp-manager",
+      "name": "FTP/SFTP 管理",
+      "category": "system",
+      "record": "plugins/system.ftp-sftp-manager.json",
       "latest_stable": "1.0.0"
     },
     {

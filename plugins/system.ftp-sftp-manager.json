@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "system.ftp-sftp-manager",
+  "name": "FTP/SFTP 管理",
+  "description": "管理本地系统账号与组（可供 SFTP 登录）并维护业务备注；不提供 FTP/SFTP 服务配置、虚拟用户或配额能力。",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/system.ftp-sftp-manager-v1.0.0/system.ftp-sftp-manager-1.0.0.nxp",
+      "size_bytes": 20291,
+      "sha256": "21e47c6772eeeb477af4d915f05620cbfc5d47530299e70bc8cd3f9857c90220",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/system.ftp-sftp-manager-v1.0.0/system.ftp-sftp-manager-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}
