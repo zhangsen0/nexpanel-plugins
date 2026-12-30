@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "server.service-manager",
+  "name": "服务管理",
+  "description": "查看系统服务状态并按需启动、停止、重启或重载（高风险操作需逐个确认）。",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/server.service-manager-v1.0.0/server.service-manager-1.0.0.nxp",
+      "size_bytes": 13749,
+      "sha256": "eba1818259348945b4dd83ba54d22c3e7930a8c4e4625f2d6acc3b4ee1ce14af",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/server.service-manager-v1.0.0/server.service-manager-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}
