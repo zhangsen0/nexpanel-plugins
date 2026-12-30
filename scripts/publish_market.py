@@ -277,13 +277,20 @@ def main() -> None:
     try:
         write_json(record_path, record)
         write_json(index_path, index)
-        sign_doc(
-            root,
-            record,
-            openssl_key,
-            args.key_id,
-            root / "signatures" / "plugins" / args.id / f"{args.version}.json.sig",
-        )
+        # Every version's market signature covers the complete plugin record
+        # file, so adding a new version requires re-signing the record for all
+        # existing versions as well as the newly published one.
+        for record_version in current_versions:
+            ver = record_version.get("version", "")
+            if not SEMVER.match(ver):
+                fail(f"invalid version {ver!r} in merged record")
+            sign_doc(
+                root,
+                record,
+                openssl_key,
+                args.key_id,
+                root / "signatures" / "plugins" / args.id / f"{ver}.json.sig",
+            )
         sign_doc(
             root,
             index,
