@@ -65,7 +65,7 @@
           h("button", { class: "btn sm", onclick: function () { siteForm(s); } }, "编辑"),
           h("button", { class: "btn sm danger", onclick: function () { removeSite(s); } }, "删除"));
       } }
-    ], sites().slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); }));
+    ], sites().slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); })));
     pane.appendChild(card);
   }
   function showTab(id) {

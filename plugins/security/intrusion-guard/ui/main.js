@@ -143,7 +143,7 @@
     tc.appendChild(h("div", { class: "card-head" }, h("h2", { text: "后台巡检任务" }), h("button", { class: "btn sm", onclick: function () { loadTasks(); } }, "刷新任务列表")));
     tc.appendChild(h("div", { class: "banner info", text: "后台巡检通过 panel.jobs.enqueue 交给核心任务队列执行；任务参数只包含时间戳，不含任何凭据。定时巡检使用 @every 周期，由核心负责执行与重试；任务执行记录的时间戳由前台触发时提供，定时任务记录为 0（不伪造时间）。" }));
     var schIn = U.input({ placeholder: "@every 30m", value: "@every 1h" });
-    tc.appendChild(h("div", { class: "row" }, schIn, h("button", { class: "btn primary", onclick: function () { enqueuePatrol(schIn.value.trim(), true); } }, "创建定时巡检任务"), h("button", { class: "btn", onclick: function () { enqueuePatrol(\"\", false); } }, "提交一次后台巡检")));
+    tc.appendChild(h("div", { class: "row" }, schIn, h("button", { class: "btn primary", onclick: function () { enqueuePatrol(schIn.value.trim(), true); } }, "创建定时巡检任务"), h("button", { class: "btn", onclick: function () { enqueuePatrol("", false); } }, "提交一次后台巡检")));
     var taskBox = h("div", { id: "task-box" }); tc.appendChild(taskBox);
     body.appendChild(tc);
   }
