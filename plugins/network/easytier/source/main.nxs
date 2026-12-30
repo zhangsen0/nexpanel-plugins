@@ -173,3 +173,30 @@ export fn control_service(args: map) -> Result {
         "result": result
     };
 }
+
+
+export fn delete_config(args: map) -> Result {
+    if (!valid_id(args.instance_id)) {
+        return {"ok": false, "error": "实例 ID 无效，只能包含字母、数字、下划线和短横线（最长 32 个字符）"};
+    }
+    let id = args.instance_id;
+    if (!config_exists(id)) {
+        return {"ok": false, "error": "配置文件不存在：" + config_path(id)};
+    }
+    let stop_result = panel.core.invoke("system.service.control", "control", {
+        "name": "easytier@" + id,
+        "action": "stop"
+    });
+    let path = config_path(id);
+    let del_result = panel.core.invoke("filesystem.delete", "delete", {
+        "path": path,
+        "recursive": false
+    });
+    return {
+        "ok": true,
+        "instance_id": id,
+        "path": path,
+        "stopped": stop_result,
+        "deleted": del_result
+    };
+}
