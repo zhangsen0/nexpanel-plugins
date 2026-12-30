@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "monitor.log-center",
+  "name": "日志中心",
+  "description": "优先使用核心 logs.read 查看面板日志；核心未实现/未授权时优雅降级为管理员授权目录内的日志文件浏览与分段读取。",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/monitor.log-center-v1.0.0/monitor.log-center-1.0.0.nxp",
+      "size_bytes": 17093,
+      "sha256": "1d74255404dbb7cc3a1d2c78526df92ad123d3af0ef9a1e4c0222307d1511a7f",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/monitor.log-center-v1.0.0/monitor.log-center-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}
