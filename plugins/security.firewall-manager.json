@@ -7,6 +7,21 @@
   "repository": "https://github.com/zhangsen0/nexpanel-plugins",
   "versions": [
     {
+      "version": "1.1.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/security.firewall-manager-v1.1.0/security.firewall-manager-1.1.0.nxp",
+      "size_bytes": 15234,
+      "sha256": "51605c17e95cb5307423ed6bedb4c9cee7c04f356a7c08e727113f4ec3ed03cf",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/security.firewall-manager-v1.1.0/security.firewall-manager-1.1.0.sig",
+      "key_id": "nexpanel-2026"
+    },
+    {
       "version": "1.0.0",
       "channel": "stable",
       "min_core_version": "0.1.0",

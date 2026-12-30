@@ -2,7 +2,7 @@
   "schema_version": 1,
   "market_id": "official",
   "name": "NexPanel Official Market",
-  "generated_at": "2026-12-30T04:19:52Z",
+  "generated_at": "2026-12-30T04:20:16Z",
   "categories": "categories.json",
   "plugins": [
     {
@@ -164,7 +164,7 @@
       "name": "防火墙管理",
       "category": "security",
       "record": "plugins/security.firewall-manager.json",
-      "latest_stable": "1.0.0"
+      "latest_stable": "1.1.0"
     },
     {
       "id": "security.intrusion-guard",
