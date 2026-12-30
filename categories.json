@@ -30,6 +30,26 @@
       "id": "security",
       "name": "安全",
       "description": "本地用户与用户组管理。"
+    },
+    {
+      "id": "web",
+      "name": "网站与代理",
+      "description": "网站、SSL、PHP 与反向代理管理。"
+    },
+    {
+      "id": "network",
+      "name": "网络与 DNS",
+      "description": "DNS 解析与网络配置。"
+    },
+    {
+      "id": "deploy",
+      "name": "部署",
+      "description": "Git 项目部署与交付。"
+    },
+    {
+      "id": "monitor",
+      "name": "监控与日志",
+      "description": "服务器监控与日志中心。"
     }
   ]
 }
