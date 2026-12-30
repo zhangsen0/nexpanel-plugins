@@ -2,7 +2,7 @@
   "schema_version": 1,
   "market_id": "official",
   "name": "NexPanel Official Market",
-  "generated_at": "2026-12-30T09:50:40Z",
+  "generated_at": "2026-12-30T10:22:24Z",
   "categories": "categories.json",
   "plugins": [
     {
@@ -220,7 +220,7 @@
       "name": "网站管理",
       "category": "web",
       "record": "plugins/web.site-manager.json",
-      "latest_stable": "1.1.1"
+      "latest_stable": "1.1.2"
     },
     {
       "id": "web.ssl-manager",
