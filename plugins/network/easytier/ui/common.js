@@ -196,11 +196,15 @@
   U.input = function (attrs) { return U.h("input", Object.assign({ class: "input", autocomplete: "off" }, attrs || {})); };
   U.textarea = function (attrs) { return U.h("textarea", Object.assign({ class: "textarea" }, attrs || {})); };
   U.select = function (options, attrs) {
-    var s = U.h("select", Object.assign({ class: "select" }, attrs || {}));
+    attrs = Object.assign({}, attrs || {});
+    var val0 = attrs.value;
+    delete attrs.value;
+    var s = U.h("select", Object.assign({ class: "select" }, attrs));
     (options || []).forEach(function (o) {
       var val = typeof o === "object" ? o.value : o, label = typeof o === "object" ? o.label : String(o);
       s.appendChild(U.h("option", { value: val, text: label }));
     });
+    if (val0 !== undefined && val0 !== null) s.value = String(val0);
     return s;
   };
   U.badge = function (text, tone) { return U.h("span", { class: "badge " + (tone || ""), text: text }); };

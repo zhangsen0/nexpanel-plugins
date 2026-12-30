@@ -17,6 +17,12 @@
   };
 
   var INSTALL_CMD = 'curl -fsSL "https://github.com/EasyTier/EasyTier/blob/main/script/install.sh?raw=true" | sudo bash -s install';
+  var INITIAL_PEERS = [
+    "tcp://easytier.weiai.org.cn:11010",
+    "tcp://225284.xyz:11010",
+    "tcp://et1.fuis.top:11010",
+    "tcp://62.234.222.223:11010"
+  ].join("\n");
   var ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/;
   var MODE_LABEL = { private: "私有组网", allow: "组网+白名单中继", public: "组网+公共中继" };
   var MODE_HINT = {
@@ -34,7 +40,7 @@
       ipv4: "",
       rpc_portal: "127.0.0.1:15888",
       listeners: "tcp://0.0.0.0:11010\nudp://0.0.0.0:11010\nwg://0.0.0.0:11011",
-      peers: "tcp://public.easytier.top:11010",
+      peers: INITIAL_PEERS,
       proxy_networks: "",
       exit_nodes: "",
       network_name: "",
@@ -139,6 +145,64 @@
       try { vals.push(JSON.parse('"' + mm[1] + '"')); } catch (e) { vals.push(mm[1]); }
     }
     return vals;
+  }
+
+  function splitRpcPort(v) {
+    var m = String(v || "").trim().match(/:([0-9]{1,5})$/);
+    if (!m) return null;
+    var p = parseInt(m[1], 10);
+    return (p >= 1 && p <= 65535) ? p : null;
+  }
+  function parseListener(uri) {
+    var raw = String(uri || "").trim();
+    var m = raw.match(/^([A-Za-z0-9]+):\/\/(.+)$/);
+    if (!m) return null;
+    var proto = m[1].toLowerCase();
+    var rest = m[2].split("/")[0];
+    var pm = rest.match(/:([0-9]{1,5})$/);
+    var port = pm ? parseInt(pm[1], 10) : null;
+    if (port !== null && (port < 1 || port > 65535)) port = null;
+    return { proto: proto, port: port, raw: raw };
+  }
+  function transportOf(proto) {
+    if (proto === "ws" || proto === "wss") return "tcp";
+    if (proto === "quic") return "udp";
+    return proto;
+  }
+  function usedEndpoints(excludeId) {
+    var out = [];
+    S.instances.forEach(function (id) {
+      if (id === excludeId) return;
+      var d = S.summaries[id];
+      if (!d) return;
+      splitLines(d.listeners).forEach(function (uri) {
+        var p = parseListener(uri);
+        if (p && p.port) out.push({ key: transportOf(p.proto) + ":" + p.port, id: id, port: p.port });
+      });
+      var rp = splitRpcPort(d.rpc_portal);
+      if (rp) out.push({ key: "rpc:" + rp, id: id, port: rp });
+    });
+    return out;
+  }
+  function suggestListeners(excludeId) {
+    var used = {};
+    usedEndpoints(excludeId).forEach(function (u) { used[u.key] = true; });
+    var base = 11010;
+    for (var i = 0; i < 500; i++) {
+      if (!used["tcp:" + base] && !used["udp:" + base] && !used["wg:" + (base + 1)] && base + 1 <= 65535) {
+        return "tcp://0.0.0.0:" + base + "\nudp://0.0.0.0:" + base + "\nwg://0.0.0.0:" + (base + 1);
+      }
+      base += 10;
+      if (base > 30000) base = 12010;
+    }
+    return "tcp://0.0.0.0:11010\nudp://0.0.0.0:11010\nwg://0.0.0.0:11011";
+  }
+  function suggestRpcPortal(excludeId) {
+    var used = {};
+    usedEndpoints(excludeId).forEach(function (u) { used[u.key] = true; });
+    var port = 15888;
+    while (used["rpc:" + port] && port < 16000) port++;
+    return "127.0.0.1:" + port;
   }
 
   function parseToml(text, id) {
@@ -255,8 +319,13 @@
       return { label: "未安装", tone: "", running: false, state: "absent" };
     }
     var st = String(svc.state || svc.active_state || svc.sub_state || "").toLowerCase();
+    var sub = String(svc.sub_state || "").toLowerCase();
+    if ((st === "active" || st === "running") && sub && sub !== "running" && sub !== "exited") st = sub;
+    if ((st === "activating" || st === "auto-restart") && sub === "auto-restart") {
+      return { label: "异常重启", tone: "danger", running: false, state: "auto-restart" };
+    }
     if (st === "active" || st === "running") return { label: "运行中", tone: "ok", running: true, state: st };
-    if (st === "failed" || st === "dead") return { label: "失败", tone: "danger", running: false, state: st };
+    if (st === "failed" || st === "dead" || st === "auto-restart") return { label: st === "auto-restart" ? "异常重启" : "失败", tone: "danger", running: false, state: st };
     if (st === "activating" || st === "deactivating" || st === "reloading") return { label: st === "activating" ? "启动中" : (st === "deactivating" ? "停止中" : "重载中"), tone: "warn", running: false, state: st };
     if (st === "inactive" || st === "stopped" || st === "exited") return { label: "已停止", tone: "", running: false, state: st };
     return { label: st || "未知", tone: "", running: false, state: st };
@@ -371,7 +440,10 @@
     S.dirty = false;
     S.loadingEditor = false;
     S.rawToml = "";
-    S.draft = defaultDraft(useDefaultId ? "default" : "");
+    var draft = defaultDraft(useDefaultId ? "default" : "");
+    draft.listeners = suggestListeners("");
+    draft.rpc_portal = suggestRpcPortal("");
+    S.draft = draft;
     renderList();
     renderEditor();
     var inp = U.id("et-id");
@@ -553,7 +625,20 @@
     if (!d.dhcp && !String(d.ipv4 || "").trim()) { /* 允许纯转发中继，不需要 IPv4 */ }
     if (!String(d.rpc_portal || "").trim()) return "RPC 门户不能为空，例如 127.0.0.1:15888";
     var ls = splitLines(d.listeners);
-    for (var i = 0; i < ls.length; i++) if (!/^[A-Za-z0-9]+:\/\//.test(ls[i])) return "监听器格式应类似 tcp://0.0.0.0:11010";
+    var ownPorts = {}, otherPorts = {};
+    usedEndpoints(d.id).forEach(function (u) { otherPorts[u.key] = u.id; });
+    for (var i = 0; i < ls.length; i++) {
+      if (!/^[A-Za-z0-9]+:\/\//.test(ls[i])) return "监听器格式应类似 tcp://0.0.0.0:11010";
+      var lp = parseListener(ls[i]);
+      if (!lp || !lp.port) return "监听器需包含有效端口，例如 tcp://0.0.0.0:11010";
+      var lk = transportOf(lp.proto) + ":" + lp.port;
+      if (ownPorts[lk]) return "监听器端口重复：" + ls[i] + "；同一传输协议不能重复监听同一端口";
+      ownPorts[lk] = true;
+      if (otherPorts[lk]) return "监听端口 " + lp.port + "/" + transportOf(lp.proto) + " 已被实例 " + otherPorts[lk] + " 使用，请更换端口或先修改/删除该实例";
+    }
+    var rpcPort = splitRpcPort(d.rpc_portal);
+    if (!rpcPort) return "RPC 门户格式应类似 127.0.0.1:15888（需包含有效端口）";
+    if (otherPorts["rpc:" + rpcPort]) return "RPC 端口 " + rpcPort + " 已被实例 " + otherPorts["rpc:" + rpcPort] + " 使用，请更换 RPC 门户端口";
     var ps = splitLines(d.peers);
     for (var j = 0; j < ps.length; j++) if (!/^[A-Za-z0-9]+:\/\//.test(ps[j])) return "对端节点格式应类似 tcp://public.easytier.top:11010";
     var proxies = splitLines(d.proxy_networks);
@@ -601,7 +686,7 @@
           h("button", { class: "btn sm", disabled: !canService || !running, title: canService ? "停止 easytier@" + d.id : "请先完成安装并保存配置", onclick: function (ev) { controlService("stop", ev.currentTarget); } }, "停止"),
           h("button", { class: "btn sm", disabled: !canService, title: canService ? "重启 easytier@" + d.id : "请先完成安装并保存配置", onclick: function (ev) { controlService("restart", ev.currentTarget); } }, "重启"),
           h("button", { class: "btn sm", onclick: function () { if (isNew) { S.dirty = false; startNew(false); } else { selectInstance(d.id); } } }, "重新读取"))));
-    if (d.dirty) head.firstChild.appendChild(h("div", { class: "small muted", style: { marginTop: "6px" } }, "有未保存的表单修改；点击底部“保存配置”或“保存并重启”写入文件。"));
+    if (S.dirty) head.firstChild.appendChild(h("div", { class: "small muted", style: { marginTop: "6px" } }, "有未保存的表单修改；点击底部“保存配置”或“保存并重启”写入文件。"));
     stack.appendChild(head);
 
     // Basic / network card
@@ -700,6 +785,30 @@
     host.appendChild(stack);
   }
 
+  function sleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+  async function refreshEnvOnly() {
+    var env = await U.invoke("environment");
+    S.env = env || {};
+    S.envError = "";
+    S.instances = deriveInstances(S.env);
+    renderEnv();
+    renderList();
+  }
+  async function checkServiceStable(id, wantRunning) {
+    await sleep(1800);
+    await refreshEnvOnly();
+    var st = instanceState(id);
+    if (!wantRunning) return { ok: !st.running, state: st };
+    if (!st.running) return { ok: false, state: st };
+    await sleep(2200);
+    await refreshEnvOnly();
+    st = instanceState(id);
+    return { ok: st.running, state: st };
+  }
+  function unstableMessage(prefix, id, state) {
+    return prefix + "，但 easytier@" + id + " 当前状态为“" + state.label + "”。请检查 journalctl -u easytier@" + id + " -n 80 --no-pager，确认监听端口未被占用且配置无误。";
+  }
+
   function run(btn, fn) {
     if (btn) btn.disabled = true;
     return Promise.resolve().then(fn).catch(function (e) {
@@ -722,19 +831,23 @@
       S.activeId = id;
       S.summaries[id] = JSON.parse(JSON.stringify(d));
       S.dirty = false;
+      var notice;
       if (apply) {
         try {
           var r = await U.invoke("control_service", { instance_id: id, action: "restart" });
           if (r && r.ok === false) throw new Error(r.error || "重启失败");
-          S.notice = { tone: "ok", text: "配置已保存并重启 easytier@" + id };
+          var chk = await checkServiceStable(id, true);
+          notice = chk.ok ? { tone: "ok", text: "配置已保存并重启 easytier@" + id }
+            : { tone: "warn", text: unstableMessage("配置已保存并执行重启", id, chk.state) };
         } catch (e2) {
-          S.notice = { tone: "warn", text: "配置已保存，但重启 easytier@" + id + " 失败：" + U.errText(e2) };
+          notice = { tone: "warn", text: "配置已保存，但重启 easytier@" + id + " 失败：" + U.errText(e2) };
         }
       } else {
-        S.notice = { tone: "ok", text: "配置已写入 /opt/easytier/config/" + id + ".conf" };
+        notice = { tone: "ok", text: "配置已写入 /opt/easytier/config/" + id + ".conf" };
       }
-      U.toast(S.notice.tone === "ok" ? S.notice.text : "配置已保存，但应用失败", S.notice.tone === "ok" ? "ok" : "warn");
+      U.toast(notice.tone === "ok" ? notice.text : "配置已保存，但服务未正常运行", notice.tone === "ok" ? "ok" : "warn");
       await refreshAll({ selectId: id });
+      S.notice = notice; renderNotice();
     });
   }
 
@@ -746,19 +859,23 @@
       var res = await U.invoke("write_config", { instance_id: id, data_base64: U.b64encode(S.rawToml) });
       if (res && res.ok === false) throw new Error(res.error || "写入原始配置失败");
       S.isDraft = false; S.activeId = id; S.dirty = false;
+      var notice;
       if (apply) {
         try {
           var r = await U.invoke("control_service", { instance_id: id, action: "restart" });
           if (r && r.ok === false) throw new Error(r.error || "重启失败");
-          S.notice = { tone: "ok", text: "原始配置已写入并重启 easytier@" + id };
+          var chk = await checkServiceStable(id, true);
+          notice = chk.ok ? { tone: "ok", text: "原始配置已写入并重启 easytier@" + id }
+            : { tone: "warn", text: unstableMessage("原始配置已写入并执行重启", id, chk.state) };
         } catch (e2) {
-          S.notice = { tone: "warn", text: "原始配置已写入，但重启 easytier@" + id + " 失败：" + U.errText(e2) };
+          notice = { tone: "warn", text: "原始配置已写入，但重启 easytier@" + id + " 失败：" + U.errText(e2) };
         }
       } else {
-        S.notice = { tone: "ok", text: "原始配置已写入 /opt/easytier/config/" + id + ".conf" };
+        notice = { tone: "ok", text: "原始配置已写入 /opt/easytier/config/" + id + ".conf" };
       }
-      U.toast(S.notice.tone === "ok" ? S.notice.text : "配置已写入，但应用失败", S.notice.tone === "ok" ? "ok" : "warn");
+      U.toast(notice.tone === "ok" ? notice.text : "配置已写入，但服务未正常运行", notice.tone === "ok" ? "ok" : "warn");
       await refreshAll({ selectId: id });
+      S.notice = notice; renderNotice();
     });
   }
 
@@ -770,9 +887,14 @@
       run(btn, async function () {
         var r = await U.invoke("control_service", { instance_id: id, action: action });
         if (r && r.ok === false) throw new Error(r.error || (labels[action] + "失败"));
-        S.notice = { tone: "ok", text: "已" + labels[action] + " easytier@" + id };
-        U.toast(S.notice.text, "ok");
+        var wantRunning = action !== "stop";
+        var chk = await checkServiceStable(id, wantRunning);
+        var notice = chk.ok
+          ? { tone: "ok", text: "已" + labels[action] + " easytier@" + id }
+          : { tone: "warn", text: action === "stop" ? ("已请求停止 easytier@" + id + "，但服务仍处于“" + chk.state.label + "”") : unstableMessage("已" + labels[action] + " easytier@" + id, id, chk.state) };
+        U.toast(notice.text, notice.tone === "ok" ? "ok" : "warn");
         await refreshAll();
+        S.notice = notice; renderNotice();
       });
     };
     if (action === "stop" || action === "restart") {
