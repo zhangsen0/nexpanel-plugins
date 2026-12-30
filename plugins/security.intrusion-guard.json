@@ -7,6 +7,21 @@
   "repository": "https://github.com/zhangsen0/nexpanel-plugins",
   "versions": [
     {
+      "version": "1.1.1",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/security.intrusion-guard-v1.1.1/security.intrusion-guard-1.1.1.nxp",
+      "size_bytes": 31418,
+      "sha256": "5f96436c972f867bfd54a0eeaa5ab981d8212b76d9bfd90eb2cc151803d9da76",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/security.intrusion-guard-v1.1.1/security.intrusion-guard-1.1.1.sig",
+      "key_id": "nexpanel-2026"
+    },
+    {
       "version": "1.1.0",
       "channel": "stable",
       "min_core_version": "0.1.0",
