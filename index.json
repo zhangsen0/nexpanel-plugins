@@ -2,7 +2,7 @@
   "schema_version": 1,
   "market_id": "official",
   "name": "NexPanel Official Market",
-  "generated_at": "2026-12-30T04:46:41Z",
+  "generated_at": "2026-12-30T04:47:22Z",
   "categories": "categories.json",
   "plugins": [
     {
@@ -136,7 +136,7 @@
       "name": "备份管理增强",
       "category": "files",
       "record": "plugins/files.backup-manager.json",
-      "latest_stable": "1.1.0"
+      "latest_stable": "1.1.1"
     },
     {
       "id": "monitor.log-center",
