@@ -11,7 +11,7 @@
       h("div", null, h("h1", { text: "备份管理增强" }), h("p", { text: "归档、解压、复制、哈希、流式读写、传输链接与备份计划；全部通过官方 backup.* 能力。" })),
       h("div", { class: "row" }, h("button", { class: "btn", onclick: function () { loadData(); } }, "刷新"))));
     app.appendChild(h("div", { class: "banner info", style: { marginBottom: "12px" } },
-      h("strong", { text: "边界与安全：" }), "部署前需由管理员在核心侧为本插件配置 plugin_file_roots 授权备份目录；本插件不托管任何凭据/私钥，任务参数也不含凭据。大文件传输链接仅展示 URL/令牌/有效期，插件 iframe 内不能直接打开下载或上传，页面不会声称“下载成功”。解压、覆盖复制、写入文件等高风险操作必须显式确认。"));
+      h("strong", { text: "安全说明：" }), "备份目录由管理员通过核心 plugin_file_roots 授权；本插件不托管任何凭据/私钥，任务参数也不含凭据。传输链接展示 URL、令牌与有效期；解压、覆盖复制、写入文件等高风险操作会显式确认。"));
     var tabs = U.tabs([
       { id: "archive", label: "归档与校验", onShow: function () { S.tab = "archive"; renderTab(); } },
       { id: "stream", label: "流式传输与链接", onShow: function () { S.tab = "stream"; renderTab(); } },

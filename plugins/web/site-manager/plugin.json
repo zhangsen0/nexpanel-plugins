@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "web.site-manager",
   "name": "网站管理",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "管理站点资料（域名、根目录、运行方式）并浏览/编辑授权目录内的站点文件，联动查看与控制系统服务。",
   "vendor": "NexPanel",
   "api_version": "1",

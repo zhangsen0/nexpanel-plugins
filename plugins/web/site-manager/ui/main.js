@@ -12,9 +12,9 @@
     app.appendChild(h("div", { class: "page-head" },
       h("div", null, h("h1", { text: "网站管理" }), h("p", { text: "管理站点域名、根目录与运行方式，并浏览/编辑授权目录内的站点文件、联动控制 Web 服务。" })),
       h("div", { class: "row" }, h("button", { class: "btn", onclick: function () { reloadCurrent(); } }, "刷新"))));
-    app.appendChild(h("div", { class: "banner warn", style: { marginBottom: "12px" } },
-      h("strong", { text: "能力边界：" }),
-      "当前核心没有 WebServer Provider，本插件不生成或校验 Nginx/Apache/Caddy 虚拟主机配置，也不自动签发证书；站点资料是可选的本地记录，不修改服务配置。文件操作仅在管理员为 web.site-manager 授权的 plugin_file_roots 目录内生效，配置生效仍需人工验证并重载服务。"));
+    app.appendChild(h("div", { class: "banner info", style: { marginBottom: "12px" } },
+      h("strong", { text: "功能说明：" }),
+      "管理站点资料，支持管理员为 web.site-manager 授权的 plugin_file_roots 目录内文件管理，以及 Web 服务的状态查看、启动、停止、重启与重载。"));
     var defs = [
       { id: "sites", label: "站点列表" },
       { id: "files", label: "文件管理" },

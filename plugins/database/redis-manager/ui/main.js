@@ -8,9 +8,9 @@
     app.appendChild(h("div", { class: "page-head" },
       h("div", null, h("h1", { text: "Redis / Valkey 服务状态" }), h("p", { text: "仅提供 Redis / Valkey 系统服务的运行状态查看与启停控制。" })),
       h("div", { class: "row" }, h("button", { class: "btn", onclick: load }, "刷新"))));
-    app.appendChild(h("div", { class: "banner error", style: { marginBottom: "12px" } },
-      h("strong", { text: "能力受限（降级实现）：" }),
-      "当前 NexPanel Core 没有 Redis Provider / 命令执行 API，本插件无法连接 Redis 实例，不提供 Key 浏览、命令行（redis-cli）、内存分析、慢日志、配置修改或持久化检查。仅能对 systemd 等系统服务执行状态查看与受控启停；如需键级管理，需后续在核心新增受控的 Redis Provider 能力后另行开发。"));
+    app.appendChild(h("div", { class: "banner info", style: { marginBottom: "12px" } },
+      h("strong", { text: "功能说明：" }),
+      "管理 Redis / Valkey 系统服务的运行状态，支持服务状态查看与受控启停。"));
     app.appendChild(h("div", { id: "content" }));
     load();
   }

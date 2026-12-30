@@ -11,9 +11,9 @@
     app.appendChild(h("div", { class: "page-head" },
       h("div", null, h("h1", { text: "入侵防护" }), h("p", { text: "进程 / 服务 / 防火墙状态巡检与告警记录；提供白名单、忽略规则与显式确认的防火墙处置。" })),
       h("div", { class: "row" }, h("button", { id: "btn-patrol", class: "btn primary", onclick: function (ev) { frontPatrol(ev.currentTarget); } }, "立即巡检"), h("button", { class: "btn", onclick: function () { loadAll(); } }, "刷新"))));
-    app.appendChild(h("div", { class: "banner error", style: { marginBottom: "12px" } },
-      h("strong", { text: "能力边界：" }), "本插件基于可读取的进程、服务与防火墙状态做周期性快照巡检和启发式线索提示，", h("strong", { text: "不是完整 IDS/IPS" }),
-      "，没有内核级拦截、网络包捕获、实时文件监控、实时事件流或进程行为钩子；不会自动封禁，任何防火墙改动都必须由你在弹窗中显式确认（且需在回滚窗口内再次确认生效）。"));
+    app.appendChild(h("div", { class: "banner info", style: { marginBottom: "12px" } },
+      h("strong", { text: "功能说明：" }),
+      "基于进程、服务与防火墙状态进行周期性快照巡检和启发式线索提示。任何防火墙改动都必须由你在弹窗中显式确认，并在回滚窗口内再次确认生效。"));
     app.appendChild(h("div", { id: "pending-box" }));
     app.appendChild(h("div", { id: "patrol-result" }));
     var tabs = U.tabs([

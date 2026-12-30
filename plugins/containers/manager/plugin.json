@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "containers.manager",
   "name": "容器管理",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "通过官方 container-service Provider 管理本机 Docker / Podman 容器、镜像、卷与网络，并创建/运行容器。",
   "vendor": "NexPanel",
   "api_version": "1",

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "files.backup-manager",
   "name": "备份管理增强",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "备份归档/解压/复制/哈希/分块流读写/传输链接与备份计划任务；仅消费官方 backup.* 能力，不托管凭据，不自动删除旧备份。",
   "vendor": "NexPanel",
   "api_version": "1",

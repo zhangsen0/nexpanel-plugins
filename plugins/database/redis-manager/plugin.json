@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "database.redis-manager",
   "name": "Redis / Valkey 服务状态",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "降级实现：仅查看并控制 Redis / Valkey 系统服务状态；当前核心无 Redis Provider，不提供键浏览或命令执行。",
   "vendor": "NexPanel",
   "api_version": "1",

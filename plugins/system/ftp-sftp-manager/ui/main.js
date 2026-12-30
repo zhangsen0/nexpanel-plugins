@@ -14,9 +14,9 @@
     app.appendChild(h("div", { class: "page-head" },
       h("div", null, h("h1", { text: "FTP/SFTP 管理" }), h("p", { text: "通过系统用户/组 provider 管理本地账号与组（可供 SFTP 登录），并维护业务备注。" })),
       h("div", { class: "row" }, h("button", { class: "btn", onclick: function () { loadAll(); } }, "刷新"))));
-    app.appendChild(h("div", { class: "banner error", style: { marginBottom: "12px" } },
-      h("strong", { text: "能力边界：" }), "当前 Host API 没有 FTP 服务配置、虚拟用户、配额或 SFTP 子系统配置能力。本插件只管理本地系统账号/组（含锁定、Shell、组成员、密码）和「FTP 账号业务备注」；",
-      h("strong", { text: "不会写 vsftpd/proftpd 配置，不会执行服务命令，也不会把业务备注当作 FTP 服务状态。" }), "业务备注仅保存于插件 KV。"));
+    app.appendChild(h("div", { class: "banner info", style: { marginBottom: "12px" } },
+      h("strong", { text: "功能说明：" }),
+      "提供本地系统账号/组管理（含锁定、Shell、组成员、密码）和「FTP 账号业务备注」。账号操作通过官方 system 能力完成，业务备注保存于插件 KV。"));
     var tabs = U.tabs([
       { id: "accounts", label: "系统账号", onShow: function () { S.tab = "accounts"; renderTab(); } },
       { id: "groups", label: "用户组", onShow: function () { S.tab = "groups"; renderTab(); } },

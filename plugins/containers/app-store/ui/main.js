@@ -36,9 +36,9 @@
     app.appendChild(h("div", { class: "page-head" },
       h("div", null, h("h1", { text: "应用一键部署" }), h("p", { text: "选择应用模板，填写参数后逐步部署容器；部署记录仅保存非敏感元数据。" })),
       h("div", { class: "row" }, h("span", { id: "rt-pill" }), h("button", { class: "btn", onclick: function () { refresh(); } }, "刷新"))));
-    app.appendChild(h("div", { class: "banner warn", style: { marginBottom: "12px" } },
-      h("strong", { text: "能力边界：" }),
-      "部署基于官方 container-service Provider，按步骤顺序创建网络/卷/容器，非原子事务：某一步失败时已创建的资源不会自动回滚，界面会明确标出已完成与失败步骤。模板来自本插件内置清单，不访问远程应用市场；不保存环境变量、密码到记录中。"));
+    app.appendChild(h("div", { class: "banner info", style: { marginBottom: "12px" } },
+      h("strong", { text: "功能说明：" }),
+      "部署基于官方 container-service Provider，按步骤顺序创建网络/卷/容器；某一步失败时界面会明确标出已完成与失败步骤，可在部署记录中清理已创建资源。模板来自本插件内置清单；环境变量与密码仅用于本次部署，不写入部署记录。"));
     var tabs = U.tabs([{ id: "catalog", label: "模板商店" }, { id: "records", label: "部署记录" }]);
     tabs.el.addEventListener("click", function (ev) { var b = ev.target.closest ? ev.target.closest(".tab") : null; if (!b) return; var id = ["catalog", "records"][Array.prototype.indexOf.call(tabs.el.querySelectorAll(".tab"), b)]; if (id) { S.tab = id; showTab(id); } });
     app.appendChild(tabs.el);

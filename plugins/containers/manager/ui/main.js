@@ -23,9 +23,9 @@
     app.appendChild(h("div", { class: "page-head" },
       h("div", null, h("h1", { text: "容器管理" }), h("p", { text: "通过官方 container-service Provider 管理本机 Docker / Podman 容器、镜像、卷与网络。" })),
       h("div", { class: "row" }, h("span", { id: "runtime-pill" }), h("button", { class: "btn", onclick: function () { refreshAll(); } }, "刷新"))));
-    app.appendChild(h("div", { class: "banner warn", style: { marginBottom: "12px" } },
-      h("strong", { text: "能力边界：" }),
-      "依赖官方 core.container-service Provider 与服务器本机 Docker/Podman CLI（当前 Provider 不支持 Docker Compose、Kubernetes、构建镜像或 Swarm）。高风险管理操作（启停、删除、拉取/删除镜像、创建容器）均逐次确认；privileged、挂载主机目录、端口暴露等高风险配置需输入镜像名再次确认。"));
+    app.appendChild(h("div", { class: "banner info", style: { marginBottom: "12px" } },
+      h("strong", { text: "功能说明：" }),
+      "基于官方 core.container-service Provider 与服务器本机 Docker/Podman CLI，提供容器与镜像的查看、启停、删除、拉取与创建。高风险管理操作（启停、删除、拉取/删除镜像、创建容器）均逐次确认；privileged、挂载主机目录、端口暴露等高风险配置需输入镜像名再次确认。"));
     var tabs = U.tabs(TABS.map(function (id) { return { id: id, label: LABELS[id] }; }));
     tabs.el.addEventListener("click", function (ev) {
       var btn = ev.target.closest ? ev.target.closest(".tab") : null; if (!btn) return;
@@ -325,7 +325,7 @@
       U.field("内存限制（MB）", f.memory, "NVM 限制：整数"), U.field("CPU 核数", f.cpus, "受插件数值模型限制仅支持整数"),
       h("label", { class: "check-line full" }, f.privileged, "特权模式（privileged，高风险）"));
     pane.appendChild(h("div", { class: "card stack" },
-      h("div", { class: "banner warn", text: "创建容器会真实占用主机资源。当前 Provider 不支持 docker build / Compose；若需构建镜像请先在服务器侧完成。" }),
+      h("div", { class: "banner warn", text: "创建容器会真实占用主机资源，请确认镜像、端口与资源配置后提交。" }),
       grid, h("div", { class: "row" }, btn), err));
   }
 

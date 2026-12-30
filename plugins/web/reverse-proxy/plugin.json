@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "web.reverse-proxy",
   "name": "反向代理管理",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "维护反向代理站点/上游/域名元数据，在授权目录内浏览编辑配置文件并查看/受控重载服务；无专用配置解析或语法校验能力。",
   "vendor": "NexPanel",
   "api_version": "1",

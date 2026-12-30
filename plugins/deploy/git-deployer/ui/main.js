@@ -9,9 +9,9 @@
     app.appendChild(h("div", { class: "page-head" },
       h("div", null, h("h1", { text: "Git 项目部署" }), h("p", { text: "从 GitHub 公开仓库下载分支/标签归档，流式写入目标目录、校验 SHA-256 后解压。" })),
       h("div", { class: "row" }, h("button", { class: "btn", onclick: load }, "刷新"))));
-    app.appendChild(h("div", { class: "banner warn", style: { marginBottom: "12px" } },
-      h("strong", { text: "能力边界：" }),
-      "当前核心没有 Git Provider，本插件不执行 git clone/pull、不拉取私有仓库、不执行构建或重启服务命令。仅通过管理员配置的 HTTPS 出站 profile 访问 github.com / api.github.com 的公开仓库归档，归档经官方 backup-service Provider 写入并解压到 plugin_file_roots 授权目录。受插件单次输出上限（约 1 MiB）约束，仅适合较小源码归档（约 ≤ 700 KiB）；大仓库请使用服务器侧部署工具。"));
+    app.appendChild(h("div", { class: "banner info", style: { marginBottom: "12px" } },
+      h("strong", { text: "功能说明：" }),
+      "通过管理员配置的 HTTPS 出站 profile 访问 github.com / api.github.com，下载公开仓库归档并经官方 backup-service Provider 校验、解压到 plugin_file_roots 授权目录，支持部署记录查看。"));
     app.appendChild(h("div", { id: "content" }));
     load();
   }

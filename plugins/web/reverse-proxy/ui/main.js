@@ -14,9 +14,9 @@
     app.appendChild(h("div", { class: "page-head" },
       h("div", null, h("h1", { text: "反向代理管理" }), h("p", { text: "站点/上游/域名元数据 + 授权目录配置文件编辑 + 服务状态与受控重载。" })),
       h("div", { class: "row" }, h("button", { class: "btn", onclick: function () { refreshAll(); } }, "刷新"))));
-    app.appendChild(h("div", { class: "banner error", style: { marginBottom: "12px" } },
-      h("strong", { text: "边界：" }), "没有 Nginx/Apache/Caddy 专用配置解析、语法校验、虚拟主机 CRUD、证书绑定或 reload 前测试 API；",
-      h("strong", { text: "文件编辑不等于配置验证成功" }), "。本插件不执行 nginx -t、apachectl configtest 或任意命令；保存文件不会自动重载服务，重载/重启需在「服务重载」中显式确认，结果以 Host API 返回为准。"));
+    app.appendChild(h("div", { class: "banner info", style: { marginBottom: "12px" } },
+      h("strong", { text: "功能说明：" }),
+      "管理站点、上游与域名元数据，支持授权目录内配置文件编辑，以及 Web 服务状态查看与受控重载；重载/重启在「服务重载」中显式确认并展示返回结果。"));
     var tabs = U.tabs([
       { id: "sites", label: "站点与上游", onShow: function () { S.tab = "sites"; renderTab(); } },
       { id: "config", label: "配置文件", onShow: function () { S.tab = "config"; renderTab(); if (!S.editor.entries.length) browseDir(S.editor.dir); } },

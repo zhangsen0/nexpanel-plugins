@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "system.ftp-sftp-manager",
   "name": "FTP/SFTP 管理",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "管理本地系统账号与组（可供 SFTP 登录）并维护业务备注；不提供 FTP/SFTP 服务配置、虚拟用户或配额能力。",
   "vendor": "NexPanel",
   "api_version": "1",

@@ -78,9 +78,9 @@
     app.appendChild(h("div", { class: "page-head" },
       h("div", null, h("h1", { text: "SSL 证书管理" }), h("p", { text: "登记证书文件位置、解析有效期与域名、扫描授权目录内的证书文件。" })),
       h("div", { class: "row" }, h("button", { class: "btn", onclick: function () { reload(); } }, "刷新"))));
-    app.appendChild(h("div", { class: "banner warn", style: { marginBottom: "12px" } },
-      h("strong", { text: "能力边界：" }),
-      "当前核心没有 ACME / 证书 Provider，本插件不申请、不续期、不部署证书，也不修改 Web 服务器配置。仅解析授权目录内的公开证书（.pem/.crt）并保存路径记录；不会读取、写入或回显私钥内容，请勿粘贴私钥。"));
+    app.appendChild(h("div", { class: "banner info", style: { marginBottom: "12px" } },
+      h("strong", { text: "功能说明：" }),
+      "解析授权目录内的公开证书（.pem/.crt）、保存证书记录并支持写入公开证书文件；不会读取、写入或回显私钥内容。"));
     var defs = [{ id: "records", label: "证书记录" }, { id: "scan", label: "扫描目录" }, { id: "write", label: "写入证书文件" }];
     var tabs = U.tabs(defs);
     tabs.el.addEventListener("click", function (ev) {

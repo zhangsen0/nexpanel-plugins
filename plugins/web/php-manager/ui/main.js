@@ -11,9 +11,9 @@
     app.appendChild(h("div", { class: "page-head" },
       h("div", null, h("h1", { text: "PHP 多版本管理" }), h("p", { text: "通过系统包管理器检测/安装 PHP 与 PHP-FPM，管理对应服务，并编辑授权目录内的 php.ini。" })),
       h("div", { class: "row" }, h("button", { class: "btn", onclick: function () { showTab(S.tab, true); } }, "刷新"))));
-    app.appendChild(h("div", { class: "banner warn", style: { marginBottom: "12px" } },
-      h("strong", { text: "能力边界：" }),
-      "当前核心没有 PHP Runtime / 版本切换 Provider。本插件只能查询和安装系统包管理器提供的 PHP 包、控制 PHP-FPM 系统服务、编辑管理员授权的配置文件；不能自动安装第三方 PHP 源、不能切换 CLI 默认版本、不能验证 FPM 配置正确性，安装或修改后请人工验证并重载服务。"));
+    app.appendChild(h("div", { class: "banner info", style: { marginBottom: "12px" } },
+      h("strong", { text: "功能说明：" }),
+      "提供系统包管理器中的 PHP 包查询与安装、PHP-FPM 系统服务控制、管理员授权目录内的配置文件编辑。安装或修改配置后可结合服务管理重载并观察状态。"));
     var defs = [{ id: "versions", label: "版本检测" }, { id: "install", label: "包安装" }, { id: "config", label: "配置文件" }, { id: "services", label: "PHP-FPM 服务" }];
     var tabs = U.tabs(defs);
     tabs.el.addEventListener("click", function (ev) {

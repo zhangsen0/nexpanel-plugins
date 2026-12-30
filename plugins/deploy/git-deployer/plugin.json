@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "deploy.git-deployer",
   "name": "Git 项目部署",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "从 GitHub 公开仓库下载分支/标签归档，经授权文件与官方 backup-service Provider 流式写入、校验并解压到目标目录（受插件单次输出上限约束）。",
   "vendor": "NexPanel",
   "api_version": "1",

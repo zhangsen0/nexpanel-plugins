@@ -35,32 +35,31 @@
 | `example.nginx-manager` | `plugins/examples/nginx-manager` | 示例/市场 | 已发布 `1.0.0` |
 | `example.scheduled-backup` | `plugins/examples/scheduled-backup` | 示例/市场 | 已发布 `1.0.0` |
 
-### V3.1 业务插件（19 个，`1.0.0`，已发布官方市场，按能力边界诚实降级）
+### V3.1 业务插件（19 个，官方市场 `1.1.x`）
 
-> 完整交付文档：[docs/v3.1/README.md](docs/v3.1/README.md)。19 个业务插件均以 `1.0.0` 正式签名发布到官方市场（key id `nexpanel-2026`）。指南中插件 1 WebSSH 因当前 Core 无 PTY/SSH session 原语不可实现（见 [可行性说明](docs/plugin-reports/webssh-feasibility.md)），降级为插件 2 `server.ssh-hosts`。
+> 完整交付文档：[docs/v3.1/README.md](docs/v3.1/README.md)。19 个业务插件均已正式签名发布到官方市场（key id `nexpanel-2026`）；WebSSH 由 `server.ssh-hosts` 通过核心 `ssh.session` 提供真实网页终端，日志中心接入核心 `logs.read`。
 
-| 指南编号 | 插件 ID | 路径 | 说明（降级/受限能力以文档为准） |
+| 指南编号 | 插件 ID | 路径 | 说明 |
 |---|---|---|---|
-| 2 | `server.ssh-hosts` | `plugins/system/ssh-hosts` | SSH 主机清单（纯元数据；WebSSH 降级） |
-| 3 | `server.service-manager` | `plugins/system/service-manager` | 服务管理增强 |
-| 4 | `web.site-manager` | `plugins/web/site-manager` | 网站管理（文件编辑≠配置校验/reload） |
-| 5 | `web.ssl-manager` | `plugins/web/ssl-manager` | SSL 证书文件与解析（无 ACME） |
-| 6 | `web.php-manager` | `plugins/web/php-manager` | PHP 包/服务/文件管理（无 FPM pool 专用 API） |
-| 7 | `network.dns-manager` | `plugins/network/dns-manager` | DNS 管理（Cloudflare API，走 panel.http.request） |
-| 8 | `database.mysql-manager` | `plugins/database/mysql-manager` | 通过 `database.read/manage` |
-| 9 | `database.postgres-manager` | `plugins/database/postgres-manager` | 通过 `database.read/manage` |
-| 10 | `database.redis-manager` | `plugins/database/redis-manager` | Redis 服务级降级（无 Redis Provider） |
-| 11 | `containers.manager` | `plugins/containers/manager` | 通过 `container.read/control/create` |
-| 12 | `containers.app-store` | `plugins/containers/app-store` | 模板化部署（非 Compose 事务） |
-| 13 | `deploy.git-deployer` | `plugins/deploy/git-deployer` | GitHub 归档部署（无 git/build 执行） |
-| 14 | `security.firewall-manager` | `plugins/security/firewall-manager` | 防火墙规则 + APPLY 确认/回滚 |
-| 15 | `security.intrusion-guard` | `plugins/security/intrusion-guard` | 巡检/告警/受控防火墙处置 |
-| 16 | `monitor.metrics-center` | `plugins/monitor/metrics-center` | 监控采样/阈值告警（KV 环） |
-| 17 | `monitor.log-center` | `plugins/monitor/log-center` | `logs.read` UNSUPPORTED 时诚实横幅降级 |
-| 18 | `files.backup-manager` | `plugins/files/backup-manager` | 备份 Provider 组合/计划/记录 |
-| 19 | `system.ftp-sftp-manager` | `plugins/system/ftp-sftp-manager` | OS 用户/组 + 备注（无 FTP 虚拟用户/配额 API） |
-| 20 | `web.reverse-proxy` | `plugins/web/reverse-proxy` | 站点元数据 + 授权文件/服务操作 |
-
+| 1/2 | `server.ssh-hosts` | `plugins/system/ssh-hosts` | WebSSH 网页终端（真实 PTY + OpenSSH）与 SSH 主机清单 |
+| 3 | `server.service-manager` | `plugins/system/service-manager` | 服务查看、启停、重启、重载 |
+| 4 | `web.site-manager` | `plugins/web/site-manager` | 站点资料、授权目录文件管理、Web 服务控制 |
+| 5 | `web.ssl-manager` | `plugins/web/ssl-manager` | 证书文件登记、扫描、有效期与域名解析 |
+| 6 | `web.php-manager` | `plugins/web/php-manager` | PHP 包、PHP-FPM 服务与配置管理 |
+| 7 | `network.dns-manager` | `plugins/network/dns-manager` | DNS 服务商 API 接入、解析记录与探测 |
+| 8 | `database.mysql-manager` | `plugins/database/mysql-manager` | MySQL/MariaDB 列表与 SQL 执行 |
+| 9 | `database.postgres-manager` | `plugins/database/postgres-manager` | PostgreSQL 列表与 SQL 执行 |
+| 10 | `database.redis-manager` | `plugins/database/redis-manager` | Redis / Valkey 服务状态与启停 |
+| 11 | `containers.manager` | `plugins/containers/manager` | 容器、镜像、卷、网络管理 |
+| 12 | `containers.app-store` | `plugins/containers/app-store` | 模板化一键部署与部署记录 |
+| 13 | `deploy.git-deployer` | `plugins/deploy/git-deployer` | GitHub 公开仓库归档下载、校验与解压部署 |
+| 14 | `security.firewall-manager` | `plugins/security/firewall-manager` | 防火墙状态、规则与 APPLY 确认/回滚 |
+| 15 | `security.intrusion-guard` | `plugins/security/intrusion-guard` | 巡检/告警与受控防火墙处置 |
+| 16 | `monitor.metrics-center` | `plugins/monitor/metrics-center` | 快照采样、趋势与阈值告警 |
+| 17 | `monitor.log-center` | `plugins/monitor/log-center` | 核心 `logs.read` 日志查询与授权目录浏览 |
+| 18 | `files.backup-manager` | `plugins/files/backup-manager` | 备份归档、流式传输、计划与记录 |
+| 19 | `system.ftp-sftp-manager` | `plugins/system/ftp-sftp-manager` | 系统用户/组管理与业务备注 |
+| 20 | `web.reverse-proxy` | `plugins/web/reverse-proxy` | 反代站点元数据、配置编辑与服务重载 |
 
 ## 仓库结构
 

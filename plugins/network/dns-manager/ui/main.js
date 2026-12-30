@@ -11,9 +11,9 @@
     app.appendChild(h("div", { class: "page-head" },
       h("div", null, h("h1", { text: "DNS 解析管理" }), h("p", { text: "通过管理员授权的 HTTPS 出站 profile 访问白名单 DNS 服务商 API，管理解析记录。" })),
       h("div", { class: "row" }, h("button", { class: "btn", onclick: loadAll }, "刷新"))));
-    app.appendChild(h("div", { class: "banner warn", style: { marginBottom: "12px" } },
-      h("strong", { text: "能力边界：" }),
-      "当前核心没有 DNS Provider，本插件不能在服务器本机执行 DNS 查询、修改 zone 文件或操作 53 端口。所有请求都经由管理员在配置中预先设定的 HTTPS 出站 profile（受 allowed_hosts 限制）发出；API Token 只保存在当前页面内存中，不写入存储、不记录日志。请先在服务端配置 http profile 后再使用。"));
+    app.appendChild(h("div", { class: "banner info", style: { marginBottom: "12px" } },
+      h("strong", { text: "功能说明：" }),
+      "通过管理员预先设定的 HTTPS 出站 profile（受 allowed_hosts 限制）调用 DNS 服务商 API，提供账号 profile、解析记录查询与修改、连通性探测。API Token 只保存在当前页面内存中，不写入存储、不记录日志；写操作需二次确认。"));
     app.appendChild(h("div", { class: "stack", id: "sections" }));
     renderAll();
     loadAll();

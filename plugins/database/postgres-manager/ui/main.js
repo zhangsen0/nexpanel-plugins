@@ -10,9 +10,9 @@
     app.appendChild(h("div", { class: "page-head" },
       h("div", null, h("h1", { text: CFG.title }), h("p", { text: "通过官方 Database Provider（database.client）管理数据库；连接信息仅保存在当前页面内存中。" })),
       h("div", { class: "row" }, h("button", { class: "btn", onclick: function () { loadEngines(); } }, "刷新引擎"))));
-    app.appendChild(h("div", { class: "banner warn", style: { marginBottom: "12px" } },
-      h("strong", { text: "能力边界：" }),
-      "所有操作依赖官方 database-service Provider 与目标服务器已安装的 mysql/mariadb 客户端。数据库口令不会写入插件存储或日志，刷新页面即清空；不提供用户/权限/配置的可视化编辑（受 Host API 限制），只能查看列表与执行经确认的 SQL。"));
+    app.appendChild(h("div", { class: "banner info", style: { marginBottom: "12px" } },
+      h("strong", { text: "功能说明：" }),
+      "基于官方 database-service Provider 与目标服务器已安装的 PostgreSQL 客户端，支持数据库列表查看、引擎检测与经确认的 SQL 执行。数据库口令不会写入插件存储或日志，刷新页面即清空。"));
     app.appendChild(h("div", { id: "conn-card", class: "card", style: { marginBottom: "12px" } }));
     app.appendChild(h("div", { id: "work" }));
     renderConn(); loadEngines();
