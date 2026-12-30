@@ -526,6 +526,13 @@
         rollbackBtn.addEventListener("click", function () { rollbackPlugin(plugin); });
         actions.appendChild(rollbackBtn);
       }
+      if (!/^core\./.test(plugin.id)) {
+        var uninstallBtn = el("button", "btn sm danger", "卸载");
+        uninstallBtn.type = "button";
+        uninstallBtn.setAttribute("aria-label", "卸载插件 " + plugin.name);
+        uninstallBtn.addEventListener("click", function () { uninstallPlugin(plugin); });
+        actions.appendChild(uninstallBtn);
+      }
     }
     foot.appendChild(actions);
     card.appendChild(foot);
@@ -757,6 +764,22 @@
     try {
       await invokeData("enable", { plugin_id: plugin.id });
       toast("已启用插件 " + plugin.name, "success");
+      await Promise.all([loadInstalled(true), loadMarket(true)]);
+    } catch (err) {
+      toast(errorMessage(err), "error");
+    }
+  }
+
+  async function uninstallPlugin(plugin) {
+    var ok = await confirmAction(
+      "卸载插件",
+      "确定卸载插件 " + plugin.name + "（" + plugin.id + "）吗？卸载后将移除插件注册、导航入口与运行能力，插件数据保留，可稍后重新安装。核心插件（core.*）受保护不可卸载。",
+      "卸载"
+    );
+    if (!ok) return;
+    try {
+      await invokeData("uninstall", { plugin_id: plugin.id });
+      toast("已卸载插件 " + plugin.name, "success");
       await Promise.all([loadInstalled(true), loadMarket(true)]);
     } catch (err) {
       toast(errorMessage(err), "error");

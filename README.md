@@ -26,7 +26,7 @@
 | `core.file-manager` | `plugins/core/file-manager` | 官方 | 已发布 `1.0.0`（官方市场） |
 | `core.process-manager` | `plugins/core/process-manager` | 官方 | 已发布 `1.0.0`（官方市场） |
 | `core.task-center` | `plugins/core/task-center` | 官方 | 已发布 `1.0.0`（官方市场） |
-| `core.plugin-center` | `plugins/core/plugin-center` | 官方 | 已发布 `1.0.0`（官方市场） |
+| `core.plugin-center` | `plugins/core/plugin-center` | 官方 | 已发布 `1.0.1`（官方市场） |
 | `core.container-service` | `plugins/core/container-service` | 官方服务提供者 | 已发布 `1.0.0`（官方市场） |
 | `core.database-service` | `plugins/core/database-service` | 官方服务提供者 | 已发布 `1.0.0`（官方市场） |
 | `core.user-service` | `plugins/core/user-service` | 官方服务提供者 | 已发布 `1.0.0`（官方市场） |
@@ -60,6 +60,7 @@
 | 18 | `files.backup-manager` | `plugins/files/backup-manager` | 备份归档、流式传输、计划与记录 |
 | 19 | `system.ftp-sftp-manager` | `plugins/system/ftp-sftp-manager` | 系统用户/组管理与业务备注 |
 | 20 | `web.reverse-proxy` | `plugins/web/reverse-proxy` | 反代站点元数据、配置编辑与服务重载 |
+| 扩展 | `network.easytier` | `plugins/network/easytier` | EasyTier 去中心组网、服务控制、组网+中继并存与出口节点管理 |
 
 ## 仓库结构
 

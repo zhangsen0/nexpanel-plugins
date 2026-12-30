@@ -10,6 +10,7 @@
 - `update` → `plugin.update` / `update`
 - `rollback` → `plugin.update` / `rollback`
 - `enable` / `disable` → `plugin.update` / `enable` / `disable`
+- `uninstall` → `plugin.update` / `uninstall`（仅非核心插件；核心插件与内置插件受保护）
 - `add_source` / `remove_source` → `market.manage` / `add_source` / `remove_source`
 - `update_check` → `update.read` / `check`
 - `update_apply` → `update.apply` / `apply`

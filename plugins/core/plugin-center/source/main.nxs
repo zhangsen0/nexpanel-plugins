@@ -56,3 +56,7 @@ export fn enable(args: map) -> Result {
 export fn disable(args: map) -> Result {
     return panel.core.invoke("plugin.update", "disable", args);
 }
+
+export fn uninstall(args: map) -> Result {
+    return panel.core.invoke("plugin.update", "uninstall", args);
+}

@@ -1,0 +1,175 @@
+// EasyTier 组网插件：管理 /opt/easytier/config/<instance>.conf 与 systemd 服务 easytier@<instance>。
+// 只通过 Host API 访问文件与服务，不直接执行命令；安装由服务器管理员按官方安装脚本完成。
+import panel.core
+
+fn valid_id(id) -> bool {
+    if (id == null) { return false; }
+    if (id == "") { return false; }
+    if (len(id) > 32) { return false; }
+    let i = 0;
+    while (i < len(id)) {
+        let c = id[i];
+        let ok = false;
+        if (c >= "a" && c <= "z") { ok = true; }
+        if (c >= "A" && c <= "Z") { ok = true; }
+        if (c >= "0" && c <= "9") { ok = true; }
+        if (c == "_" || c == "-") { ok = true; }
+        if (i == 0 && (c == "_" || c == "-")) { ok = false; }
+        if (!ok) { return false; }
+        i = i + 1;
+    }
+    return true;
+}
+
+fn config_path(id) -> string {
+    return "/opt/easytier/config/" + id + ".conf";
+}
+
+fn has_dir_entry(items, name) -> bool {
+    if (items == null) { return false; }
+    let i = 0;
+    while (i < len(items)) {
+        let it = items[i];
+        if (it != null && it.name == name && it.is_dir == true) { return true; }
+        i = i + 1;
+    }
+    return false;
+}
+
+fn has_file_entry(items, name) -> bool {
+    if (items == null) { return false; }
+    let i = 0;
+    while (i < len(items)) {
+        let it = items[i];
+        if (it != null && it.name == name && it.is_dir != true) { return true; }
+        i = i + 1;
+    }
+    return false;
+}
+
+fn config_exists(id) -> bool {
+    let opt = panel.core.invoke("filesystem.list", "list", {"path": "/opt"});
+    if (!has_dir_entry(opt, "easytier")) { return false; }
+    let et = panel.core.invoke("filesystem.list", "list", {"path": "/opt/easytier"});
+    if (!has_dir_entry(et, "config")) { return false; }
+    let cfgs = panel.core.invoke("filesystem.list", "list", {"path": "/opt/easytier/config"});
+    return has_file_entry(cfgs, id + ".conf");
+}
+
+fn probe() -> map {
+    let installed = false;
+    let config_dir = false;
+    let unit = false;
+    let config_entries = [];
+    let etc_entries = [];
+
+    let opt = panel.core.invoke("filesystem.list", "list", {"path": "/opt"});
+    let has_et = has_dir_entry(opt, "easytier");
+    if (has_et) {
+        etc_entries = panel.core.invoke("filesystem.list", "list", {"path": "/opt/easytier"});
+        if (has_file_entry(etc_entries, "easytier-core")) { installed = true; }
+        if (has_dir_entry(etc_entries, "config")) { config_dir = true; }
+        if (config_dir) {
+            config_entries = panel.core.invoke("filesystem.list", "list", {"path": "/opt/easytier/config"});
+        }
+    }
+
+    let has_systemd_dir = false;
+    let etc = panel.core.invoke("filesystem.list", "list", {"path": "/etc"});
+    if (has_dir_entry(etc, "systemd")) { has_systemd_dir = true; }
+    if (has_systemd_dir) {
+        let has_unit_dir = false;
+        let sd = panel.core.invoke("filesystem.list", "list", {"path": "/etc/systemd"});
+        if (has_dir_entry(sd, "system")) { has_unit_dir = true; }
+        if (has_unit_dir) {
+            let units = panel.core.invoke("filesystem.list", "list", {"path": "/etc/systemd/system"});
+            if (has_file_entry(units, "easytier@.service")) { unit = true; }
+        }
+    }
+
+    return {
+        "installed": installed,
+        "config_dir": config_dir,
+        "unit": unit,
+        "config_entries": config_entries,
+        "install_entries": etc_entries
+    };
+}
+
+export fn environment(args: map) -> Result {
+    let out = probe();
+    out["services"] = panel.core.invoke("system.service.read", "list", {});
+    out["processes"] = panel.core.invoke("system.process.read", "list", {"query": "easytier-core", "limit": 20});
+    out["interfaces"] = panel.core.invoke("system.network.read", "interfaces", {});
+    return out;
+}
+
+export fn read_config(args: map) -> Result {
+    if (!valid_id(args.instance_id)) {
+        return {"ok": false, "error": "实例 ID 无效，只能包含字母、数字、下划线和短横线（最长 32 个字符）"};
+    }
+    return panel.core.invoke("filesystem.read", "read", {
+        "path": config_path(args.instance_id),
+        "offset": 0,
+        "length": 65536
+    });
+}
+
+export fn write_config(args: map) -> Result {
+    if (!valid_id(args.instance_id)) {
+        return {"ok": false, "error": "实例 ID 无效，只能包含字母、数字、下划线和短横线（最长 32 个字符）"};
+    }
+    if (args.data_base64 == null || args.data_base64 == "") {
+        return {"ok": false, "error": "配置内容不能为空"};
+    }
+    if (len(args.data_base64) > 131072) {
+        return {"ok": false, "error": "配置内容过大（上限约 96 KiB）"};
+    }
+    let opt = panel.core.invoke("filesystem.list", "list", {"path": "/opt"});
+    if (!has_dir_entry(opt, "easytier")) {
+        return {"ok": false, "error": "未检测到 /opt/easytier，请先使用官方安装脚本安装 EasyTier"};
+    }
+    let et = panel.core.invoke("filesystem.list", "list", {"path": "/opt/easytier"});
+    if (!has_dir_entry(et, "config")) {
+        panel.core.invoke("filesystem.mkdir", "mkdir", {"path": "/opt/easytier/config", "mode": 493});
+    }
+    let path = config_path(args.instance_id);
+    let result = panel.core.invoke("filesystem.write", "write", {
+        "path": path,
+        "mode": 384,
+        "data_base64": args.data_base64
+    });
+    return {
+        "ok": true,
+        "instance_id": args.instance_id,
+        "path": path,
+        "result": result
+    };
+}
+
+export fn control_service(args: map) -> Result {
+    if (!valid_id(args.instance_id)) {
+        return {"ok": false, "error": "实例 ID 无效"};
+    }
+    let action = args.action;
+    if (action == null) {
+        return {"ok": false, "error": "缺少服务操作"};
+    }
+    if (action != "start" && action != "stop" && action != "restart") {
+        return {"ok": false, "error": "不支持的服务操作：" + action};
+    }
+    let id = args.instance_id;
+    if (action != "stop" && !config_exists(id)) {
+        return {"ok": false, "error": "配置文件不存在：" + config_path(id)};
+    }
+    let result = panel.core.invoke("system.service.control", "control", {
+        "name": "easytier@" + id,
+        "action": action
+    });
+    return {
+        "ok": true,
+        "instance_id": id,
+        "action": action,
+        "result": result
+    };
+}
