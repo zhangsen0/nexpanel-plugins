@@ -2,7 +2,7 @@
   "schema_version": 1,
   "market_id": "official",
   "name": "NexPanel Official Market",
-  "generated_at": "2026-12-30T04:15:49Z",
+  "generated_at": "2026-12-30T04:16:30Z",
   "categories": "categories.json",
   "plugins": [
     {
@@ -94,7 +94,7 @@
       "name": "PostgreSQL 管理",
       "category": "database",
       "record": "plugins/database.postgres-manager.json",
-      "latest_stable": "1.0.0"
+      "latest_stable": "1.1.0"
     },
     {
       "id": "database.redis-manager",
