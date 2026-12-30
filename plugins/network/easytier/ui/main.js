@@ -685,7 +685,8 @@
           h("button", { class: "btn sm", disabled: !canService || running, title: canService ? "启动 easytier@" + d.id : "请先完成安装并保存配置", onclick: function (ev) { controlService("start", ev.currentTarget); } }, "启动"),
           h("button", { class: "btn sm", disabled: !canService || !running, title: canService ? "停止 easytier@" + d.id : "请先完成安装并保存配置", onclick: function (ev) { controlService("stop", ev.currentTarget); } }, "停止"),
           h("button", { class: "btn sm", disabled: !canService, title: canService ? "重启 easytier@" + d.id : "请先完成安装并保存配置", onclick: function (ev) { controlService("restart", ev.currentTarget); } }, "重启"),
-          h("button", { class: "btn sm", onclick: function () { if (isNew) { S.dirty = false; startNew(false); } else { selectInstance(d.id); } } }, "重新读取"))));
+          h("button", { class: "btn sm", onclick: function () { if (isNew) { S.dirty = false; startNew(false); } else { selectInstance(d.id); } } }, "重新读取"),
+          isNew ? null : h("button", { class: "btn sm danger", title: "停止并删除 easytier@" + d.id + " 配置文件", onclick: function (ev) { deleteConfig(ev.currentTarget); } }, "删除配置"))));
     if (S.dirty) head.firstChild.appendChild(h("div", { class: "small muted", style: { marginTop: "6px" } }, "有未保存的表单修改；点击底部“保存配置”或“保存并重启”写入文件。"));
     stack.appendChild(head);
 
@@ -876,6 +877,28 @@
       U.toast(notice.tone === "ok" ? notice.text : "配置已写入，但服务未正常运行", notice.tone === "ok" ? "ok" : "warn");
       await refreshAll({ selectId: id });
       S.notice = notice; renderNotice();
+    });
+  }
+
+  function deleteConfig(btn) {
+    var id = S.draft && S.draft.id;
+    if (!validId(id)) { U.toast("实例 ID 无效", "danger"); return; }
+    U.confirm({
+      title: "删除 EasyTier 配置",
+      message: "将停止 easytier@" + id + " 并删除配置文件 /opt/easytier/config/" + id + ".conf，删除后无法恢复。",
+      details: "实例 ID：" + id + "\n配置文件：/opt/easytier/config/" + id + ".conf\nsystemd 单元：easytier@" + id,
+      confirmText: "删除配置", danger: true, requireText: id
+    }).then(function (ok) {
+      if (!ok) return;
+      run(btn, async function () {
+        var r = await U.invoke("delete_config", { instance_id: id });
+        if (r && r.ok === false) throw new Error(r.error || "删除配置失败");
+        U.toast("已删除实例配置 " + id, "ok");
+        S.activeId = ""; S.draft = null; S.summaries[id] = undefined;
+        await refreshAll();
+        S.notice = { tone: "ok", text: "已停止并删除实例 " + id + " 的配置与 systemd 服务" };
+        renderNotice();
+      });
     });
   }
 
