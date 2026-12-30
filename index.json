@@ -2,7 +2,7 @@
   "schema_version": 1,
   "market_id": "official",
   "name": "NexPanel Official Market",
-  "generated_at": "2026-12-30T06:44:13Z",
+  "generated_at": "2026-12-30T06:46:00Z",
   "categories": "categories.json",
   "plugins": [
     {
@@ -158,6 +158,13 @@
       "category": "network",
       "record": "plugins/network.dns-manager.json",
       "latest_stable": "1.1.1"
+    },
+    {
+      "id": "network.easytier",
+      "name": "EasyTier 组网",
+      "category": "network",
+      "record": "plugins/network.easytier.json",
+      "latest_stable": "1.0.0"
     },
     {
       "id": "security.firewall-manager",
