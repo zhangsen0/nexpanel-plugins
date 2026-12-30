@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "security.intrusion-guard",
+  "name": "入侵防护",
+  "description": "基于进程、服务与防火墙状态的定期巡检和告警记录，支持白名单/忽略规则与显式确认的防火墙处置；不是完整 IDS/IPS。",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/security.intrusion-guard-v1.0.0/security.intrusion-guard-1.0.0.nxp",
+      "size_bytes": 31522,
+      "sha256": "d0ded99e62e420ac2490917f53b91c427daefd896366a924951c5c74979d02b8",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/security.intrusion-guard-v1.0.0/security.intrusion-guard-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}
