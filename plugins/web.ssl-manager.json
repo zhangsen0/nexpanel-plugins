@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "web.ssl-manager",
+  "name": "SSL 证书管理",
+  "description": "管理证书文件记录、解析证书有效期与域名，并扫描授权目录内的证书文件。",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/web.ssl-manager-v1.0.0/web.ssl-manager-1.0.0.nxp",
+      "size_bytes": 19393,
+      "sha256": "c52c99434a4bfc1a30de0f341b96e5f2c4b3ee8c2a586550827f504b2901ce1c",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/web.ssl-manager-v1.0.0/web.ssl-manager-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}
