@@ -5,7 +5,7 @@
 - 程序：`/opt/easytier/easytier-core`、`/opt/easytier/easytier-cli`
 - 实例配置：`/opt/easytier/config/<instance>.conf`
 - 服务模板：`/etc/systemd/system/easytier@.service`
-- 实例服务：`easytier@<instance>`（例如 `easytier@default`）
+- 实例服务：`easytier@<instance>`（例如 `easytier@zhangsen-dn`）
 
 ## 功能
 
@@ -18,7 +18,9 @@
   - 公共共享中继：`private_mode = false` + `relay_network_whitelist = "*"`，允许任意网络经本节点中转；
   - 可选 `relay_all_peer_rpc`、转发其他网络 KCP/QUIC、`foreign_relay_bps_limit` 外部中继限速。
 - 原始 TOML 读取与写入，便于保留高级配置项。
-- 服务控制：启动、停止、重启 `easytier@<instance>`。
+- 服务控制：启动、停止、重启 `easytier@<instance>`，并在重启后复查服务是否稳定运行。
+- 删除配置：输入实例 ID 二次确认后停止对应服务并删除 `/opt/easytier/config/<instance>.conf`（不会删除 systemd 模板）。
+- 端口管理：新增实例自动选择空闲监听/RPC 端口，保存前校验与已有实例的端口冲突。
 
 ## 前置安装
 
@@ -36,8 +38,9 @@ curl -fsSL "https://github.com/EasyTier/EasyTier/blob/main/script/install.sh?raw
 - `read_config`：`filesystem.read` 读取实例配置。
 - `write_config`：校验实例 ID 后通过 `filesystem.write` 写入 `/opt/easytier/config/<id>.conf`（0600）；必要时创建配置目录。
 - `control_service`：通过 `system.service.control` 对 `easytier@<id>` 执行 `start`、`stop` 或 `restart`，启动/重启前检查配置存在。
+- `delete_config`：停止 `easytier@<id>` 后通过 `filesystem.delete` 删除对应配置文件。
 
-能力声明：`filesystem.list`、`filesystem.read`、`filesystem.write`、`filesystem.mkdir`、`system.service.read`、`system.service.control`、`system.process.read`、`system.network.read`。
+能力声明：`filesystem.list`、`filesystem.read`、`filesystem.write`、`filesystem.mkdir`、`filesystem.delete`、`system.service.read`、`system.service.control`、`system.process.read`、`system.network.read`。
 
 ## 构建
 
