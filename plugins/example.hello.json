@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "example.hello",
+  "name": "Hello",
+  "description": "Hello — a NexPanel plugin",
+  "author": "example.org",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/example.hello-v1.0.0/example.hello-1.0.0.nxp",
+      "size_bytes": 2556,
+      "sha256": "8d3f57a599c61e135bfaae8dea83f9f26cbfbfa7d2e6f0386ee21a3d2cd67a10",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/example.hello-v1.0.0/example.hello-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}

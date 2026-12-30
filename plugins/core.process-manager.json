@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "core.process-manager",
+  "name": "进程与服务管理",
+  "description": "查看进程、发送受控信号，查看并控制服务",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/core.process-manager-v1.0.0/core.process-manager-1.0.0.nxp",
+      "size_bytes": 13992,
+      "sha256": "a9840125c0196394fd63a659ac00e36c72858b841ad4a8a0da15eb71a522defa",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/core.process-manager-v1.0.0/core.process-manager-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}

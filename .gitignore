@@ -13,6 +13,10 @@ keys/*.key
 !.github/**
 !keys/*.pub.pem
 
+# Signed static market metadata
+!signatures/
+!signatures/**/*.sig
+
 # Dev host / editor
 .dev/
 .DS_Store

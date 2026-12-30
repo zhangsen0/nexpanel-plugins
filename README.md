@@ -2,9 +2,8 @@
 
 所有 NexPanel 插件源码集中维护在本仓库，包括：
 
-- 官方插件（`core.*`），全部通过官方插件市场独立发布和更新；
-- 示例插件（`example.*`）；
-- 后续官方市场插件（`web.*`、`database.*`、`system.*` 等）。
+- 官方插件（`core.*`）、示例插件（`example.*`）及后续官方市场插件源码；
+- 官方市场的静态索引、插件记录、包签名和 schema（与源码同一仓库）。
 
 核心仓库 [`nexpanel`](https://github.com/zhangsen0/nexpanel) 的生产二进制
 **不嵌入任何插件实现**。面板安装/首次启动时会自动从官方市场安装缺失的
@@ -12,8 +11,10 @@
 版本不随核心更新覆盖。核心仓库的 `builtin-plugins/` 仅是测试夹具快照，不随发布
 二进制链接。插件源码的唯一事实来源是本仓库 `plugins/core/`。
 
-市场仓库 [`nexpanel-market`](https://github.com/zhangsen0/nexpanel-market) 只保存
-静态索引、插件记录和签名，不保存插件源码。
+官方市场元数据已合并进本仓库：根目录 `index.json`、`categories.json`、
+`plugins/<plugin-id>.json`、`signatures/`、`schemas/` 和
+`scripts/validate_market.py`。面板直接读取本仓库这些静态文件，不再需要独立的
+`nexpanel-market` 仓库。
 
 ## 插件清单
 
@@ -36,15 +37,23 @@
 
 ```text
 plugins/
-  core/                   官方插件（core.*），发布到官方市场
-  examples/               示例插件（example.*），发布到官方市场
-  <category>/             官方业务插件，按架构分组（web/database/system/...）
+  core/                   官方插件源码（core.*），发布到官方市场
+  examples/               示例插件源码（example.*）
+  <category>/             官方业务插件源码
+  *.json                  官方市场插件记录（由发布/市场流程生成）
+index.json                官方市场索引
+categories.json           市场分类
+signatures/               索引、记录和插件包的 Ed25519 签名
+schemas/                  市场 JSON Schema
+docs/MARKET.md            官方市场说明
+scripts/validate_market.py 市场校验脚本
 scripts/
   get-nexpanel.sh         下载固定版本 Development CLI（仅开发/CI）
   build-one.sh            测试、构建、校验单个插件
   build-all.sh            全量测试并生成 dist/packages/
   check-all.sh            CI 质量门禁
   sync-builtins.sh        仅同步核心测试夹具（不用于生产二进制）
+  validate_market.py      官方市场、记录、签名和包校验
   find-plugin.sh          按插件 ID 定位目录
 docs/
   PLUGIN_REPO_PLAN.md     仓库规划（本仓库的维护规则）
@@ -104,6 +113,7 @@ export NEXPANEL_CLI=/path/to/nexpanel
 - [仓库规划](docs/PLUGIN_REPO_PLAN.md)
 - [新增插件](docs/ADDING_A_PLUGIN.md)
 - [发布与市场](docs/RELEASING.md)
+- [官方市场说明](docs/MARKET.md)
 - [测试夹具同步](docs/BUILTIN_SYNC.md)
 - [核心架构](https://github.com/zhangsen0/nexpanel/blob/main/docs/architecture.md)
 

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "categories": [
+    {
+      "id": "examples",
+      "name": "示例插件",
+      "description": "用于验证 SDK、签名与市场安装流程的示例。"
+    },
+    {
+      "id": "system",
+      "name": "系统管理",
+      "description": "首页、进程/服务、任务和插件管理。"
+    },
+    {
+      "id": "files",
+      "name": "文件与备份",
+      "description": "文件管理和流式备份能力。"
+    },
+    {
+      "id": "database",
+      "name": "数据库",
+      "description": "数据库服务能力。"
+    },
+    {
+      "id": "containers",
+      "name": "容器",
+      "description": "容器运行时管理能力。"
+    },
+    {
+      "id": "security",
+      "name": "安全",
+      "description": "本地用户与用户组管理。"
+    }
+  ]
+}

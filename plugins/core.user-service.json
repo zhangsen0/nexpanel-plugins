@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "core.user-service",
+  "name": "User Service",
+  "description": "Official user and group service provider exposing account read/write capabilities backed by system.account primitives",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/core.user-service-v1.0.0/core.user-service-1.0.0.nxp",
+      "size_bytes": 1542,
+      "sha256": "aab6f20c8a9bd2414dfb31084787b70275f54313717fbff41f0575069899df9a",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/core.user-service-v1.0.0/core.user-service-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}

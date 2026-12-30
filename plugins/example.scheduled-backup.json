@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "example.scheduled-backup",
+  "name": "Scheduled Backup",
+  "description": "Example scheduled job plugin",
+  "author": "NexPanel Examples",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/example.scheduled-backup-v1.0.0/example.scheduled-backup-1.0.0.nxp",
+      "size_bytes": 2940,
+      "sha256": "9a0ff16bb1e92bd03fd7983ebf7684ed0a4307011c777f856489e34c9d6f1d00",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/example.scheduled-backup-v1.0.0/example.scheduled-backup-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}

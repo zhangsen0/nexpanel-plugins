@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/zhangsen0/nexpanel-market/main/schemas/market-index.schema.json",
+  "title": "NexPanel Market Index",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "market_id", "name", "generated_at", "categories", "plugins"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "market_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{1,127}$"},
+    "name": {"type": "string", "minLength": 1},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "categories": {"type": "string", "pattern": "^[A-Za-z0-9._/-]+$"},
+    "plugins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "category", "record"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{1,127}$"},
+          "name": {"type": "string", "minLength": 1},
+          "category": {"type": "string", "minLength": 1},
+          "record": {"type": "string", "pattern": "^plugins/[a-z0-9][a-z0-9.-]{1,127}\\.json$"},
+          "latest_stable": {"type": "string"},
+          "latest_beta": {"type": "string"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "core.backup-service",
+  "name": "Backup Service",
+  "description": "Official backup service provider exposing stream, archive, copy, hash and transfer capabilities backed by filesystem primitives",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/core.backup-service-v1.0.0/core.backup-service-1.0.0.nxp",
+      "size_bytes": 1771,
+      "sha256": "4a3fb3b98e5db8c45c1fdd2420ae1c4a27bf9d706f1c1b225b1ad20f647d730a",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/core.backup-service-v1.0.0/core.backup-service-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}

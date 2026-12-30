@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "core.file-manager",
+  "name": "文件管理",
+  "description": "文件浏览、读取、写入、目录与重命名操作",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/core.file-manager-v1.0.0/core.file-manager-1.0.0.nxp",
+      "size_bytes": 16565,
+      "sha256": "6ce8afd4ef3d8825f55ed38a366b03932057b8b785766879ea9761cd39da8d25",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/core.file-manager-v1.0.0/core.file-manager-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}

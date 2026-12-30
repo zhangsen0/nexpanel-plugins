@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "core.dashboard",
+  "name": "首页概览",
+  "description": "首页概览，聚合系统身份、指标与最近任务",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/core.dashboard-v1.0.0/core.dashboard-1.0.0.nxp",
+      "size_bytes": 10967,
+      "sha256": "45e796dc708d2487a6e39660bde98d8e955e945e4a89dfafd9e1b416589c6a30",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/core.dashboard-v1.0.0/core.dashboard-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}

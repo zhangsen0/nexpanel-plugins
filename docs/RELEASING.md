@@ -44,7 +44,7 @@ export NEXPANEL_KEY_ID=nexpanel-2026
 2. 运行 `release.yml`（或受保护的等效发布任务）；
 3. 上传 `.nxp` 和 `.sig`；
 4. 将 `.nxp` 的 SHA-256、大小和签名 key id 写入市场记录草稿；
-5. 在市场仓库签名记录和 `index.json`，通过 CI 后合并；
+5. 在本仓库写入并签名记录和 `index.json`，通过 CI 后合并；
 6. 刷新市场并验证安装/升级/回滚。
 
 发布失败时：
