@@ -16,7 +16,7 @@
 - Build Result: 官方 4 个 Provider 在测试服务器已安装且被真实 Consumer 调用成功；本轮未改其源码。19 个新 Consumer 插件 `plugin build` 全部通过
 - Unit / Contract / Integration Test Result: 测试服务器真实安装 19/19；调用 `core.database-service`（mysql/postgres `list_engines`）、`core.container-service`（containers/app-store `status` → podman 5.8.5）、`core.user-service`（ftp-sftp `list_users`/`list_groups` → 26 用户/46 组）、`core.backup-service`（backup-manager `get_data`）成功；其余操作按权限/能力降级返回明确错误
 - Installable Release Tag: 无新 Provider tag（沿用 Core 自动安装的官方 `1.0.0`；本轮 19 个 Consumer 插件尚未打正式发布 tag，Gate 4 未完成）
-- Core files changed: NO
+- Core files changed: YES (user-authorized minimal bugfix in `internal/plugin/manager/manager.go` + regression test `manager_regression_test.go`; no Host API schema/provider contract/builtin plugin changes; core commit `262f870`)
 - Bypass / Shell / Subprocess / Socket used: NO
 
 ## Gate 1 结论

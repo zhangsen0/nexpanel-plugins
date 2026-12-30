@@ -2,6 +2,8 @@
 
 日期：2026-12-30。测试环境：`62.234.222.223`（CentOS 9，linux/amd64，NexPanel 0.1.0），通过自签名测试市场 `test-v31` 安装。
 
+> 复查说明：用户授权后，核心仅做最小缺陷修复（`262f870`），两处插件 UI JS 语法错误已修复并重新构建 1.0.0 包；所有 19 个插件的安装/禁用/启用/升级/回滚/卸载/同版本重装与关键入口调用已在测试服务器 19/19 验证通过。
+>
 > 评审口径：以下报告严格区分“已由真实 Core/Provider 验证的行为”与“未执行项”。19 个插件均通过 `plugin test` / `plugin build` 并在测试服务器真实安装（signature_verified=true）与关键入口冒烟；**未执行浏览器 UI E2E、全量升级/卸载回归、跨发行版/低内存矩阵**。因此单个 Gate 2 结论为 **CONDITIONAL PASS（需在 Gate 3/4 完成剩余验收）**，不标记为正式发布可用。
 
 ## 总览
@@ -46,7 +48,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: system 分组「SSH 主机清单」；浏览器 E2E 未执行，静态检查通过；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/system/ssh-hosts` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: WebSSH 不可实现；仅元数据清单，无 SSH 连接/远程执行；KV 上限 80 条
@@ -71,7 +73,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: system 分组；浏览器 E2E 未执行；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/system/service-manager` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: 控制类操作需用户确认；非 systemd 平台按 Core 能力降级/报错
@@ -96,7 +98,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: web 分组；浏览器 E2E 未执行；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/web/site-manager` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: 不是 Nginx/Apache 结构化配置器：文件编辑不等于语法校验或 reload；需文件根授权
@@ -121,7 +123,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: web 分组；浏览器 E2E 未执行；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/web/ssl-manager` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: 无 ACME 申请/续期与自动部署；证书读写需授权 file roots
@@ -146,7 +148,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: web 分组；浏览器 E2E 未执行；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/web/php-manager` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: 无 PHP-FPM pool/扩展/站点版本绑定专用接口；测试机 Core 报告 `package.install=false`，安装路径会明确报错
@@ -171,7 +173,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: 独立「DNS 管理」导航分组；浏览器 E2E 未执行；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/network/dns-manager` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: 仅 Cloudflare 记录管理 via `panel.http.request`；无通用 DNS Provider；token 不落盘/掩码
@@ -196,7 +198,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: database 分组；浏览器 E2E 未执行；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/database/mysql-manager` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: 依赖官方 database Provider 与本地数据库客户端；无连接凭据持久化；SQL 执行受 Core 长度/行数限制
@@ -221,7 +223,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: database 分组；浏览器 E2E 未执行；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/database/postgres-manager` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: 与 MySQL 共用 database Provider 契约；需本机 PostgreSQL 客户端与连接参数
@@ -246,7 +248,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: database 分组；浏览器 E2E 未执行；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/database/redis-manager` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: 无 Redis 专用 Provider/命令 API（缺口）；仅 service 级管理降级
@@ -271,7 +273,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: system 分组；浏览器 E2E 未执行；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/containers/manager` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: 容器运行/控制需确认；测试机无 Docker 守护进程，实际 runtime 为 podman；应用商店不负责 compose 编排
@@ -296,7 +298,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: software 分组；浏览器 E2E 未执行；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/containers/app-store` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: 模板化单容器部署，非 Compose/Stack 事务；不保存密码/env 明文
@@ -321,7 +323,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: 独立「Git 部署」导航分组；浏览器 E2E 未执行；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/deploy/git-deployer` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: 仅 GitHub 归档部署，归档约 ≤700KiB；不执行 git clone/build 脚本；目标目录需 file roots 授权
@@ -346,7 +348,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: security 分组；浏览器 E2E 未执行；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/security/firewall-manager` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: 依赖 Core `system.firewall.*` 的可用后端；apply 需输入 `APPLY` 确认与 120s 确认/回滚窗口；不支持的操作诚实报错
@@ -371,7 +373,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: security 分组；浏览器 E2E 未执行；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/security/intrusion-guard` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: 非实时事件流/内核检测；findings 固定 40 槽（上限截断）；防火墙自动处置仅经确认/回滚流程，测试未执行 apply
@@ -396,7 +398,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: monitor 分组；浏览器 E2E 未执行；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/monitor/metrics-center` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: KV 历史环 120 点、告警 12 槽；NVS 数值 int、浮点截断；无长期时序存储/导出
@@ -421,7 +423,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: monitor 分组；浏览器 E2E 未执行；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/monitor/log-center` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: 无可用 `logs.read` 实现；未授权文件根时无法读取；UI 明确横幅降级；只读
@@ -446,7 +448,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: files 分组；浏览器 E2E 未执行；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/files/backup-manager` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: 文件操作需授权 file roots；transfer 仅生成并展示签名链接，不声称传输完成；计划 KV 20 / 记录 KV 40
@@ -471,7 +473,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: system 分组；浏览器 E2E 未执行；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/system/ftp-sftp-manager` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: 仅 OS 用户/组 + 备注管理，不是 vsftpd/SSH SFTP 服务配置器；密码掩码不落盘不写日志；删除需确认
@@ -496,7 +498,7 @@
 - Partial Failure Behavior: 长任务/多步操作按步骤返回错误并保留已完成记录（如 deploy/backup 计划）；不将失败步骤宣告为成功；具体 UI 提示经静态检查，浏览器 E2E 未执行。
 - UI / Navigation Tests: web 分组；浏览器 E2E 未执行；`plugin test` 校验 manifest/navigation 结构通过。
 - Build / Test Result: `./bin/nexpanel plugin test --dir plugins/web/reverse-proxy` PASS；`plugin build` PASS；测试服务器市场签名验证 True、安装成功、关键入口真实调用结果见上。
-- Core files changed: NO
+- Core files changed: NO（本 Consumer 插件开发未改核心；全局核心 bugfix 见 Phase 3，提交 `262f870`）
 - Provider private data accessed: NO
 - Bypass / Shell / Subprocess / Socket used: NO
 - Known limitations / Explicitly unsupported: 文件编辑不等于配置校验；保存需 `SAVE` 确认且不自动 reload；大文件/二进制有保护；需 file roots 授权
