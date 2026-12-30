@@ -44,8 +44,19 @@ export NEXPANEL_KEY_ID=nexpanel-2026
 2. 运行 `release.yml`（或受保护的等效发布任务）；
 3. 上传 `.nxp` 和 `.sig`；
 4. 将 `.nxp` 的 SHA-256、大小和签名 key id 写入市场记录草稿；
-5. 在本仓库写入并签名记录和 `index.json`，通过 CI 后合并；
+5. 运行 `Publish market metadata` workflow 签名并提交市场记录/索引：
+
+   ```bash
+   gh workflow run publish-market.yml \
+     --repo zhangsen0/nexpanel-plugins \
+     -f tag=<plugin-id>-v<version> \
+     -f category=<category>
+   ```
+
+   已存在的插件可省略 `category`；新插件必须提供 `categories.json` 中已有的分类。workflow 会下载 market record 草稿、更新 `plugins/<id>.json`/`index.json`、使用 `NEXPANEL_SIGNING_KEY` secret 签名记录和索引、运行 `validate_market.py` 后推送 `main`。
 6. 刷新市场并验证安装/升级/回滚。
+
+`release.yml` 本身不会触发第二步；请由维护者/发布 Agent 在 Release 成功后显式触发 `publish-market.yml`。
 
 发布失败时：
 

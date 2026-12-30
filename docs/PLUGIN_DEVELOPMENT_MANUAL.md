@@ -858,30 +858,22 @@ python3 scripts/validate_market.py
 
 `.github/workflows/release.yml` 由标签触发，使用受保护的 `NEXPANEL_SIGNING_KEY` 构建、签名并上传 `.nxp`、`.sig` 和市场记录草稿（`<id>-market-record.json`）。流水线使用 `.nexpanel-toolchain` 固定的 CLI。
 
-发布完成后，当前流水线**不会自动改写仓库根目录的市场文件**；还需要维护者步骤：
-
-1. 将发布记录草稿放到 `plugins/<id>.json`（替换/更新版本列表）；
-2. 将包签名放到 Release；市场记录的 `archive_url`/`signature_url` 指向该 Release；
-3. 用受保护的发布密钥对记录签名，写入 `signatures/plugins/<id>/<version>.json.sig`；
-4. 更新 `index.json`（条目和 `latest_stable`），并重签 `signatures/index.json.sig`；
-5. 运行 `python3 scripts/validate_market.py`，确认 12+ 个插件全部验证通过，提交 PR/合并。
-
-签名命令使用核心仓库的离线工具（不要把私钥写进仓库）：
+Release 完成后，使用受保护的 **Publish market metadata** workflow 更新并签名市场文件：
 
 ```bash
-# 示例；实际私钥由维护者/受保护环境提供
-go run ../nexpanel/tools/marketsign sign-doc \
-  --key /secure/nexpanel-2026.key \
-  --out signatures/plugins/<id>/<version>.json.sig \
-  plugins/<id>.json
-
-go run ../nexpanel/tools/marketsign sign-doc \
-  --key /secure/nexpanel-2026.key \
-  --out signatures/index.json.sig \
-  index.json
+gh workflow run publish-market.yml \
+  --repo zhangsen0/nexpanel-plugins \
+  -f tag=<plugin-id>-v<version> \
+  -f category=<market-category>
 ```
 
-或者使用 CLI `market prepare-publish` / `scripts/create-market-record.sh` 生成记录和包签名草稿（参考 `docs/RELEASING.md`）。没有发布私钥时，不要生成占位符冒充签名；把记录草稿交给维护者签名。发布公钥是 `keys/nexpanel-2026.pub.pem`（key id `nexpanel-2026`）。
+- 已存在的插件：`category` 可省略（workflow 会沿用现有分类）；
+- 新插件：`category` 必填，且必须存在于 `categories.json`；
+- workflow 下载 Release 中的 `<id>-market-record.json` 草稿，合并 `plugins/<id>.json` 的版本列表、更新 `index.json`，用 GitHub Actions Secret `NEXPANEL_SIGNING_KEY` 签名记录和索引，运行 `scripts/validate_market.py`，通过后提交并推送 `main`；
+- 私钥只在受保护 Secret 中，不进入仓库；另一个 Agent 不需要接触私钥；
+- 该 workflow 是手动触发的；如果只在 `main` 上通过 PR 合并了源码但还没打标签，Market 不会被更新。
+
+本地/离线环境如由维护者手动执行，使用 `scripts/publish_market.py`（或核心仓库的 `tools/marketsign sign-doc`）和受保护的私钥文件；不要把私钥提交到仓库或日志。发布公钥是 `keys/nexpanel-2026.pub.pem`（key id `nexpanel-2026`）。
 
 ### 13.4 市场文件
 
