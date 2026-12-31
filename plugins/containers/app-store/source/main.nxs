@@ -9,6 +9,10 @@ fn default_mirrors() -> list {
     return ["docker.m.daocloud.io", "docker.1ms.run", "docker.1panel.live"];
 }
 
+fn default_ghcr_mirrors() -> list {
+    return ["ghcr.nju.edu.cn", "ghcr.1ms.run"];
+}
+
 fn valid_mirror(m) -> bool {
     if (m == null) { return false; }
     if (len(m) < 3 || len(m) > 253) { return false; }
@@ -26,60 +30,80 @@ fn valid_mirror(m) -> bool {
     return true;
 }
 
-fn render_mirror_conf(mirrors) -> string {
+fn validate_mirror_list(mirrors, label) -> string {
+    if (mirrors == null) { return label + "列表缺失"; }
+    if (len(mirrors) < 1) { return label + "至少保留 1 个镜像加速源"; }
+    if (len(mirrors) > 16) { return label + "最多 16 个镜像加速源"; }
+    let i = 0;
+    while (i < len(mirrors)) {
+        if (!valid_mirror(mirrors[i])) {
+            return label + "地址无效，只允许主机名、端口和路径字符：" + mirrors[i];
+        }
+        let j = i + 1;
+        while (j < len(mirrors)) {
+            if (mirrors[i] == mirrors[j]) {
+                return label + "地址重复：" + mirrors[i];
+            }
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    return "";
+}
+
+fn render_mirror_conf(mirrors, ghcr_mirrors) -> string {
     let out = "# Managed by NexPanel containers.app-store\n# Edit in NexPanel > 应用一键部署 > 镜像加速源\n[[registry]]\nlocation = \"docker.io\"\n";
     let i = 0;
     while (i < len(mirrors)) {
         out = out + "\n[[registry.mirror]]\nlocation = \"" + mirrors[i] + "\"\n";
         i = i + 1;
     }
+    out = out + "\n[[registry]]\nlocation = \"ghcr.io\"\n";
+    let j = 0;
+    while (j < len(ghcr_mirrors)) {
+        out = out + "\n[[registry.mirror]]\nlocation = \"" + ghcr_mirrors[j] + "\"\n";
+        j = j + 1;
+    }
     return out;
 }
 
-fn write_mirror_conf(mirrors) -> map {
+fn write_mirror_conf(mirrors, ghcr_mirrors) -> map {
     panel.core.invoke("filesystem.mkdir", "mkdir", {"path": "/etc/containers", "mode": 493});
     panel.core.invoke("filesystem.mkdir", "mkdir", {"path": "/etc/containers/registries.conf.d", "mode": 493});
     return panel.core.invoke("filesystem.write", "write", {
         "path": mirror_conf_path(),
         "mode": 420,
-        "content": render_mirror_conf(mirrors)
+        "content": render_mirror_conf(mirrors, ghcr_mirrors)
     });
 }
 
 export fn mirrors_get(args: map) -> Result {
     let mirrors = panel.storage.get("config", "mirrors");
+    let ghcr_mirrors = panel.storage.get("config", "ghcr_mirrors");
     let initialized = false;
     if (mirrors == null || len(mirrors) == 0) {
         mirrors = default_mirrors();
         initialized = true;
         panel.storage.put("config", "mirrors", mirrors);
     }
-    let written = write_mirror_conf(mirrors);
-    return {"ok": true, "mirrors": mirrors, "defaults": default_mirrors(), "path": mirror_conf_path(), "initialized": initialized, "written": written};
+    if (ghcr_mirrors == null || len(ghcr_mirrors) == 0) {
+        ghcr_mirrors = default_ghcr_mirrors();
+        initialized = true;
+        panel.storage.put("config", "ghcr_mirrors", ghcr_mirrors);
+    }
+    let written = write_mirror_conf(mirrors, ghcr_mirrors);
+    return {"ok": true, "mirrors": mirrors, "ghcr_mirrors": ghcr_mirrors, "defaults": default_mirrors(), "ghcr_defaults": default_ghcr_mirrors(), "path": mirror_conf_path(), "initialized": initialized, "written": written};
 }
 
 export fn mirrors_save(args: map) -> Result {
-    if (args.mirrors == null) { return {"ok": false, "error": "缺少镜像源列表"}; }
-    let mirrors = args.mirrors;
-    if (len(mirrors) < 1) { return {"ok": false, "error": "至少保留 1 个镜像加速源"}; }
-    if (len(mirrors) > 16) { return {"ok": false, "error": "镜像加速源最多 16 个"}; }
-    let i = 0;
-    while (i < len(mirrors)) {
-        if (!valid_mirror(mirrors[i])) {
-            return {"ok": false, "error": "镜像源地址无效，只允许主机名、端口和路径字符：" + mirrors[i]};
-        }
-        let j = i + 1;
-        while (j < len(mirrors)) {
-            if (mirrors[i] == mirrors[j]) {
-                return {"ok": false, "error": "镜像源地址重复：" + mirrors[i]};
-            }
-            j = j + 1;
-        }
-        i = i + 1;
-    }
-    let written = write_mirror_conf(mirrors);
-    panel.storage.put("config", "mirrors", mirrors);
-    return {"ok": true, "mirrors": mirrors, "path": mirror_conf_path(), "written": written};
+    let err = validate_mirror_list(args.mirrors, "Docker Hub 镜像源");
+    if (err != "") { return {"ok": false, "error": err}; }
+    err = validate_mirror_list(args.ghcr_mirrors, "GHCR 镜像源");
+    if (err != "") { return {"ok": false, "error": err}; }
+    let written = write_mirror_conf(args.mirrors, args.ghcr_mirrors);
+    panel.storage.put("config", "mirrors", args.mirrors);
+    panel.storage.put("config", "ghcr_mirrors", args.ghcr_mirrors);
+    return {"ok": true, "mirrors": args.mirrors, "ghcr_mirrors": args.ghcr_mirrors, "path": mirror_conf_path(), "written": written};
 }
 
 fn blank_records() -> list {

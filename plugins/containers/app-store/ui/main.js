@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var U = window.NPUI, h = U.h;
-  var S = { tab: "catalog", template: null, records: [], runtime: null, rtErr: "", plan: null, values: {}, busy: false, mirrors: null, mirrorDefaults: [], mirrorPath: "", mirrorDraft: null, mirrorErr: "", mirrorInit: false };
+  var S = { tab: "catalog", template: null, records: [], runtime: null, rtErr: "", plan: null, values: {}, busy: false, mirrors: null, mirrorDefaults: [], ghcrMirrors: null, ghcrDefaults: [], mirrorPath: "", mirrorDraft: null, ghcrDraft: null, mirrorErr: "", mirrorInit: false };
 
   function randHex(n) { var b = new Uint8Array(n); if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(b); else for (var i = 0; i < n; i++) b[i] = Math.floor(Math.random() * 256); return Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
   function sanitizeName(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9_.-]+/g, "-").replace(/^[-.]+|[-.]+$/g, "").slice(0, 64) || "app"; }
@@ -33,7 +33,7 @@
       plan: function (v) { var p = sanitizeName(v.prefix), net = p + "-net", vol = p + "-kvrocks-data", kvn = p + "-kvrocks", appn = p + "-core"; return [
         { kind: "network_create", name: net, label: "创建网络 " + net },
         { kind: "volume_create", name: vol, label: "创建数据卷 " + vol },
-        { kind: "run", label: "运行 Kvrocks 存储容器 " + kvn, spec: { image: "apache/kvrocks", name: kvn, network: net, volumes: [{ source: vol, target: "/var/lib/kvrocks/data" }], restart: "unless-stopped" } },
+        { kind: "run", label: "运行 Kvrocks 存储容器 " + kvn, spec: { image: "docker.io/apache/kvrocks", name: kvn, network: net, volumes: [{ source: vol, target: "/var/lib/kvrocks/data" }], restart: "unless-stopped" } },
         { kind: "run", label: "运行 MoonTVPlus 容器 " + appn, spec: { image: "ghcr.io/mtvpls/moontvplus:latest", name: appn, network: net, ports: [{ host: parseInt(v.http_port, 10), container: 3000, protocol: "tcp" }], env: { USERNAME: v.username, PASSWORD: v.password, NEXT_PUBLIC_STORAGE_TYPE: "kvrocks", KVROCKS_URL: "redis://" + kvn + ":6666" }, restart: "on-failure" } }
       ]; } }
   ];
@@ -202,13 +202,18 @@
   // ---- mirrors ----
   function normalizeMirror(s) { return String(s || "").trim().replace(/^https?:\/\//i, "").replace(/\/+$/g, "").replace(/\s+/g, ""); }
   function validMirrorHost(s) { return s.length >= 3 && s.length <= 253 && /^[A-Za-z0-9_.\-:\[\]\/]+$/.test(s); }
-  function mirrorConfText(list) {
-    var lines = ["# Managed by NexPanel containers.app-store", "# Edit in NexPanel > 应用一键部署 > 镜像加速源", "[[registry]]", 'location = "docker.io"'];
+  function registryBlock(registry, list) {
+    var lines = ["[[registry]]", 'location = "' + registry + '"'];
     list.forEach(function (m) { lines.push("", "[[registry.mirror]]", 'location = "' + m + '"'); });
-    return lines.join("\n") + "\n";
+    return lines.join("\n");
+  }
+  function mirrorConfText(dockerList, ghcrList) {
+    return ["# Managed by NexPanel containers.app-store", "# Edit in NexPanel > 应用一键部署 > 镜像加速源"].join("\n") + "\n" +
+      registryBlock("docker.io", dockerList) + "\n\n" + registryBlock("ghcr.io", ghcrList) + "\n";
   }
   function previewMirrors() {
-    return mirrorConfText((S.mirrorDraft || []).map(normalizeMirror).filter(function (x) { return !!x; }));
+    var clean = function (list) { return (list || []).map(normalizeMirror).filter(function (x) { return !!x; }); };
+    return mirrorConfText(clean(S.mirrorDraft), clean(S.ghcrDraft));
   }
   function updateMirrorPreview() { var el = U.id("mirror-preview"); if (el) el.textContent = previewMirrors(); }
   function loadMirrors(showErr) {
@@ -217,8 +222,11 @@
     U.invoke("mirrors_get").then(function (res) {
       S.mirrors = U.arr(res.mirrors).slice();
       S.mirrorDefaults = U.arr(res.defaults).slice();
+      S.ghcrMirrors = U.arr(res.ghcr_mirrors).slice();
+      S.ghcrDefaults = U.arr(res.ghcr_defaults).slice();
       S.mirrorPath = U.text(res.path, S.mirrorPath || "/etc/containers/registries.conf.d/999-nexpanel-mirrors.conf");
       S.mirrorDraft = S.mirrors.slice();
+      S.ghcrDraft = S.ghcrMirrors.slice();
       S.mirrorInit = !!res.initialized;
       S.mirrorErr = "";
       if (S.tab === "mirrors") renderMirrors();
@@ -230,61 +238,75 @@
   function mirrorError(msg) { var box = U.id("mirror-err"); if (box) { U.clear(box); box.appendChild(U.errorBox(msg)); } }
   function renderMirrors() {
     var pane = U.id("pane-mirrors"); U.clear(pane);
-    if (S.mirrorDraft == null) {
+    if (S.mirrorDraft == null || S.ghcrDraft == null) {
       if (S.mirrorErr) pane.appendChild(U.errorBox(S.mirrorErr, function () { loadMirrors(true); }));
       else U.loading(pane, "加载镜像加速源…");
       return;
     }
-    var rows = h("div", { class: "stack", id: "mirror-rows" });
-    function renderRows(focusIdx) {
-      U.clear(rows);
-      S.mirrorDraft.forEach(function (m, i) {
-        var input = U.input({ value: m, placeholder: "例如 docker.m.daocloud.io", id: "mirror-input-" + i });
-        input.addEventListener("input", function () { S.mirrorDraft[i] = input.value; updateMirrorPreview(); });
-        rows.appendChild(h("div", { class: "row", style: { alignItems: "stretch" } },
+    var rowsDocker = h("div", { class: "stack", id: "mirror-rows-docker" });
+    var rowsGhcr = h("div", { class: "stack", id: "mirror-rows-ghcr" });
+    function renderRows(container, key, prefix, focusIdx) {
+      U.clear(container);
+      var list = S[key];
+      list.forEach(function (m, i) {
+        var input = U.input({ value: m, placeholder: prefix === "docker" ? "例如 docker.m.daocloud.io" : "例如 ghcr.nju.edu.cn", id: "mirror-input-" + prefix + "-" + i });
+        input.addEventListener("input", function () { S[key][i] = input.value; updateMirrorPreview(); });
+        container.appendChild(h("div", { class: "row", style: { alignItems: "stretch" } },
           h("span", { class: "badge info", style: { minWidth: "34px", justifyContent: "center" } }, "#" + (i + 1)),
           h("div", { style: { flex: "1 1 240px", minWidth: 0 } }, input),
-          h("button", { class: "btn sm", disabled: i === 0, onclick: function () { var t = S.mirrorDraft[i]; S.mirrorDraft[i] = S.mirrorDraft[i - 1]; S.mirrorDraft[i - 1] = t; renderRows(i - 1); updateMirrorPreview(); } }, "上移"),
-          h("button", { class: "btn sm", disabled: i === S.mirrorDraft.length - 1, onclick: function () { var t = S.mirrorDraft[i]; S.mirrorDraft[i] = S.mirrorDraft[i + 1]; S.mirrorDraft[i + 1] = t; renderRows(i + 1); updateMirrorPreview(); } }, "下移"),
-          h("button", { class: "btn sm danger", disabled: S.mirrorDraft.length <= 1, onclick: function () { S.mirrorDraft.splice(i, 1); renderRows(); updateMirrorPreview(); } }, "删除")));
+          h("button", { class: "btn sm", disabled: i === 0, onclick: function () { var t = S[key][i]; S[key][i] = S[key][i - 1]; S[key][i - 1] = t; renderRows(container, key, prefix, i - 1); updateMirrorPreview(); } }, "上移"),
+          h("button", { class: "btn sm", disabled: i === S[key].length - 1, onclick: function () { var t = S[key][i]; S[key][i] = S[key][i + 1]; S[key][i + 1] = t; renderRows(container, key, prefix, i + 1); updateMirrorPreview(); } }, "下移"),
+          h("button", { class: "btn sm danger", disabled: S[key].length <= 1, onclick: function () { S[key].splice(i, 1); renderRows(container, key, prefix, null); updateMirrorPreview(); } }, "删除")));
       });
-      if (focusIdx != null) { var el = U.id("mirror-input-" + focusIdx); if (el) try { el.focus(); } catch (e) {} }
+      if (focusIdx != null) { var el = U.id("mirror-input-" + prefix + "-" + focusIdx); if (el) try { el.focus(); } catch (e) {} }
     }
-    renderRows();
-    var addBtn = h("button", { class: "btn", onclick: function () { S.mirrorDraft.push(""); renderRows(S.mirrorDraft.length - 1); updateMirrorPreview(); } }, "＋ 添加镜像源");
-    var saveBtn = h("button", { class: "btn primary", onclick: function () { saveMirrors(S.mirrorDraft, saveBtn); } }, "保存并应用");
-    var resetBtn = h("button", { class: "btn", onclick: function () { saveMirrors(S.mirrorDefaults.slice(), resetBtn); } }, "恢复默认并保存");
+    renderRows(rowsDocker, "mirrorDraft", "docker", null);
+    renderRows(rowsGhcr, "ghcrDraft", "ghcr", null);
+    var addDocker = h("button", { class: "btn", onclick: function () { S.mirrorDraft.push(""); renderRows(rowsDocker, "mirrorDraft", "docker", S.mirrorDraft.length - 1); updateMirrorPreview(); } }, "＋ 添加 Docker Hub 镜像源");
+    var addGhcr = h("button", { class: "btn", onclick: function () { S.ghcrDraft.push(""); renderRows(rowsGhcr, "ghcrDraft", "ghcr", S.ghcrDraft.length - 1); updateMirrorPreview(); } }, "＋ 添加 GHCR 镜像源");
+    var saveBtn = h("button", { class: "btn primary", onclick: function () { saveMirrors(S.mirrorDraft, S.ghcrDraft, saveBtn); } }, "保存并应用");
+    var resetBtn = h("button", { class: "btn", onclick: function () { saveMirrors(S.mirrorDefaults.slice(), S.ghcrDefaults.slice(), resetBtn); } }, "恢复默认并保存");
     var reloadBtn = h("button", { class: "btn", onclick: function () { loadMirrors(true); } }, "重新加载");
     var errBox = h("div", { id: "mirror-err" });
     if (S.mirrorErr) errBox.appendChild(U.errorBox(S.mirrorErr));
     pane.appendChild(h("div", { class: "card stack" },
-      h("div", { class: "row between" }, h("h2", { style: { margin: 0 }, text: "Docker Hub 镜像加速源" }), S.mirrorInit ? U.badge("默认镜像源已启用", "ok") : U.badge("已应用", "ok")),
-      h("div", { class: "small muted", text: "按列表顺序优先尝试镜像源（最多 16 个）。保存后立即写入 " + (S.mirrorPath || "/etc/containers/registries.conf.d/999-nexpanel-mirrors.conf") + "，无需重启面板，下次拉取镜像生效。支持填写域名、域名:端口或 URL（自动去掉 http(s):// 前缀与末尾 /）。" }),
-      h("div", { class: "banner info", text: "默认配置多个公共镜像加速源；如果当前容器运行时是 Podman，将直接读取该配置。若某个镜像源不可用，Podman 会继续尝试列表中的下一个。" }),
-      rows, h("div", { class: "row" }, addBtn),
+      h("div", { class: "row between" }, h("h2", { style: { margin: 0 }, text: "镜像加速源" }), S.mirrorInit ? U.badge("默认镜像源已启用", "ok") : U.badge("已应用", "ok")),
+      h("div", { class: "small muted", text: "按列表顺序优先尝试镜像源（每类最多 16 个）。保存后立即写入 " + (S.mirrorPath || "/etc/containers/registries.conf.d/999-nexpanel-mirrors.conf") + "，无需重启面板，下次拉取镜像生效。支持填写域名、域名:端口或 URL（自动去掉 http(s):// 前缀与末尾 /）。" }),
+      h("div", { class: "banner info", text: "Docker Hub 镜像源用于加速 nginx、MySQL、Kvrocks 等镜像；GHCR 镜像源用于加速 ghcr.io 上的镜像（如 MoonTVPlus）。如果当前容器运行时是 Podman，将直接读取该配置；某个镜像源不可用时会继续尝试列表中的下一个。" }),
+      h("h3", { style: { margin: "4px 0 0" }, text: "Docker Hub 镜像加速源" }),
+      rowsDocker, h("div", { class: "row" }, addDocker),
+      h("h3", { style: { margin: "8px 0 0" }, text: "GHCR 镜像加速源" }),
+      rowsGhcr, h("div", { class: "row" }, addGhcr),
       h("div", { class: "row" }, saveBtn, resetBtn, reloadBtn),
       errBox,
       h("div", null, h("div", { class: "small muted", style: { marginBottom: "4px" }, text: "写入的 registries.conf 预览" }), h("pre", { class: "code", id: "mirror-preview", text: previewMirrors() }))
     ));
   }
-  async function saveMirrors(list, btn) {
-    var normalized = [], seen = {}, errMsg = "";
-    list = U.arr(list);
-    for (var i = 0; i < list.length; i++) {
-      var n = normalizeMirror(list[i]);
-      if (!n) { errMsg = "第 " + (i + 1) + " 个镜像源不能为空"; break; }
-      if (!validMirrorHost(n)) { errMsg = "第 " + (i + 1) + " 个镜像源地址无效：" + n; break; }
-      if (seen[n]) { errMsg = "镜像源地址重复：" + n; break; }
-      seen[n] = true; normalized.push(n);
+  async function saveMirrors(dockerList, ghcrList, btn) {
+    function normalizeList(list, label) {
+      list = U.arr(list);
+      if (!list.length) return { error: label + "至少保留 1 个镜像加速源" };
+      if (list.length > 16) return { error: label + "最多 16 个镜像加速源" };
+      var out = [], seen = {};
+      for (var i = 0; i < list.length; i++) {
+        var n = normalizeMirror(list[i]);
+        if (!n) return { error: label + "第 " + (i + 1) + " 个不能为空" };
+        if (!validMirrorHost(n)) return { error: label + "第 " + (i + 1) + " 个地址无效：" + n };
+        if (seen[n]) return { error: label + "地址重复：" + n };
+        seen[n] = true; out.push(n);
+      }
+      return { list: out };
     }
-    if (!errMsg && !normalized.length) errMsg = "至少保留 1 个镜像加速源";
+    var d = normalizeList(dockerList, "Docker Hub 镜像源"), g = normalizeList(ghcrList, "GHCR 镜像源"), errMsg = d.error || g.error || "";
     if (errMsg) { mirrorError(errMsg); U.toast(errMsg, "warn"); return; }
     if (btn) btn.disabled = true;
     try {
-      var res = await U.invoke("mirrors_save", { mirrors: normalized });
+      var res = await U.invoke("mirrors_save", { mirrors: d.list, ghcr_mirrors: g.list });
       if (!res || res.ok === false) throw new Error((res && res.error) || "保存镜像源失败");
       S.mirrors = U.arr(res.mirrors).slice();
+      S.ghcrMirrors = U.arr(res.ghcr_mirrors).slice();
       S.mirrorDraft = S.mirrors.slice();
+      S.ghcrDraft = S.ghcrMirrors.slice();
       S.mirrorPath = U.text(res.path, S.mirrorPath);
       S.mirrorInit = false; S.mirrorErr = "";
       U.toast("镜像加速源已保存并写入 " + S.mirrorPath, "ok");
