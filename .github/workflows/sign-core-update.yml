@@ -68,7 +68,7 @@ jobs:
           printf '%s\n' "$NEXPANEL_SIGNING_KEY" > "$key"
           trap 'rm -f "$key"' EXIT
           python3 scripts/sign_core_update.py
-          "$RUNNER_TEMP/marketsign" sign-doc "$GITHUB_WORKSPACE/out/stable.json" --key "$key" --out "$GITHUB_WORKSPACE/out/stable.json.sig"
+          "$RUNNER_TEMP/marketsign" sign-doc --key "$key" --out "$GITHUB_WORKSPACE/out/stable.json.sig" "$GITHUB_WORKSPACE/out/stable.json"
           cat "$GITHUB_WORKSPACE/out/stable.json"
 
       - name: Upload signed update metadata
