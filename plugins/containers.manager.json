@@ -7,6 +7,21 @@
   "repository": "https://github.com/zhangsen0/nexpanel-plugins",
   "versions": [
     {
+      "version": "1.2.1",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/containers.manager-v1.2.1/containers.manager-1.2.1.nxp",
+      "size_bytes": 23388,
+      "sha256": "4d2d0c06101dbdd7367b020683685c5ec443b7664e8dadd786a1512f33653cb6",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/containers.manager-v1.2.1/containers.manager-1.2.1.sig",
+      "key_id": "nexpanel-2026"
+    },
+    {
       "version": "1.2.0",
       "channel": "stable",
       "min_core_version": "0.1.0",
