@@ -2,10 +2,25 @@
   "schema_version": 1,
   "id": "containers.manager",
   "name": "容器管理",
-  "description": "通过官方 container-service Provider 管理本机 Docker / Podman 容器、镜像、卷与网络，并创建/运行容器。",
+  "description": "管理本机 Docker / Podman 容器、镜像、卷与网络，并支持在面板中一键安装 Docker 运行环境。",
   "author": "NexPanel",
   "repository": "https://github.com/zhangsen0/nexpanel-plugins",
   "versions": [
+    {
+      "version": "1.2.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/containers.manager-v1.2.0/containers.manager-1.2.0.nxp",
+      "size_bytes": 23021,
+      "sha256": "638d7f887beb5387ba5747eb4e83599a163a6356003dc62ae5c5c348fe8000f5",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/containers.manager-v1.2.0/containers.manager-1.2.0.sig",
+      "key_id": "nexpanel-2026"
+    },
     {
       "version": "1.1.2",
       "channel": "stable",
