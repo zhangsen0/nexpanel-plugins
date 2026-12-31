@@ -7,6 +7,21 @@
   "repository": "https://github.com/zhangsen0/nexpanel-plugins",
   "versions": [
     {
+      "version": "1.2.5",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/containers.app-store-v1.2.5/containers.app-store-1.2.5.nxp",
+      "size_bytes": 27762,
+      "sha256": "b628793aa608a46b018aaa92f58897f77bf969f9b1087ddd7b6bbdd29291abc2",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/containers.app-store-v1.2.5/containers.app-store-1.2.5.sig",
+      "key_id": "nexpanel-2026"
+    },
+    {
       "version": "1.2.3",
       "channel": "stable",
       "min_core_version": "0.1.0",
