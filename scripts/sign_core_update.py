@@ -75,7 +75,7 @@ def main():
     if not os.path.exists(changelog):
         raise SystemExit("CHANGELOG.md is required for every release")
     text = open(changelog, encoding="utf-8").read()
-    pattern = re.compile(r"^##\s+\[?" + re.escape(version) + r"\]?\b.*$\n(.*?)(?=^##\s|\Z)", re.M | re.S)
+    pattern = re.compile(r"^##\s+\[?" + re.escape(version) + r"\]?(?:[ \t-].*)?$\n(.*?)(?=^##\s|\Z)", re.M | re.S)
     m = pattern.search(text)
     if not m or not m.group(1).strip():
         raise SystemExit(f"CHANGELOG.md has no section for version {version}")
