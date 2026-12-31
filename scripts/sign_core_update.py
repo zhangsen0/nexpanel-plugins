@@ -74,12 +74,19 @@ def main():
     changelog = os.path.join(os.environ["RUNNER_TEMP"], "core", "CHANGELOG.md")
     if not os.path.exists(changelog):
         raise SystemExit("CHANGELOG.md is required for every release")
-    text = open(changelog, encoding="utf-8").read()
-    pattern = re.compile(r"^##\s+\[?" + re.escape(version) + r"\]?(?:[ \t-].*)?$\n(.*?)(?=^##\s|\Z)", re.M | re.S)
-    m = pattern.search(text)
-    if not m or not m.group(1).strip():
+    lines = open(changelog, encoding="utf-8").read().splitlines()
+    start = None
+    for i, line in enumerate(lines):
+        if line.startswith("## ") and (f"[{version}]" in line or f" {version}" in line or f"v{version}" in line):
+            start = i + 1
+            break
+    if start is None:
         raise SystemExit(f"CHANGELOG.md has no section for version {version}")
-    notes = m.group(1).strip() + "\n"
+    end = next((j for j in range(start, len(lines)) if lines[j].startswith("## ")), len(lines))
+    section = "\n".join(lines[start:end]).strip()
+    if not section:
+        raise SystemExit(f"CHANGELOG.md section for version {version} is empty")
+    notes = section + "\n"
     with open(os.path.join(os.path.dirname(out), "stable.json.notes"), "w", encoding="utf-8") as f:
         f.write(notes)
 
