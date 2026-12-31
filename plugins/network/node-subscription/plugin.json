@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "id": "network.node-subscription",
+  "name": "节点与订阅",
+  "version": "1.0.0",
+  "description": "把当前服务器配置为多协议代理节点（sing-box），支持拉取远程订阅节点并通过本机 Nginx 发布聚合订阅链接；支持 VLESS、VMess、Trojan、Shadowsocks、Hysteria2、SOCKS5、HTTP。",
+  "vendor": "NexPanel",
+  "api_version": "1",
+  "min_core_version": "0.1.0",
+  "platforms": [
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "entrypoints": {
+    "status": "status",
+    "save_state": "save_state",
+    "fetch_subscription": "fetch_subscription",
+    "read_subnodes": "read_subnodes",
+    "save_subnodes": "save_subnodes",
+    "delete_subnodes": "delete_subnodes",
+    "apply_engine": "apply_engine",
+    "control_engine": "control_engine",
+    "publish_subscription": "publish_subscription",
+    "unpublish": "unpublish"
+  },
+  "ui": {
+    "entry": "ui/index.html",
+    "navigation": {
+      "group": {
+        "id": "plugin.network.node-subscription",
+        "title": "节点与订阅",
+        "icon": "network",
+        "order": 165
+      },
+      "items": [
+        {
+          "id": "node-subscription",
+          "title": "节点与订阅",
+          "icon": "network",
+          "route": "nodes",
+          "order": 10,
+          "required_capabilities": [
+            "filesystem.read",
+            "system.service.read"
+          ]
+        }
+      ]
+    },
+    "routes": [
+      "nodes"
+    ]
+  },
+  "capabilities": [
+    "filesystem.list",
+    "filesystem.stat",
+    "filesystem.read",
+    "filesystem.write",
+    "filesystem.mkdir",
+    "filesystem.delete",
+    "system.service.read",
+    "system.service.control",
+    "system.network.read"
+  ],
+  "limits": {
+    "memory_bytes": 4194304,
+    "fuel_per_call": 1000000,
+    "timeout_ms": 300000,
+    "max_output_bytes": 1048576
+  }
+}

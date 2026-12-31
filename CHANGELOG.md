@@ -3,6 +3,11 @@
 Versions are per plugin. This file records repository-level and significant
 cross-plugin changes.
 
+## 2026-12-31 — 节点与订阅插件
+
+- 新增 `network.node-subscription` 1.0.0：把当前服务器作为 VLESS / VMess / Trojan / Shadowsocks / Hysteria2 / SOCKS5 / HTTP 节点（原生 sing-box + systemd，不使用 Docker），支持拉取远程 HTTPS 订阅链接并解析多种协议分享链接，再通过 Nginx 发布聚合订阅（Base64 / 明文链接 / Clash Meta YAML）。
+- 配套核心 0.1.19：`system.service.control` 支持 `daemon-reload`，`http_profiles.allowed_hosts` 支持显式 `"*"` 通配符。
+
 ## 2026-12-31 — Timeout fixes
 
 - `core.plugin-center` 1.0.2: raise the invoke timeout from 5s to 300s so market refresh and plugin install/update no longer hit `PLUGIN_TIMEOUT` (HTTP 504).
