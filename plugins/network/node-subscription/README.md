@@ -13,8 +13,8 @@
 
 ## 前置条件
 
-1. **面板核心 >= 0.1.19**（该版本为 `system.service.control` 增加 `daemon-reload`，并为 `http_profiles.allowed_hosts` 支持 `"*"` 通配域名）。
-2. **sing-box 本体**：安装到 `/usr/local/bin/sing-box`。插件不自动下载或执行任意命令，可先手动安装官方 release（例如官方安装脚本 `curl -fsSL https://sing-box.app/install.sh | sh` 或下载官方 Linux release 解压后放置二进制）。
+1. **面板核心 >= 0.1.21**（0.1.19 增加 `daemon-reload` 与 `http_profiles.allowed_hosts` 的 `"*"` 通配域名；0.1.21 增加 `system.service.control` 的 `enable` 动作用于开机自启。manifest 的 `min_core_version` 因仓库固定 CLI 工具链只能写 `0.1.0`，实际请使用 0.1.21+）。
+2. **sing-box 本体**：安装到 `/usr/local/bin/sing-box`。插件不自动下载或执行任意命令，可先手动安装官方 release（下载官方 Linux release 时建议使用面板默认下载代理前缀 `https://v4.gh-proxy.org/${url}`，例如 `curl -fsSL -o sing-box.tar.gz "https://v4.gh-proxy.org/https://github.com/SagerNet/sing-box/releases/download/v1.14.12/sing-box-1.14.12-linux-amd64.tar.gz"`，解压后把 `sing-box` 放到 `/usr/local/bin/sing-box`）。
 3. **Nginx**：用于提供订阅链接，需已安装并运行。
 4. **TLS 证书**：TLS 类型的本地节点（VLESS/VMess/Trojan 开启 TLS、Hysteria2）需要服务器本机已有证书和私钥文件路径，例如 Let's Encrypt 证书。
 5. **防火墙/安全组**：放行各个节点监听端口和订阅端口（默认 `18080`）。
@@ -50,7 +50,7 @@
 
 1. 安装插件并完成上面的面板配置，重启面板。
 2. **本地节点** → 新增节点，填写名称、协议、端口、监听地址、凭证；TLS 协议填写服务器证书/私钥绝对路径，保存后点击 **应用配置并重启**。
-3. **远程订阅** → 新增 HTTPS 订阅链接 → 点击 **刷新** 拉取并解析节点。
+3. **远程订阅** → 新增 HTTPS 订阅链接 → 点击 **刷新** 拉取并解析节点。面板「系统设置 → 下载代理」统一配置 GitHub 加速前缀（默认 `https://v4.gh-proxy.org/${url}`，支持可选账号密码）与 HTTP 代理，保存后立即作用于面板更新、插件市场和插件安装。
 4. **订阅发布** → 填写公网 IP/域名、订阅端口、Token → 点击 **生成并发布订阅**，复制生成的订阅链接给客户端使用。
 5. 修改本地节点或远程订阅后，重新点击 **生成并发布订阅** 更新订阅文件。
 

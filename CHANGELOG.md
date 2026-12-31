@@ -5,7 +5,7 @@ cross-plugin changes.
 
 ## 2026-12-31 — 节点与订阅插件 1.0.1
 
-- `network.node-subscription` 1.0.1：应用 sing-box 配置时自动 `systemctl enable nexpanel-node-sub`，服务器重启后节点服务仍会自动启动；需要面板核心 0.1.19+（服务 `enable/disable` 动作需要核心 0.1.21+，旧核心会跳过启用步骤）。
+- `network.node-subscription` 1.0.1：应用 sing-box 配置时自动 `systemctl enable nexpanel-node-sub`，服务器重启后节点服务仍会自动启动；需要面板核心 0.1.21+（`system.service.control` 的 `enable` 动作）；请先升级面板核心。
 
 ## 2026-12-31 — 节点与订阅插件
 
