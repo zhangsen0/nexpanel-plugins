@@ -1,0 +1,274 @@
+// 节点与订阅插件：原生 sing-box + systemd + Nginx，不依赖容器运行时。
+// 只通过 Host API 访问文件和服务；不执行任意 shell。
+import panel.core
+
+fn base_dir() -> string {
+    return "/opt/nexpanel-node-sub";
+}
+
+fn config_path() -> string {
+    return "/opt/nexpanel-node-sub/config.json";
+}
+
+fn www_dir() -> string {
+    return "/opt/nexpanel-node-sub/www";
+}
+
+fn unit_path() -> string {
+    return "/etc/systemd/system/nexpanel-node-sub.service";
+}
+
+fn nginx_conf_path() -> string {
+    return "/etc/nginx/conf.d/nexpanel-node-sub.conf";
+}
+
+fn ensure_dirs() -> bool {
+    panel.core.invoke("filesystem.mkdir", "mkdir", {"path": base_dir(), "mode": 493});
+    panel.core.invoke("filesystem.mkdir", "mkdir", {"path": www_dir(), "mode": 493});
+    panel.core.invoke("filesystem.mkdir", "mkdir", {"path": www_dir() + "/sub", "mode": 493});
+    return true;
+}
+
+fn valid_id(id) -> bool {
+    if (id == null) { return false; }
+    if (id == "") { return false; }
+    if (len(id) > 64) { return false; }
+    let i = 0;
+    while (i < len(id)) {
+        let c = id[i];
+        let ok = false;
+        if (c >= "a" && c <= "z") { ok = true; }
+        if (c >= "A" && c <= "Z") { ok = true; }
+        if (c >= "0" && c <= "9") { ok = true; }
+        if (c == "_" || c == "-") { ok = true; }
+        if (!ok) { return false; }
+        i = i + 1;
+    }
+    return true;
+}
+
+fn digit_val(c) -> int {
+    if (c == "0") { return 0; }
+    if (c == "1") { return 1; }
+    if (c == "2") { return 2; }
+    if (c == "3") { return 3; }
+    if (c == "4") { return 4; }
+    if (c == "5") { return 5; }
+    if (c == "6") { return 6; }
+    if (c == "7") { return 7; }
+    if (c == "8") { return 8; }
+    if (c == "9") { return 9; }
+    return -1;
+}
+
+fn valid_port_text(s) -> bool {
+    if (s == null) { return false; }
+    if (len(s) < 1 || len(s) > 5) { return false; }
+    let n = 0;
+    let i = 0;
+    while (i < len(s)) {
+        let d = digit_val(s[i]);
+        if (d < 0) { return false; }
+        n = n * 10 + d;
+        i = i + 1;
+    }
+    return n >= 1 && n <= 65535;
+}
+
+fn has_entry(items, name, want_dir) -> bool {
+    if (items == null) { return false; }
+    let i = 0;
+    while (i < len(items)) {
+        let it = items[i];
+        if (it != null && it.name == name) {
+            let is_dir = (it.is_dir == true);
+            if (want_dir == is_dir) { return true; }
+        }
+        i = i + 1;
+    }
+    return false;
+}
+
+fn service_state(name) -> map {
+    let svcs = panel.core.invoke("system.service.read", "list", {});
+    if (svcs != null) {
+        let i = 0;
+        while (i < len(svcs)) {
+            let s = svcs[i];
+            if (s != null && s.name == name) {
+                return {"found": true, "state": s.state, "enabled": s.enabled, "display_name": s.display_name};
+            }
+            i = i + 1;
+        }
+    }
+    return {"found": false, "state": "missing", "enabled": false};
+}
+
+fn systemd_unit() -> string {
+    return "[Unit]\nDescription=NexPanel Node Subscription Engine (sing-box)\nAfter=network-online.target\nWants=network-online.target\n\n[Service]\nType=simple\nExecStart=/usr/local/bin/sing-box run -c /opt/nexpanel-node-sub/config.json\nRestart=on-failure\nRestartSec=3\nLimitNOFILE=1048576\n\n[Install]\nWantedBy=multi-user.target\n";
+}
+
+export fn status(args: map) -> Result {
+    ensure_dirs();
+    let base_entries = panel.core.invoke("filesystem.list", "list", {"path": base_dir()});
+    let config_exists = has_entry(base_entries, "config.json", false);
+    let nginx_entries = panel.core.invoke("filesystem.list", "list", {"path": "/etc/nginx/conf.d"});
+    let nginx_conf_exists = has_entry(nginx_entries, "nexpanel-node-sub.conf", false);
+    let svc = service_state("nexpanel-node-sub");
+    let ng = service_state("nginx");
+    let state = panel.storage.get("state", "config");
+    let interfaces = panel.core.invoke("system.network.read", "interfaces", {});
+    return {
+        "state": state,
+        "service": svc,
+        "nginx": ng,
+        "config_exists": config_exists,
+        "nginx_conf_exists": nginx_conf_exists,
+        "base_dir": base_dir(),
+        "interfaces": interfaces
+    };
+}
+
+export fn save_state(args: map) -> Result {
+    if (args.state == null) { return {"ok": false, "error": "缺少状态数据"}; }
+    let st = args.state;
+    if (st.nodes == null) { st["nodes"] = []; }
+    if (st.subscriptions == null) { st["subscriptions"] = []; }
+    panel.storage.put("state", "config", st);
+    return {"ok": true};
+}
+
+export fn fetch_subscription(args: map) -> Result {
+    if (args.url == null || args.url == "") {
+        return {"ok": false, "error": "订阅链接不能为空"};
+    }
+    let req = {
+        "method": "GET",
+        "url": args.url,
+        "timeout_ms": 20000,
+        "max_bytes": 1048576,
+        "headers": {"User-Agent": "NexPanel-NodeSubscription/1.0", "Accept": "*/*"}
+    };
+    return panel.http.request("node-subscription", req);
+}
+
+export fn read_subnodes(args: map) -> Result {
+    if (!valid_id(args.id)) { return {"error": "订阅 ID 无效"}; }
+    let nodes = panel.storage.get("subnodes", args.id);
+    if (nodes == null) { nodes = []; }
+    return {"nodes": nodes};
+}
+
+export fn save_subnodes(args: map) -> Result {
+    if (!valid_id(args.id)) { return {"error": "订阅 ID 无效"}; }
+    if (args.nodes == null) { return {"error": "缺少节点列表"}; }
+    panel.storage.put("subnodes", args.id, args.nodes);
+    return {"ok": true, "count": len(args.nodes)};
+}
+
+export fn delete_subnodes(args: map) -> Result {
+    if (!valid_id(args.id)) { return {"error": "订阅 ID 无效"}; }
+    panel.storage.delete("subnodes", args.id);
+    return {"ok": true};
+}
+
+export fn apply_engine(args: map) -> Result {
+    if (args.config_base64 == null || args.config_base64 == "") {
+        return {"ok": false, "error": "缺少 sing-box 配置数据"};
+    }
+    ensure_dirs();
+    let wr = panel.core.invoke("filesystem.write", "write", {
+        "path": config_path(),
+        "encoding": "base64",
+        "data_base64": args.config_base64,
+        "mode": 384
+    });
+    let unit_wr = panel.core.invoke("filesystem.write", "write", {
+        "path": unit_path(),
+        "content": systemd_unit(),
+        "mode": 420
+    });
+    panel.core.invoke("system.service.control", "control", {"name": "", "action": "daemon-reload"});
+    let res = panel.core.invoke("system.service.control", "control", {
+        "name": "nexpanel-node-sub",
+        "action": "restart"
+    });
+    return {"ok": true, "config": wr, "unit": unit_wr, "service": res};
+}
+
+export fn control_engine(args: map) -> Result {
+    let action = args.action;
+    if (action == null) { return {"ok": false, "error": "缺少操作类型"}; }
+    let ok_action = (action == "start" || action == "stop" || action == "restart" || action == "reload");
+    if (!ok_action) { return {"ok": false, "error": "不支持的操作：" + action}; }
+    if (action == "start" || action == "restart") {
+        panel.core.invoke("system.service.control", "control", {"name": "", "action": "daemon-reload"});
+    }
+    let res = panel.core.invoke("system.service.control", "control", {
+        "name": "nexpanel-node-sub",
+        "action": action
+    });
+    return {"ok": true, "action": action, "service": res};
+}
+
+fn nginx_conf(port_text, token) -> string {
+    return "# Managed by NexPanel network.node-subscription\nserver {\n    listen " + port_text + ";\n    server_name _;\n    location = /sub/" + token + " { return 302 /sub/" + token + "/links.txt; }\n    location /sub/" + token + "/ {\n        alias " + www_dir() + "/sub/" + token + "/;\n        autoindex off;\n        default_type text/plain;\n        add_header Cache-Control \"no-store\";\n    }\n}\n";
+}
+
+export fn publish_subscription(args: map) -> Result {
+    if (!valid_id(args.token)) { return {"ok": false, "error": "订阅 Token 无效，只能包含字母、数字、下划线和短横线"}; }
+    let port_text = args.port_text;
+    if (!valid_port_text(port_text)) { return {"ok": false, "error": "订阅端口无效，范围 1-65535"}; }
+    if (args.links_b64 == null || args.nodes_b64 == null || args.clash_b64 == null) {
+        return {"ok": false, "error": "缺少订阅文件内容"};
+    }
+    ensure_dirs();
+    let dir = www_dir() + "/sub/" + args.token;
+    panel.core.invoke("filesystem.mkdir", "mkdir", {"path": dir, "mode": 493});
+    let w1 = panel.core.invoke("filesystem.write", "write", {
+        "path": dir + "/links.txt", "encoding": "base64", "data_base64": args.links_b64, "mode": 420
+    });
+    let w2 = panel.core.invoke("filesystem.write", "write", {
+        "path": dir + "/nodes.txt", "encoding": "base64", "data_base64": args.nodes_b64, "mode": 420
+    });
+    let w3 = panel.core.invoke("filesystem.write", "write", {
+        "path": dir + "/clash.yaml", "encoding": "base64", "data_base64": args.clash_b64, "mode": 420
+    });
+    let conf_wr = panel.core.invoke("filesystem.write", "write", {
+        "path": nginx_conf_path(),
+        "content": nginx_conf(port_text, args.token),
+        "mode": 420
+    });
+    let reload = panel.core.invoke("system.service.control", "control", {
+        "name": "nginx",
+        "action": "reload"
+    });
+    return {
+        "ok": true,
+        "token": args.token,
+        "port_text": port_text,
+        "path": "/sub/" + args.token + "/",
+        "files": [w1, w2, w3],
+        "nginx_conf": conf_wr,
+        "nginx_reload": reload
+    };
+}
+
+export fn unpublish(args: map) -> Result {
+    let removed = false;
+    if (valid_id(args.token)) {
+        let dir = www_dir() + "/sub/" + args.token;
+        panel.core.invoke("filesystem.delete", "delete", {
+            "path": dir, "recursive": true, "confirm": true
+        });
+        removed = true;
+    }
+    panel.core.invoke("filesystem.delete", "delete", {
+        "path": nginx_conf_path(), "recursive": false, "confirm": true
+    });
+    let reload = panel.core.invoke("system.service.control", "control", {
+        "name": "nginx",
+        "action": "reload"
+    });
+    return {"ok": true, "removed_files": removed, "nginx_reload": reload};
+}
