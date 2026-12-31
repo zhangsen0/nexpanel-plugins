@@ -4,6 +4,7 @@ import datetime
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -66,6 +67,21 @@ def main():
     with open(out, "w", encoding="utf-8") as f:
         json.dump(doc, f, indent=2, ensure_ascii=False)
         f.write("\n")
+
+    # Extract this release's changelog section from CHANGELOG.md and write it
+    # as an auxiliary notes file (served next to stable.json, never part of the
+    # strict signed metadata schema so old clients keep parsing it).
+    changelog = os.path.join(os.environ["RUNNER_TEMP"], "core", "CHANGELOG.md")
+    if not os.path.exists(changelog):
+        raise SystemExit("CHANGELOG.md is required for every release")
+    text = open(changelog, encoding="utf-8").read()
+    pattern = re.compile(r"^##\s+\[?" + re.escape(version) + r"\]?\b.*$\n(.*?)(?=^##\s|\Z)", re.M | re.S)
+    m = pattern.search(text)
+    if not m or not m.group(1).strip():
+        raise SystemExit(f"CHANGELOG.md has no section for version {version}")
+    notes = m.group(1).strip() + "\n"
+    with open(os.path.join(os.path.dirname(out), "stable.json.notes"), "w", encoding="utf-8") as f:
+        f.write(notes)
 
 
 if __name__ == "__main__":
