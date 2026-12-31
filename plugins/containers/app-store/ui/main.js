@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var U = window.NPUI, h = U.h;
-  var S = { tab: "catalog", template: null, records: [], runtime: null, rtErr: "", plan: null, values: {}, busy: false };
+  var S = { tab: "catalog", template: null, records: [], runtime: null, rtErr: "", plan: null, values: {}, busy: false, mirrors: null, mirrorDefaults: [], mirrorPath: "", mirrorDraft: null, mirrorErr: "", mirrorInit: false };
 
   function randHex(n) { var b = new Uint8Array(n); if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(b); else for (var i = 0; i < n; i++) b[i] = Math.floor(Math.random() * 256); return Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
   function sanitizeName(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9_.-]+/g, "-").replace(/^[-.]+|[-.]+$/g, "").slice(0, 64) || "app"; }
@@ -28,6 +28,13 @@
         { kind: "volume_create", name: vol, label: "创建数据卷 " + vol },
         { kind: "run", label: "运行数据库容器 " + dbn, spec: { image: "mysql:8.4", name: dbn, network: net, env: { MYSQL_ROOT_PASSWORD: v.root_password, MYSQL_DATABASE: v.db_name, MYSQL_USER: v.db_user, MYSQL_PASSWORD: v.db_password }, volumes: [{ source: vol, target: "/var/lib/mysql" }], restart: "unless-stopped" } },
         { kind: "run", label: "运行 WordPress 容器 " + appn, spec: { image: "wordpress:latest", name: appn, network: net, ports: [{ host: parseInt(v.http_port, 10), container: 80, protocol: "tcp" }], env: { WORDPRESS_DB_HOST: dbn + ":3306", WORDPRESS_DB_NAME: v.db_name, WORDPRESS_DB_USER: v.db_user, WORDPRESS_DB_PASSWORD: v.db_password }, restart: "unless-stopped" } }
+      ]; } },
+    { id: "moontvplus", name: "MoonTVPlus", desc: "MoonTVPlus + Kvrocks 双容器（同一自定义网络），持久化播放记录与收藏；部署后通过宿主机端口访问，首次使用需在后台配置播放源。", tag: "媒体", fields: [{ k: "prefix", label: "资源前缀", def: "moontv", required: true }, { k: "http_port", label: "宿主机 HTTP 端口", def: "3000", type: "number", required: true }, { k: "username", label: "站长账号", def: "admin", required: true }, { k: "password", label: "站长密码", def: "__random__", secret: true, required: true }],
+      plan: function (v) { var p = sanitizeName(v.prefix), net = p + "-net", vol = p + "-kvrocks-data", kvn = p + "-kvrocks", appn = p + "-core"; return [
+        { kind: "network_create", name: net, label: "创建网络 " + net },
+        { kind: "volume_create", name: vol, label: "创建数据卷 " + vol },
+        { kind: "run", label: "运行 Kvrocks 存储容器 " + kvn, spec: { image: "apache/kvrocks", name: kvn, network: net, volumes: [{ source: vol, target: "/var/lib/kvrocks/data" }], restart: "unless-stopped" } },
+        { kind: "run", label: "运行 MoonTVPlus 容器 " + appn, spec: { image: "ghcr.io/mtvpls/moontvplus:latest", name: appn, network: net, ports: [{ host: parseInt(v.http_port, 10), container: 3000, protocol: "tcp" }], env: { USERNAME: v.username, PASSWORD: v.password, NEXT_PUBLIC_STORAGE_TYPE: "kvrocks", KVROCKS_URL: "redis://" + kvn + ":6666" }, restart: "on-failure" } }
       ]; } }
   ];
 
@@ -35,21 +42,25 @@
     var app = U.id("app"); U.clear(app);
     app.appendChild(h("div", { class: "page-head" },
       h("div", null, h("h1", { text: "应用一键部署" }), h("p", { text: "选择应用模板，填写参数后逐步部署容器；部署记录仅保存非敏感元数据。" })),
-      h("div", { class: "row" }, h("span", { id: "rt-pill" }), h("button", { class: "btn", onclick: function () { refresh(); } }, "刷新"))));
+      h("div", { class: "row" }, h("span", { id: "rt-pill" }), h("button", { class: "btn", onclick: function () { refresh(); if (S.tab === "mirrors") loadMirrors(true); } }, "刷新"))));
     app.appendChild(h("div", { class: "banner info", style: { marginBottom: "12px" } },
       h("strong", { text: "功能说明：" }),
       "部署基于官方 container-service Provider，按步骤顺序创建网络/卷/容器；某一步失败时界面会明确标出已完成与失败步骤，可在部署记录中清理已创建资源。模板来自本插件内置清单；环境变量与密码仅用于本次部署，不写入部署记录。"));
-    var tabs = U.tabs([{ id: "catalog", label: "模板商店" }, { id: "records", label: "部署记录" }]);
-    tabs.el.addEventListener("click", function (ev) { var b = ev.target.closest ? ev.target.closest(".tab") : null; if (!b) return; var id = ["catalog", "records"][Array.prototype.indexOf.call(tabs.el.querySelectorAll(".tab"), b)]; if (id) { S.tab = id; showTab(id); } });
+    var tabs = U.tabs([{ id: "catalog", label: "模板商店" }, { id: "records", label: "部署记录" }, { id: "mirrors", label: "镜像加速源" }]);
+    tabs.el.addEventListener("click", function (ev) { var b = ev.target.closest ? ev.target.closest(".tab") : null; if (!b) return; var id = ["catalog", "records", "mirrors"][Array.prototype.indexOf.call(tabs.el.querySelectorAll(".tab"), b)]; if (id) { S.tab = id; showTab(id); } });
     app.appendChild(tabs.el);
     app.appendChild(h("div", { id: "pane-catalog" }));
     app.appendChild(h("div", { id: "pane-records", style: { display: "none" } }));
-    showTab(S.tab); refresh();
+    app.appendChild(h("div", { id: "pane-mirrors", style: { display: "none" } }));
+    showTab(S.tab); refresh(); loadMirrors(false);
   }
   function showTab(id) {
-    U.id("pane-catalog").style.display = id === "catalog" ? "block" : "none"; U.id("pane-records").style.display = id === "records" ? "block" : "none";
-    var btns = document.querySelectorAll(".tabs .tab"); btns[0].className = "tab" + (id === "catalog" ? " active" : ""); btns[1].className = "tab" + (id === "records" ? " active" : "");
-    if (id === "records") loadRecords(); else renderCatalog();
+    U.id("pane-catalog").style.display = id === "catalog" ? "block" : "none"; U.id("pane-records").style.display = id === "records" ? "block" : "none"; U.id("pane-mirrors").style.display = id === "mirrors" ? "block" : "none";
+    var ids = ["catalog", "records", "mirrors"], btns = document.querySelectorAll(".tabs .tab");
+    for (var i = 0; i < ids.length; i++) { if (btns[i]) btns[i].className = "tab" + (id === ids[i] ? " active" : ""); }
+    if (id === "records") loadRecords();
+    else if (id === "mirrors") { if (S.mirrorDraft == null) loadMirrors(true); else renderMirrors(); }
+    else renderCatalog();
   }
   function refresh() {
     U.invoke("status").then(function (st) { S.runtime = st || {}; S.rtErr = ""; }).catch(function (e) { S.runtime = null; S.rtErr = U.errText(e); }).then(function () {
@@ -186,6 +197,102 @@
       if (!ok) return;
       U.invoke("delete_record", { id: r.id }).then(function (res) { S.records = U.list(res, ["items"]); U.toast("记录已删除", "ok"); renderRecords(); }).catch(function (e) { U.toast(U.errText(e), "danger"); });
     });
+  }
+
+  // ---- mirrors ----
+  function normalizeMirror(s) { return String(s || "").trim().replace(/^https?:\/\//i, "").replace(/\/+$/g, "").replace(/\s+/g, ""); }
+  function validMirrorHost(s) { return s.length >= 3 && s.length <= 253 && /^[A-Za-z0-9_.\-:\[\]\/]+$/.test(s); }
+  function mirrorConfText(list) {
+    var lines = ["# Managed by NexPanel containers.app-store", "# Edit in NexPanel > 应用一键部署 > 镜像加速源", "[[registry]]", 'location = "docker.io"'];
+    list.forEach(function (m) { lines.push("", "[[registry.mirror]]", 'location = "' + m + '"'); });
+    return lines.join("\n") + "\n";
+  }
+  function previewMirrors() {
+    return mirrorConfText((S.mirrorDraft || []).map(normalizeMirror).filter(function (x) { return !!x; }));
+  }
+  function updateMirrorPreview() { var el = U.id("mirror-preview"); if (el) el.textContent = previewMirrors(); }
+  function loadMirrors(showErr) {
+    var pane = U.id("pane-mirrors");
+    if (showErr && pane) U.loading(pane, "加载镜像加速源…");
+    U.invoke("mirrors_get").then(function (res) {
+      S.mirrors = U.arr(res.mirrors).slice();
+      S.mirrorDefaults = U.arr(res.defaults).slice();
+      S.mirrorPath = U.text(res.path, S.mirrorPath || "/etc/containers/registries.conf.d/999-nexpanel-mirrors.conf");
+      S.mirrorDraft = S.mirrors.slice();
+      S.mirrorInit = !!res.initialized;
+      S.mirrorErr = "";
+      if (S.tab === "mirrors") renderMirrors();
+    }).catch(function (e) {
+      S.mirrorErr = U.errText(e);
+      if (S.tab === "mirrors") renderMirrors();
+    });
+  }
+  function mirrorError(msg) { var box = U.id("mirror-err"); if (box) { U.clear(box); box.appendChild(U.errorBox(msg)); } }
+  function renderMirrors() {
+    var pane = U.id("pane-mirrors"); U.clear(pane);
+    if (S.mirrorDraft == null) {
+      if (S.mirrorErr) pane.appendChild(U.errorBox(S.mirrorErr, function () { loadMirrors(true); }));
+      else U.loading(pane, "加载镜像加速源…");
+      return;
+    }
+    var rows = h("div", { class: "stack", id: "mirror-rows" });
+    function renderRows(focusIdx) {
+      U.clear(rows);
+      S.mirrorDraft.forEach(function (m, i) {
+        var input = U.input({ value: m, placeholder: "例如 docker.m.daocloud.io", id: "mirror-input-" + i });
+        input.addEventListener("input", function () { S.mirrorDraft[i] = input.value; updateMirrorPreview(); });
+        rows.appendChild(h("div", { class: "row", style: { alignItems: "stretch" } },
+          h("span", { class: "badge info", style: { minWidth: "34px", justifyContent: "center" } }, "#" + (i + 1)),
+          h("div", { style: { flex: "1 1 240px", minWidth: 0 } }, input),
+          h("button", { class: "btn sm", disabled: i === 0, onclick: function () { var t = S.mirrorDraft[i]; S.mirrorDraft[i] = S.mirrorDraft[i - 1]; S.mirrorDraft[i - 1] = t; renderRows(i - 1); updateMirrorPreview(); } }, "上移"),
+          h("button", { class: "btn sm", disabled: i === S.mirrorDraft.length - 1, onclick: function () { var t = S.mirrorDraft[i]; S.mirrorDraft[i] = S.mirrorDraft[i + 1]; S.mirrorDraft[i + 1] = t; renderRows(i + 1); updateMirrorPreview(); } }, "下移"),
+          h("button", { class: "btn sm danger", disabled: S.mirrorDraft.length <= 1, onclick: function () { S.mirrorDraft.splice(i, 1); renderRows(); updateMirrorPreview(); } }, "删除")));
+      });
+      if (focusIdx != null) { var el = U.id("mirror-input-" + focusIdx); if (el) try { el.focus(); } catch (e) {} }
+    }
+    renderRows();
+    var addBtn = h("button", { class: "btn", onclick: function () { S.mirrorDraft.push(""); renderRows(S.mirrorDraft.length - 1); updateMirrorPreview(); } }, "＋ 添加镜像源");
+    var saveBtn = h("button", { class: "btn primary", onclick: function () { saveMirrors(S.mirrorDraft, saveBtn); } }, "保存并应用");
+    var resetBtn = h("button", { class: "btn", onclick: function () { saveMirrors(S.mirrorDefaults.slice(), resetBtn); } }, "恢复默认并保存");
+    var reloadBtn = h("button", { class: "btn", onclick: function () { loadMirrors(true); } }, "重新加载");
+    var errBox = h("div", { id: "mirror-err" });
+    if (S.mirrorErr) errBox.appendChild(U.errorBox(S.mirrorErr));
+    pane.appendChild(h("div", { class: "card stack" },
+      h("div", { class: "row between" }, h("h2", { style: { margin: 0 }, text: "Docker Hub 镜像加速源" }), S.mirrorInit ? U.badge("默认镜像源已启用", "ok") : U.badge("已应用", "ok")),
+      h("div", { class: "small muted", text: "按列表顺序优先尝试镜像源（最多 16 个）。保存后立即写入 " + (S.mirrorPath || "/etc/containers/registries.conf.d/999-nexpanel-mirrors.conf") + "，无需重启面板，下次拉取镜像生效。支持填写域名、域名:端口或 URL（自动去掉 http(s):// 前缀与末尾 /）。" }),
+      h("div", { class: "banner info", text: "默认配置多个公共镜像加速源；如果当前容器运行时是 Podman，将直接读取该配置。若某个镜像源不可用，Podman 会继续尝试列表中的下一个。" }),
+      rows, h("div", { class: "row" }, addBtn),
+      h("div", { class: "row" }, saveBtn, resetBtn, reloadBtn),
+      errBox,
+      h("div", null, h("div", { class: "small muted", style: { marginBottom: "4px" }, text: "写入的 registries.conf 预览" }), h("pre", { class: "code", id: "mirror-preview", text: previewMirrors() }))
+    ));
+  }
+  async function saveMirrors(list, btn) {
+    var normalized = [], seen = {}, errMsg = "";
+    list = U.arr(list);
+    for (var i = 0; i < list.length; i++) {
+      var n = normalizeMirror(list[i]);
+      if (!n) { errMsg = "第 " + (i + 1) + " 个镜像源不能为空"; break; }
+      if (!validMirrorHost(n)) { errMsg = "第 " + (i + 1) + " 个镜像源地址无效：" + n; break; }
+      if (seen[n]) { errMsg = "镜像源地址重复：" + n; break; }
+      seen[n] = true; normalized.push(n);
+    }
+    if (!errMsg && !normalized.length) errMsg = "至少保留 1 个镜像加速源";
+    if (errMsg) { mirrorError(errMsg); U.toast(errMsg, "warn"); return; }
+    if (btn) btn.disabled = true;
+    try {
+      var res = await U.invoke("mirrors_save", { mirrors: normalized });
+      if (!res || res.ok === false) throw new Error((res && res.error) || "保存镜像源失败");
+      S.mirrors = U.arr(res.mirrors).slice();
+      S.mirrorDraft = S.mirrors.slice();
+      S.mirrorPath = U.text(res.path, S.mirrorPath);
+      S.mirrorInit = false; S.mirrorErr = "";
+      U.toast("镜像加速源已保存并写入 " + S.mirrorPath, "ok");
+      renderMirrors();
+    } catch (e) {
+      mirrorError(U.errText(e));
+      U.toast("保存失败：" + U.errText(e), "danger");
+    } finally { if (btn) btn.disabled = false; }
   }
 
   U.onReady(boot);

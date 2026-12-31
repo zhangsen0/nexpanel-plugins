@@ -2,34 +2,69 @@
   "schema_version": 1,
   "id": "core.container-service",
   "name": "Container Service",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Official container service provider exposing container read, control and create capabilities backed by container.runtime",
   "vendor": "NexPanel",
   "api_version": "1",
   "min_core_version": "0.1.0",
-  "platforms": ["linux/amd64", "linux/arm64", "windows/amd64"],
+  "platforms": [
+    "linux/amd64",
+    "linux/arm64",
+    "windows/amd64"
+  ],
   "entrypoints": {
     "provide": "provide"
   },
-  "capabilities": ["container.runtime"],
+  "capabilities": [
+    "container.runtime"
+  ],
   "provides": [
     {
       "capability": "container.read",
       "version": "1.0.0",
       "entrypoint": "provide",
-      "operations": ["status", "list", "inspect", "logs", "images", "volumes", "networks"]
+      "operations": [
+        "status",
+        "list",
+        "inspect",
+        "logs",
+        "images",
+        "volumes",
+        "networks"
+      ]
     },
     {
       "capability": "container.control",
       "version": "1.0.0",
       "entrypoint": "provide",
-      "operations": ["start", "stop", "restart", "kill", "remove", "image_pull", "image_remove", "volume_create", "volume_remove", "network_create", "network_remove"]
+      "operations": [
+        "start",
+        "stop",
+        "restart",
+        "kill",
+        "remove",
+        "image_pull",
+        "image_remove",
+        "volume_create",
+        "volume_remove",
+        "network_create",
+        "network_remove"
+      ]
     },
     {
       "capability": "container.create",
       "version": "1.0.0",
       "entrypoint": "provide",
-      "operations": ["create", "run"]
+      "operations": [
+        "create",
+        "run"
+      ]
     }
-  ]
+  ],
+  "limits": {
+    "memory_bytes": 4194304,
+    "fuel_per_call": 1000000,
+    "timeout_ms": 300000,
+    "max_output_bytes": 1048576
+  }
 }
