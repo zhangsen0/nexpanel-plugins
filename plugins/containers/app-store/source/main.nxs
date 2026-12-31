@@ -5,6 +5,13 @@ fn mirror_conf_path() -> string {
     return "/etc/containers/registries.conf.d/999-nexpanel-mirrors.conf";
 }
 
+fn mirror_result_path(docker) -> string {
+    if (docker != null) {
+        if (docker.containers_path != null) { return docker.containers_path; }
+    }
+    return mirror_conf_path();
+}
+
 fn default_mirrors() -> list {
     return ["docker.m.daocloud.io", "docker.1ms.run", "docker.1panel.live"];
 }
@@ -51,32 +58,6 @@ fn validate_mirror_list(mirrors, label) -> string {
     return "";
 }
 
-fn render_mirror_conf(mirrors, ghcr_mirrors) -> string {
-    let out = "# Managed by NexPanel containers.app-store\n# Edit in NexPanel > 应用一键部署 > 镜像加速源\n[[registry]]\nlocation = \"docker.io\"\n";
-    let i = 0;
-    while (i < len(mirrors)) {
-        out = out + "\n[[registry.mirror]]\nlocation = \"" + mirrors[i] + "\"\n";
-        i = i + 1;
-    }
-    out = out + "\n[[registry]]\nlocation = \"ghcr.io\"\n";
-    let j = 0;
-    while (j < len(ghcr_mirrors)) {
-        out = out + "\n[[registry.mirror]]\nlocation = \"" + ghcr_mirrors[j] + "\"\n";
-        j = j + 1;
-    }
-    return out;
-}
-
-fn write_mirror_conf(mirrors, ghcr_mirrors) -> map {
-    panel.core.invoke("filesystem.mkdir", "mkdir", {"path": "/etc/containers", "mode": 493});
-    panel.core.invoke("filesystem.mkdir", "mkdir", {"path": "/etc/containers/registries.conf.d", "mode": 493});
-    return panel.core.invoke("filesystem.write", "write", {
-        "path": mirror_conf_path(),
-        "mode": 420,
-        "content": render_mirror_conf(mirrors, ghcr_mirrors)
-    });
-}
-
 export fn mirrors_get(args: map) -> Result {
     let mirrors = panel.storage.get("config", "mirrors");
     let ghcr_mirrors = panel.storage.get("config", "ghcr_mirrors");
@@ -91,9 +72,9 @@ export fn mirrors_get(args: map) -> Result {
         initialized = true;
         panel.storage.put("config", "ghcr_mirrors", ghcr_mirrors);
     }
-    let written = write_mirror_conf(mirrors, ghcr_mirrors);
     let docker = panel.core.invoke("container.control", "runtime_mirrors", {"mirrors": mirrors, "ghcr_mirrors": ghcr_mirrors});
-    return {"ok": true, "mirrors": mirrors, "ghcr_mirrors": ghcr_mirrors, "defaults": default_mirrors(), "ghcr_defaults": default_ghcr_mirrors(), "path": mirror_conf_path(), "initialized": initialized, "written": written, "docker": docker};
+    let conf_path = mirror_result_path(docker);
+    return {"ok": true, "mirrors": mirrors, "ghcr_mirrors": ghcr_mirrors, "defaults": default_mirrors(), "ghcr_defaults": default_ghcr_mirrors(), "path": conf_path, "initialized": initialized, "written": {"ok": true, "path": conf_path}, "docker": docker};
 }
 
 export fn mirrors_save(args: map) -> Result {
@@ -101,11 +82,11 @@ export fn mirrors_save(args: map) -> Result {
     if (err != "") { return {"ok": false, "error": err}; }
     err = validate_mirror_list(args.ghcr_mirrors, "GHCR 镜像源");
     if (err != "") { return {"ok": false, "error": err}; }
-    let written = write_mirror_conf(args.mirrors, args.ghcr_mirrors);
+    let docker = panel.core.invoke("container.control", "runtime_mirrors", {"mirrors": args.mirrors, "ghcr_mirrors": args.ghcr_mirrors});
     panel.storage.put("config", "mirrors", args.mirrors);
     panel.storage.put("config", "ghcr_mirrors", args.ghcr_mirrors);
-    let docker = panel.core.invoke("container.control", "runtime_mirrors", {"mirrors": args.mirrors, "ghcr_mirrors": args.ghcr_mirrors});
-    return {"ok": true, "mirrors": args.mirrors, "ghcr_mirrors": args.ghcr_mirrors, "path": mirror_conf_path(), "written": written, "docker": docker};
+    let conf_path = mirror_result_path(docker);
+    return {"ok": true, "mirrors": args.mirrors, "ghcr_mirrors": args.ghcr_mirrors, "path": conf_path, "written": {"ok": true, "path": conf_path}, "docker": docker};
 }
 
 fn blank_records() -> list {
@@ -181,4 +162,23 @@ export fn delete_record(args: map) -> Result {
     }
     if (deleted) { panel.storage.put("store", "deployments", items); }
     return {"ok": true, "deleted": deleted, "items": items};
+}
+
+export fn pull_proxy_get(args: map) -> Result {
+    return panel.core.invoke("container.control", "runtime_pull_proxy_get", {});
+}
+
+export fn pull_proxy_save(args: map) -> Result {
+    let allow = true;
+    if (args.allow_direct_fallback != null) { allow = args.allow_direct_fallback; }
+    let payload = {
+        "prefix": args.prefix,
+        "prefix_username": args.prefix_username,
+        "prefix_password": args.prefix_password,
+        "http_proxy": args.http_proxy,
+        "http_proxy_username": args.http_proxy_username,
+        "http_proxy_password": args.http_proxy_password,
+        "allow_direct_fallback": allow
+    };
+    return panel.core.invoke("container.control", "runtime_pull_proxy_set", payload);
 }

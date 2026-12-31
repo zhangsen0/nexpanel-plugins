@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-31 — 容器服务 1.0.3 / 应用一键部署 1.2.4
+
+- `core.container-service` 1.0.3：调用超时提升到 30 分钟，需要核心 0.1.22+ 放宽 `timeout_ms` 上限。
+- 配套核心 0.1.22：容器命令默认超时提升到 30 分钟，`runtime_mirrors` 由核心统一写入容器镜像源配置。
+
+## 2026-12-31 — 应用一键部署 1.2.4
+
+- `containers.app-store` 1.2.4：修复「镜像加速源」页面报 `CAPABILITY_DENIED: 当前插件未获得文件系统根目录授权` 的问题；改为调用核心 `container.control.runtime_mirrors` 统一写入 `/etc/containers/registries.conf.d/999-nexpanel-mirrors.conf` 与 `/etc/docker/daemon.json`，插件不再申请文件系统 mkdir/write 能力。需要核心 0.1.22+。
+
 Versions are per plugin. This file records repository-level and significant
 cross-plugin changes.
 

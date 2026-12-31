@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var U = window.NPUI, h = U.h;
-  var S = { tab: "catalog", template: null, records: [], runtime: null, rtErr: "", plan: null, values: {}, busy: false, mirrors: null, mirrorDefaults: [], ghcrMirrors: null, ghcrDefaults: [], mirrorPath: "", mirrorDraft: null, ghcrDraft: null, mirrorErr: "", mirrorInit: false };
+  var S = { tab: "catalog", template: null, records: [], runtime: null, rtErr: "", plan: null, values: {}, busy: false, mirrors: null, mirrorDefaults: [], ghcrMirrors: null, ghcrDefaults: [], mirrorPath: "", mirrorDraft: null, ghcrDraft: null, mirrorErr: "", mirrorInit: false, pull: null, pullErr: "", pullDefault: "https://v4.gh-proxy.org/${url}", pullInfo: {} };
 
   function randHex(n) { var b = new Uint8Array(n); if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(b); else for (var i = 0; i < n; i++) b[i] = Math.floor(Math.random() * 256); return Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
   function sanitizeName(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9_.-]+/g, "-").replace(/^[-.]+|[-.]+$/g, "").slice(0, 64) || "app"; }
@@ -42,24 +42,26 @@
     var app = U.id("app"); U.clear(app);
     app.appendChild(h("div", { class: "page-head" },
       h("div", null, h("h1", { text: "应用一键部署" }), h("p", { text: "选择应用模板，填写参数后逐步部署容器；部署记录仅保存非敏感元数据。" })),
-      h("div", { class: "row" }, h("span", { id: "rt-pill" }), h("button", { class: "btn", onclick: function () { refresh(); if (S.tab === "mirrors") loadMirrors(true); } }, "刷新"))));
+      h("div", { class: "row" }, h("span", { id: "rt-pill" }), h("button", { class: "btn", onclick: function () { refresh(); if (S.tab === "mirrors") loadMirrors(true); else if (S.tab === "pull") loadPullProxy(true); } }, "刷新"))));
     app.appendChild(h("div", { class: "banner info", style: { marginBottom: "12px" } },
       h("strong", { text: "功能说明：" }),
       "部署基于官方 container-service Provider，按步骤顺序创建网络/卷/容器；某一步失败时界面会明确标出已完成与失败步骤，可在部署记录中清理已创建资源。模板来自本插件内置清单；环境变量与密码仅用于本次部署，不写入部署记录。"));
-    var tabs = U.tabs([{ id: "catalog", label: "模板商店" }, { id: "records", label: "部署记录" }, { id: "mirrors", label: "镜像加速源" }]);
-    tabs.el.addEventListener("click", function (ev) { var b = ev.target.closest ? ev.target.closest(".tab") : null; if (!b) return; var id = ["catalog", "records", "mirrors"][Array.prototype.indexOf.call(tabs.el.querySelectorAll(".tab"), b)]; if (id) { S.tab = id; showTab(id); } });
+    var tabs = U.tabs([{ id: "catalog", label: "模板商店" }, { id: "records", label: "部署记录" }, { id: "mirrors", label: "镜像加速源" }, { id: "pull", label: "代理配置" }]);
+    tabs.el.addEventListener("click", function (ev) { var b = ev.target.closest ? ev.target.closest(".tab") : null; if (!b) return; var id = ["catalog", "records", "mirrors", "pull"][Array.prototype.indexOf.call(tabs.el.querySelectorAll(".tab"), b)]; if (id) { S.tab = id; showTab(id); } });
     app.appendChild(tabs.el);
     app.appendChild(h("div", { id: "pane-catalog" }));
     app.appendChild(h("div", { id: "pane-records", style: { display: "none" } }));
     app.appendChild(h("div", { id: "pane-mirrors", style: { display: "none" } }));
+    app.appendChild(h("div", { id: "pane-pull", style: { display: "none" } }));
     showTab(S.tab); refresh(); loadMirrors(false);
   }
   function showTab(id) {
-    U.id("pane-catalog").style.display = id === "catalog" ? "block" : "none"; U.id("pane-records").style.display = id === "records" ? "block" : "none"; U.id("pane-mirrors").style.display = id === "mirrors" ? "block" : "none";
-    var ids = ["catalog", "records", "mirrors"], btns = document.querySelectorAll(".tabs .tab");
+    U.id("pane-catalog").style.display = id === "catalog" ? "block" : "none"; U.id("pane-records").style.display = id === "records" ? "block" : "none"; U.id("pane-mirrors").style.display = id === "mirrors" ? "block" : "none"; U.id("pane-pull").style.display = id === "pull" ? "block" : "none";
+    var ids = ["catalog", "records", "mirrors", "pull"], btns = document.querySelectorAll(".tabs .tab");
     for (var i = 0; i < ids.length; i++) { if (btns[i]) btns[i].className = "tab" + (id === ids[i] ? " active" : ""); }
     if (id === "records") loadRecords();
     else if (id === "mirrors") { if (S.mirrorDraft == null) loadMirrors(true); else renderMirrors(); }
+    else if (id === "pull") { if (S.pull == null) loadPullProxy(true); else renderPullProxy(); }
     else renderCatalog();
   }
   function refresh() {
@@ -315,6 +317,88 @@
       renderMirrors();
     } catch (e) {
       mirrorError(U.errText(e));
+      U.toast("保存失败：" + U.errText(e), "danger");
+    } finally { if (btn) btn.disabled = false; }
+  }
+
+  // ---- pull proxy ----
+  function pullFromConfig(c) {
+    return {
+      prefix: U.text(c.prefix, ""),
+      prefix_username: U.text(c.prefix_username, ""),
+      prefix_password: U.text(c.prefix_password, ""),
+      http_proxy: U.text(c.http_proxy, ""),
+      http_proxy_username: U.text(c.http_proxy_username, ""),
+      http_proxy_password: U.text(c.http_proxy_password, ""),
+      allow_direct_fallback: c.allow_direct_fallback !== false
+    };
+  }
+  function loadPullProxy(showErr) {
+    var pane = U.id("pane-pull");
+    if (showErr && pane) U.loading(pane, "加载 Docker 拉取代理配置…");
+    U.invoke("pull_proxy_get").then(function (res) {
+      S.pull = pullFromConfig((res && res.config) || {});
+      S.pullDefault = U.text(res && res.default_prefix, S.pullDefault);
+      S.pullInfo = { auth_path: U.text(res && res.docker_auth_path, "/root/.docker/config.json"), proxy_file: U.text(res && res.http_proxy_file, "/etc/systemd/system/docker.service.d/nexpanel-http-proxy.conf") };
+      S.pullErr = "";
+      if (S.tab === "pull") renderPullProxy();
+    }).catch(function (e) {
+      S.pullErr = U.errText(e);
+      if (S.tab === "pull") renderPullProxy();
+    });
+  }
+  function renderPullProxy() {
+    var pane = U.id("pane-pull"); U.clear(pane);
+    if (S.pull == null) {
+      if (S.pullErr) pane.appendChild(U.errorBox(S.pullErr, function () { loadPullProxy(true); }));
+      else U.loading(pane, "加载 Docker 拉取代理配置…");
+      return;
+    }
+    function textField(label, key, type, placeholder, hint) {
+      var inp = U.input({ value: S.pull[key] || "", type: type || "text", placeholder: placeholder || "" });
+      inp.addEventListener("input", function () { S.pull[key] = inp.value; });
+      return h("div", { class: "stack", style: { gap: "4px" } }, h("label", { class: "small muted", text: label }), inp, hint ? h("div", { class: "small muted", text: hint }) : null);
+    }
+    var fallback = h("input", { type: "checkbox", checked: !!S.pull.allow_direct_fallback });
+    fallback.addEventListener("change", function () { S.pull.allow_direct_fallback = !!fallback.checked; });
+    var saveBtn = h("button", { class: "btn primary", onclick: function () { savePullProxy(saveBtn); } }, "保存并应用");
+    var resetBtn = h("button", { class: "btn", onclick: function () { S.pull.prefix = S.pullDefault; renderPullProxy(); } }, "恢复默认前缀");
+    var reloadBtn = h("button", { class: "btn", onclick: function () { loadPullProxy(true); } }, "重新加载");
+    var errBox = h("div", { id: "pull-err" });
+    if (S.pullErr) errBox.appendChild(U.errorBox(S.pullErr));
+    var enabled = !!(S.pull.prefix || S.pull.http_proxy);
+    pane.appendChild(h("div", { class: "card stack" },
+      h("div", { class: "row between" }, h("h2", { style: { margin: 0 }, text: "Docker 拉取代理" }), U.badge(enabled ? "已配置代理" : "未配置代理（直连）", enabled ? "ok" : "info")),
+      h("div", { class: "small muted", text: "与「系统设置 → 下载代理」用法一致：支持前缀代理（默认 " + S.pullDefault + "，可用 ${url} 或 ${image} 占位符）、可选账号密码，以及 HTTP/HTTPS 代理（可选账号密码）。Docker Hub 镜像会按前缀改写后拉取，例如 nginx:latest → docker pull v4.gh-proxy.org/docker/nginx:latest；GHCR 等其他仓库保持原地址，可通过 HTTP 代理拉取。" }),
+      h("div", { class: "banner info", text: "前缀代理仅改写 Docker Hub 镜像；填写 HTTP 代理后，将写入 Docker systemd 代理配置（" + (S.pullInfo.proxy_file || "/etc/systemd/system/docker.service.d/nexpanel-http-proxy.conf") + "）并在配置变化时重启 Docker。前缀代理账号密码会写入 Docker 凭据文件（" + (S.pullInfo.auth_path || "/root/.docker/config.json") + "），用于拉取需要登录的镜像站。" }),
+      h("h3", { style: { margin: "4px 0 0" }, text: "前缀代理" }),
+      textField("前缀代理地址", "prefix", "text", S.pullDefault, "默认 " + S.pullDefault + "；留空表示不使用前缀改写。${url} 会替换为 docker/<镜像名>，${image} 会替换为原始镜像名。"),
+      textField("前缀代理用户名（可选）", "prefix_username", "text", "镜像站登录用户名", ""),
+      textField("前缀代理密码（可选）", "prefix_password", "password", "镜像站登录密码", ""),
+      h("label", { class: "row", style: { gap: "8px", alignItems: "center" } }, fallback, h("span", { text: "前缀代理拉取失败时回退原始镜像地址直连" })),
+      h("h3", { style: { margin: "8px 0 0" }, text: "HTTP 代理" }),
+      textField("HTTP 代理地址", "http_proxy", "text", "例如 http://127.0.0.1:7890 或 https://proxy.example:443", "留空表示不使用 HTTP 代理；保存后会重启 Docker 服务。"),
+      textField("HTTP 代理用户名（可选）", "http_proxy_username", "text", "", ""),
+      textField("HTTP 代理密码（可选）", "http_proxy_password", "password", "", ""),
+      h("div", { class: "row" }, saveBtn, resetBtn, reloadBtn),
+      errBox
+    ));
+  }
+  async function savePullProxy(btn) {
+    if (btn) btn.disabled = true;
+    try {
+      var payload = pullFromConfig(S.pull || {});
+      var res = await U.invoke("pull_proxy_save", payload);
+      if (!res || res.ok === false) throw new Error((res && res.error) || "保存 Docker 拉取代理失败");
+      S.pull = pullFromConfig(res.config || payload);
+      S.pullDefault = U.text(res.default_prefix, S.pullDefault);
+      S.pullErr = "";
+      U.toast("Docker 拉取代理已保存" + (res.restarted ? "，已重启 Docker 服务" : ""), "ok");
+      if (res.warning) U.toast(res.warning, "warn");
+      renderPullProxy();
+    } catch (e) {
+      S.pullErr = U.errText(e);
+      renderPullProxy();
       U.toast("保存失败：" + U.errText(e), "danger");
     } finally { if (btn) btn.disabled = false; }
   }
