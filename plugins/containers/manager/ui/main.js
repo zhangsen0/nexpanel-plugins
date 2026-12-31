@@ -98,6 +98,7 @@
   function actionsFor(c) {
     var id = cid(c), st = cstate(c), run = st === "running";
     var wrap = h("div", { class: "row", style: { justifyContent: "flex-end" } });
+    wrap.appendChild(h("button", { class: "btn sm", onclick: function (ev) { upgradeImage(c, ev.currentTarget); } }, "升级镜像"));
     wrap.appendChild(h("button", { class: "btn sm", onclick: function () { openLogs(c); } }, "日志"));
     wrap.appendChild(h("button", { class: "btn sm", onclick: function () { openInspect(c); } }, "详情"));
     if (!run) wrap.appendChild(h("button", { class: "btn sm primary", onclick: function (ev) { ctl("start", { id: id }, cname(c), ev.currentTarget); } }, "启动"));
@@ -114,6 +115,19 @@
     U.confirm({ title: "确认" + tips[action] + "容器", message: "将对容器「" + name + "」执行 " + action + "。该操作会真实影响容器内服务。", confirmText: tips[action], danger: action !== "start" }).then(function (ok) {
       if (!ok) return;
       U.runAction(btn, function () { return U.invoke("control", Object.assign({ action: action }, args)).then(function () { U.toast("已执行 " + action, "ok"); loadContainers(); }).catch(function (e) { U.toast(U.errText(e), "danger"); }); }).catch(function () {});
+    });
+  }
+  function upgradeImage(c, btn) {
+    var id = cid(c), name = cname(c) || id, image = pickCI(c, ["Image"]) || "";
+    U.confirm({ title: "升级镜像", message: "将拉取「" + image + "」的最新镜像，并用相同配置重建容器「" + name + "」。数据卷保留，容器会短暂停止；若镜像已是最新则不会重建。", confirmText: "升级", danger: true, requireText: name }).then(function (ok) {
+      if (!ok) return;
+      U.runAction(btn, function () {
+        return U.invoke("control", { action: "image_upgrade", id: id }).then(function (res) {
+          if (res && res.updated === false) U.toast(res.message || "镜像已是最新", "ok");
+          else U.toast("镜像升级完成" + (res && res.image ? "：" + res.image : ""), "ok");
+          loadContainers();
+        }).catch(function (e) { U.toast("升级失败：" + U.errText(e), "danger"); });
+      }).catch(function () {});
     });
   }
   function removeContainer(c) {

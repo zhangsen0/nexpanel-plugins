@@ -63,6 +63,11 @@ export fn control(args: map) -> Result {
         return panel.core.invoke("container.control", "remove", a);
     }
     if (action == "image_pull") { return panel.core.invoke("container.control", "image_pull", {"name": args.name}); }
+    if (action == "image_upgrade") {
+        let a = {"id": args.id};
+        if (args.image != null) { a["image"] = args.image; }
+        return panel.core.invoke("container.control", "image_upgrade", a);
+    }
     if (action == "image_remove") {
         let a = {"name": args.name};
         if (args.force != null) { a["force"] = args.force; }

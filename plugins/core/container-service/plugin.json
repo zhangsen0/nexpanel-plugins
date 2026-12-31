@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "core.container-service",
   "name": "Container Service",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Official container service provider exposing container read, control and create capabilities backed by container.runtime",
   "vendor": "NexPanel",
   "api_version": "1",
@@ -52,7 +52,8 @@
         "runtime_install",
         "runtime_mirrors",
         "runtime_pull_proxy_get",
-        "runtime_pull_proxy_set"
+        "runtime_pull_proxy_set",
+        "image_upgrade"
       ]
     },
     {

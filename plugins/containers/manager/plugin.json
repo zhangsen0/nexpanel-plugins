@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "containers.manager",
   "name": "容器管理",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "管理本机 Docker / Podman 容器、镜像、卷与网络，并支持在面板中一键安装 Docker 运行环境。",
   "vendor": "NexPanel",
   "api_version": "1",
@@ -66,7 +66,7 @@
   "limits": {
     "memory_bytes": 4194304,
     "fuel_per_call": 1000000,
-    "timeout_ms": 300000,
+    "timeout_ms": 1800000,
     "max_output_bytes": 1048576
   }
 }

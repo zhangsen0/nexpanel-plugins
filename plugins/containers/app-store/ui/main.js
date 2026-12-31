@@ -171,6 +171,7 @@
       { label: "时间", hideSm: true, render: function (r) { return h("span", { class: "small muted", text: U.time(r.updated_at || r.created_at) }); } },
       { label: "操作", cls: "actions", render: function (r) { return h("div", { class: "row", style: { justifyContent: "flex-end" } },
         h("button", { class: "btn sm", onclick: function () { viewRecord(r); } }, "详情"),
+        h("button", { class: "btn sm", onclick: function () { upgradeRecord(r); } }, "升级镜像"),
         h("button", { class: "btn sm danger", onclick: function () { cleanupRecord(r); } }, "清理容器"),
         h("button", { class: "btn sm danger", onclick: function () { deleteRecord(r); } }, "删除记录")); } }
     ], recs().slice().sort(function (a, b) { return String(b.created_at || "").localeCompare(String(a.created_at || "")); }), { empty: "还没有部署记录。到「模板商店」开始第一次部署。" }));
@@ -179,6 +180,26 @@
   function viewRecord(r) {
     var copy = JSON.parse(JSON.stringify(r)); delete copy.containers; copy.containers = U.arr(r.containers);
     U.modal({ title: "部署详情 · " + U.text(r.name), wide: true, content: h("div", { class: "stack" }, r.error ? h("div", { class: "banner error", text: "失败原因：" + r.error }) : null, h("pre", { class: "code", text: JSON.stringify(copy, null, 2) })), actions: [{ label: "关闭", class: "primary", onClick: function (close) { close(); } }] });
+  }
+  function upgradeRecord(r) {
+    var list = U.arr(r.containers).slice(); if (!list.length) { U.toast("该记录没有可升级的容器", "warn"); return; }
+    U.confirm({ title: "升级镜像", message: "将依次为以下容器拉取最新镜像并保留配置重建：" + list.join("、") + "。数据卷保留，容器会短暂停止；镜像已是最新时会自动跳过。", confirmText: "升级", danger: true, requireText: r.name }).then(async function (ok) {
+      if (!ok) return;
+      U.toast("正在拉取镜像并重建容器，请稍候…");
+      var updated = [], unchanged = [], failed = [];
+      for (var i = 0; i < list.length; i++) {
+        try {
+          var res = await U.invoke("control", { action: "image_upgrade", id: list[i] });
+          if (res && res.updated === false) unchanged.push(list[i]); else updated.push(list[i]);
+        } catch (e) { failed.push(list[i] + "：" + U.errText(e)); }
+      }
+      var parts = [];
+      if (updated.length) parts.push("已升级：" + updated.join("、"));
+      if (unchanged.length) parts.push("已是最新：" + unchanged.join("、"));
+      if (failed.length) parts.push("失败：" + failed.join("; "));
+      U.toast(parts.join("；") || "升级完成", failed.length ? "warn" : "ok");
+      if (failed.length) { try { await U.invoke("save_record", Object.assign({}, r, { status: "partial", error: failed.join("; "), updated_at: new Date().toISOString() })); loadRecords(); } catch (e2) {} }
+    });
   }
   function cleanupRecord(r) {
     var list = U.arr(r.containers).slice(); if (!list.length) { U.toast("该记录没有可清理的容器", "warn"); return; }

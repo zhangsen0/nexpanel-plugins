@@ -115,6 +115,7 @@ export fn control(args: map) -> Result {
     if (action == "remove") { return panel.core.invoke("container.control", "remove", {"id": args.name, "force": true, "volumes": false}); }
     if (action == "network_create") { return panel.core.invoke("container.control", "network_create", {"name": args.name}); }
     if (action == "network_remove") { return panel.core.invoke("container.control", "network_remove", {"name": args.name}); }
+    if (action == "image_upgrade") { return panel.core.invoke("container.control", "image_upgrade", {"id": args.id}); }
     if (action == "volume_create") { return panel.core.invoke("container.control", "volume_create", {"name": args.name}); }
     if (action == "volume_remove") { return panel.core.invoke("container.control", "volume_remove", {"name": args.name}); }
     return {"ok": false, "error": "不支持的操作：" + action};

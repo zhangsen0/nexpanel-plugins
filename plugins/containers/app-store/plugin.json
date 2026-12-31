@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "containers.app-store",
   "name": "应用一键部署",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "基于官方 container-service Provider 的应用模板与一键部署（非原子，逐步执行并记录结果），支持部署历史、镜像加速源配置与容器清理。",
   "vendor": "NexPanel",
   "api_version": "1",

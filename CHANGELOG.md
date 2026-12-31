@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31 — 镜像升级
+
+- `containers.manager` 1.2.1 / `containers.app-store` 1.2.5 / `core.container-service` 1.0.4：新增容器镜像升级能力（`container.control.image_upgrade`），按容器当前镜像拉取最新版并以相同配置重建容器，命名卷数据保留；镜像未变化时自动跳过，重建失败时尝试回滚旧镜像；需要核心 0.1.23+。
+
 ## 2026-12-31 — 容器服务 1.0.3 / 应用一键部署 1.2.4
 
 - `core.container-service` 1.0.3：调用超时提升到 30 分钟，需要核心 0.1.22+ 放宽 `timeout_ms` 上限。
