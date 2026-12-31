@@ -2,7 +2,7 @@
   "schema_version": 1,
   "market_id": "official",
   "name": "NexPanel Official Market",
-  "generated_at": "2026-12-31T03:14:53Z",
+  "generated_at": "2026-12-31T03:16:05Z",
   "categories": "categories.json",
   "plugins": [
     {
@@ -10,7 +10,7 @@
       "name": "应用一键部署",
       "category": "containers",
       "record": "plugins/containers.app-store.json",
-      "latest_stable": "1.2.2"
+      "latest_stable": "1.2.3"
     },
     {
       "id": "containers.manager",
