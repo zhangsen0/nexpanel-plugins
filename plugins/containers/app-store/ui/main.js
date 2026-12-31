@@ -131,9 +131,22 @@
       var step = S.plan[i], badge = U.id("step-badge-" + i);
       if (badge) { badge.className = "badge info"; badge.textContent = "执行中…"; }
       try {
-        if (step.kind === "run") { await U.invoke("run_container", { spec: step.spec }); if (step.spec && step.spec.name) names.push(step.spec.name); }
-        else { await U.invoke("control", { action: step.kind, name: step.name }); resources.push({ kind: step.kind, name: step.name }); }
-        if (badge) { badge.className = "badge ok"; badge.textContent = "成功"; }
+        if (step.kind === "run") {
+          var reused = false;
+          try { await U.invoke("run_container", { spec: step.spec }); }
+          catch (runErr) {
+            if (step.spec && step.spec.name) {
+              try { await U.invoke("control", { action: "inspect", id: step.spec.name }); reused = true; } catch (inspectErr) { reused = false; }
+            }
+            if (!reused) throw runErr;
+          }
+          if (step.spec && step.spec.name) names.push(step.spec.name);
+          if (badge) { badge.className = "badge ok"; badge.textContent = reused ? "已存在，复用" : "成功"; }
+        } else {
+          var ctlRes = await U.invoke("control", { action: step.kind, name: step.name });
+          resources.push({ kind: step.kind, name: step.name });
+          if (badge) { badge.className = "badge ok"; badge.textContent = (ctlRes && ctlRes.existed) ? "已存在，复用" : "成功"; }
+        }
       } catch (e) {
         failedAt = i; firstErr = U.errText(e);
         if (badge) { badge.className = "badge danger"; badge.textContent = "失败"; }

@@ -2,6 +2,7 @@
 
 ## 2026-12-31 — 镜像升级
 
+- `containers.app-store` 1.2.6：修复部署失败重试时 `network_create`/`volume_create` 报 CONFLICT 的问题，已有网络、数据卷和同名容器会自动复用；需要核心 0.1.24+。
 - `containers.manager` 1.2.1 / `containers.app-store` 1.2.5 / `core.container-service` 1.0.4：新增容器镜像升级能力（`container.control.image_upgrade`），按容器当前镜像拉取最新版并以相同配置重建容器，命名卷数据保留；镜像未变化时自动跳过，重建失败时尝试回滚旧镜像；需要核心 0.1.23+。
 
 ## 2026-12-31 — 容器服务 1.0.3 / 应用一键部署 1.2.4
