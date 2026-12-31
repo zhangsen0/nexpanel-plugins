@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "network.node-subscription",
   "name": "节点与订阅",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "把当前服务器配置为多协议代理节点（sing-box），支持拉取远程订阅节点并通过本机 Nginx 发布聚合订阅链接；支持 VLESS、VMess、Trojan、Shadowsocks、Hysteria2、SOCKS5、HTTP。",
   "vendor": "NexPanel",
   "api_version": "1",

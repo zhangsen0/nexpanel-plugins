@@ -3,6 +3,10 @@
 Versions are per plugin. This file records repository-level and significant
 cross-plugin changes.
 
+## 2026-12-31 — 节点与订阅插件 1.0.1
+
+- `network.node-subscription` 1.0.1：应用 sing-box 配置时自动 `systemctl enable nexpanel-node-sub`，服务器重启后节点服务仍会自动启动；需要面板核心 0.1.19+（服务 `enable/disable` 动作需要核心 0.1.21+，旧核心会跳过启用步骤）。
+
 ## 2026-12-31 — 节点与订阅插件
 
 - 新增 `network.node-subscription` 1.0.0：把当前服务器作为 VLESS / VMess / Trojan / Shadowsocks / Hysteria2 / SOCKS5 / HTTP 节点（原生 sing-box + systemd，不使用 Docker），支持拉取远程 HTTPS 订阅链接并解析多种协议分享链接，再通过 Nginx 发布聚合订阅（Base64 / 明文链接 / Clash Meta YAML）。

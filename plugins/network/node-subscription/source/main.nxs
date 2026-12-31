@@ -189,11 +189,15 @@ export fn apply_engine(args: map) -> Result {
         "mode": 420
     });
     panel.core.invoke("system.service.control", "control", {"name": "", "action": "daemon-reload"});
+    let en = panel.core.invoke("system.service.control", "control", {
+        "name": "nexpanel-node-sub",
+        "action": "enable"
+    });
     let res = panel.core.invoke("system.service.control", "control", {
         "name": "nexpanel-node-sub",
         "action": "restart"
     });
-    return {"ok": true, "config": wr, "unit": unit_wr, "service": res};
+    return {"ok": true, "config": wr, "unit": unit_wr, "enable": en, "service": res};
 }
 
 export fn control_engine(args: map) -> Result {
