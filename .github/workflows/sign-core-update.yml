@@ -67,7 +67,7 @@ jobs:
           trap 'rm -f "$key"' EXIT
           python3 - <<'PY'
 import hashlib, json, os, subprocess, datetime
-version=os.environ['VERSION']; key=os.environ['NEXPANEL_SIGNING_KEY_PEM']; key_id=os.environ['NEXPANEL_KEY_ID']; minv=os.environ['MIN_SUPPORTED']
+version=os.environ['VERSION']; key=os.environ['RUNNER_TEMP']+'/nexpanel-signing-key.pem'; key_id=os.environ['NEXPANEL_KEY_ID']; minv=os.environ['MIN_SUPPORTED']
 assets=os.environ['RUNNER_TEMP']+'/assets'
 ms=os.environ['RUNNER_TEMP']+'/marketsign'
 items=[('linux','amd64','paneld-linux-amd64'),('linux','arm64','paneld-linux-arm64'),('windows','amd64','paneld-windows-amd64.exe')]
@@ -76,7 +76,7 @@ for osname,arch,fn in items:
     p=os.path.join(assets,fn)
     data=open(p,'rb').read()
     sha=hashlib.sha256(data).hexdigest(); size=len(data)
-    sig=subprocess.check_output([ms,'sign-update','--version',version,'--channel','stable','--os',osname,'--arch',arch,'--size',str(size),'--sha',sha,'--key',key,'--out','/dev/null'],text=True).strip().splitlines()[-1]
+    sig=subprocess.check_output([ms,'sign-update','--version',version,'--channel','stable','--os',osname,'--arch',arch,'--size',str(size),'--sha',sha,'--key',key,'--out',os.environ['RUNNER_TEMP']+'/sig.tmp'],text=True).strip().splitlines()[-1]
     arts.append({'os':osname,'arch':arch,'url':f'https://github.com/zhangsen0/nexpanel/releases/download/v{version}/{fn}','size_bytes':size,'sha256':sha,'signature':sig,'key_id':key_id})
 doc={'schema_version':1,'channel':'stable','version':version,'published_at':datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),'min_supported_version':minv,'artifacts':arts}
 out=os.environ['GITHUB_WORKSPACE']+'/stable.json'
