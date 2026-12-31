@@ -109,6 +109,7 @@ export fn run_container(args: map) -> Result {
 export fn control(args: map) -> Result {
     if (args.action == null) { return {"ok": false, "error": "缺少操作类型"}; }
     let action = args.action;
+    if (action == "inspect") { return panel.core.invoke("container.read", "inspect", {"id": args.id}); }
     if (action == "start") { return panel.core.invoke("container.control", "start", {"id": args.name}); }
     if (action == "stop") { return panel.core.invoke("container.control", "stop", {"id": args.name}); }
     if (action == "restart") { return panel.core.invoke("container.control", "restart", {"id": args.name}); }
