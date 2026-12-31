@@ -3,6 +3,11 @@
 Versions are per plugin. This file records repository-level and significant
 cross-plugin changes.
 
+## 2026-12-31 — Timeout fixes
+
+- `core.plugin-center` 1.0.2: raise the invoke timeout from 5s to 300s so market refresh and plugin install/update no longer hit `PLUGIN_TIMEOUT` (HTTP 504).
+- `web.php-manager` 1.1.3: raise the invoke timeout from 5s to 300s so real package manager installs (dnf/apt) can finish.
+
 ## 2026-12-29 — Initial monorepo
 
 - Consolidated all plugins into this repository:
