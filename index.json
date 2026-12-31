@@ -2,7 +2,7 @@
   "schema_version": 1,
   "market_id": "official",
   "name": "NexPanel Official Market",
-  "generated_at": "2026-12-31T06:28:48Z",
+  "generated_at": "2026-12-31T06:57:49Z",
   "categories": "categories.json",
   "plugins": [
     {
@@ -165,6 +165,13 @@
       "category": "network",
       "record": "plugins/network.easytier.json",
       "latest_stable": "1.0.3"
+    },
+    {
+      "id": "network.node-subscription",
+      "name": "节点与订阅",
+      "category": "network",
+      "record": "plugins/network.node-subscription.json",
+      "latest_stable": "1.0.0"
     },
     {
       "id": "security.firewall-manager",

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "network.node-subscription",
+  "name": "节点与订阅",
+  "description": "把当前服务器配置为多协议代理节点（sing-box），支持拉取远程订阅节点并通过本机 Nginx 发布聚合订阅链接；支持 VLESS、VMess、Trojan、Shadowsocks、Hysteria2、SOCKS5、HTTP。",
+  "author": "NexPanel",
+  "repository": "https://github.com/zhangsen0/nexpanel-plugins",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/network.node-subscription-v1.0.0/network.node-subscription-1.0.0.nxp",
+      "size_bytes": 33528,
+      "sha256": "5915ab4ce850e6b72da86cefd8a316bbc43f8ccdfa7c5246738c19184ea4a26f",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/network.node-subscription-v1.0.0/network.node-subscription-1.0.0.sig",
+      "key_id": "nexpanel-2026"
+    }
+  ]
+}
