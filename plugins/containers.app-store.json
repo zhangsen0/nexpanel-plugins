@@ -2,10 +2,25 @@
   "schema_version": 1,
   "id": "containers.app-store",
   "name": "应用一键部署",
-  "description": "基于官方 container-service Provider 的应用模板与一键部署（非原子，逐步执行并记录结果），支持部署历史与容器清理。",
+  "description": "基于官方 container-service Provider 的应用模板与一键部署（非原子，逐步执行并记录结果），支持部署历史、镜像加速源配置与容器清理。",
   "author": "NexPanel",
   "repository": "https://github.com/zhangsen0/nexpanel-plugins",
   "versions": [
+    {
+      "version": "1.2.0",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/containers.app-store-v1.2.0/containers.app-store-1.2.0.nxp",
+      "size_bytes": 24672,
+      "sha256": "eaaee38281211142153ad33995bef0c7363f4735eed2b0baa15efcdf10fdfe33",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/containers.app-store-v1.2.0/containers.app-store-1.2.0.sig",
+      "key_id": "nexpanel-2026"
+    },
     {
       "version": "1.1.1",
       "channel": "stable",
