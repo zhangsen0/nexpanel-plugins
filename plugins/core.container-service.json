@@ -7,6 +7,22 @@
   "repository": "https://github.com/zhangsen0/nexpanel-plugins",
   "versions": [
     {
+      "version": "1.0.4",
+      "channel": "stable",
+      "min_core_version": "0.1.0",
+      "platforms": [
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ],
+      "manifest_path": "plugin.json",
+      "archive_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/core.container-service-v1.0.4/core.container-service-1.0.4.nxp",
+      "size_bytes": 1566,
+      "sha256": "721b56b027864fd6a44cbf9097197373cc217f2d09a707a5e0840335cb14a29c",
+      "signature_url": "https://github.com/zhangsen0/nexpanel-plugins/releases/download/core.container-service-v1.0.4/core.container-service-1.0.4.sig",
+      "key_id": "nexpanel-2026"
+    },
+    {
       "version": "1.0.2",
       "channel": "stable",
       "min_core_version": "0.1.0",
