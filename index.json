@@ -2,7 +2,7 @@
   "schema_version": 1,
   "market_id": "official",
   "name": "NexPanel Official Market",
-  "generated_at": "2026-12-30T11:15:58Z",
+  "generated_at": "2026-12-31T01:51:16Z",
   "categories": "categories.json",
   "plugins": [
     {
@@ -31,7 +31,7 @@
       "name": "Container Service",
       "category": "containers",
       "record": "plugins/core.container-service.json",
-      "latest_stable": "1.0.0"
+      "latest_stable": "1.0.1"
     },
     {
       "id": "core.dashboard",
