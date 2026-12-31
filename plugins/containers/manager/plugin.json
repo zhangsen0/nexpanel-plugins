@@ -2,8 +2,8 @@
   "schema_version": 1,
   "id": "containers.manager",
   "name": "容器管理",
-  "version": "1.1.2",
-  "description": "通过官方 container-service Provider 管理本机 Docker / Podman 容器、镜像、卷与网络，并创建/运行容器。",
+  "version": "1.2.0",
+  "description": "管理本机 Docker / Podman 容器、镜像、卷与网络，并支持在面板中一键安装 Docker 运行环境。",
   "vendor": "NexPanel",
   "api_version": "1",
   "min_core_version": "0.1.0",
@@ -20,7 +20,8 @@
     "volumes": "volumes",
     "networks": "networks",
     "control": "control",
-    "create_container": "create_container"
+    "create_container": "create_container",
+    "runtime_install": "runtime_install"
   },
   "ui": {
     "entry": "ui/index.html",

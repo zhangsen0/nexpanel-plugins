@@ -271,7 +271,7 @@
     if (S.mirrorErr) errBox.appendChild(U.errorBox(S.mirrorErr));
     pane.appendChild(h("div", { class: "card stack" },
       h("div", { class: "row between" }, h("h2", { style: { margin: 0 }, text: "镜像加速源" }), S.mirrorInit ? U.badge("默认镜像源已启用", "ok") : U.badge("已应用", "ok")),
-      h("div", { class: "small muted", text: "按列表顺序优先尝试镜像源（每类最多 16 个）。保存后立即写入 " + (S.mirrorPath || "/etc/containers/registries.conf.d/999-nexpanel-mirrors.conf") + "，无需重启面板，下次拉取镜像生效。支持填写域名、域名:端口或 URL（自动去掉 http(s):// 前缀与末尾 /）。" }),
+      h("div", { class: "small muted", text: "按列表顺序优先尝试镜像源（每类最多 16 个）。保存后立即写入 " + (S.mirrorPath || "/etc/containers/registries.conf.d/999-nexpanel-mirrors.conf") + "；如当前使用 Docker，还会同步写入 /etc/docker/daemon.json 并在镜像源变化时重启 Docker 服务。支持填写域名、域名:端口或 URL（自动去掉 http(s):// 前缀与末尾 /）。" }),
       h("div", { class: "banner info", text: "Docker Hub 镜像源用于加速 nginx、MySQL、Kvrocks 等镜像；GHCR 镜像源用于加速 ghcr.io 上的镜像（如 MoonTVPlus）。如果当前容器运行时是 Podman，将直接读取该配置；某个镜像源不可用时会继续尝试列表中的下一个。" }),
       h("h3", { style: { margin: "4px 0 0" }, text: "Docker Hub 镜像加速源" }),
       rowsDocker, h("div", { class: "row" }, addDocker),
@@ -309,7 +309,9 @@
       S.ghcrDraft = S.ghcrMirrors.slice();
       S.mirrorPath = U.text(res.path, S.mirrorPath);
       S.mirrorInit = false; S.mirrorErr = "";
-      U.toast("镜像加速源已保存并写入 " + S.mirrorPath, "ok");
+      var dk = res.docker || {};
+      U.toast("镜像加速源已保存并写入 " + S.mirrorPath + (dk.docker_configured ? (dk.restarted ? "，已同步 Docker 并重启服务" : "，已同步 Docker 配置") : ""), "ok");
+      if (dk.warning) U.toast(dk.warning, "warn");
       renderMirrors();
     } catch (e) {
       mirrorError(U.errText(e));

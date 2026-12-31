@@ -1,9 +1,9 @@
 (function () {
   "use strict";
   var U = window.NPUI, h = U.h;
-  var S = { runtime: null, rtErr: "", tab: "containers", containers: [], showAll: true, q: "", images: [], volumes: [], networks: [], loaded: {} };
-  var TABS = ["containers", "images", "volumes", "networks", "create"];
-  var LABELS = { containers: "容器", images: "镜像", volumes: "卷", networks: "网络", create: "创建容器" };
+  var S = { runtime: null, rtErr: "", tab: "containers", containers: [], showAll: true, q: "", images: [], volumes: [], networks: [], loaded: {}, installing: false, installResult: null, installError: "" };
+  var TABS = ["containers", "images", "volumes", "networks", "create", "runtime"];
+  var LABELS = { containers: "容器", images: "镜像", volumes: "卷", networks: "网络", create: "创建容器", runtime: "运行环境" };
 
   function pickCI(o, names) {
     if (!o || typeof o !== "object") return undefined;
@@ -21,7 +21,7 @@
   function boot() {
     var app = U.id("app"); U.clear(app);
     app.appendChild(h("div", { class: "page-head" },
-      h("div", null, h("h1", { text: "容器管理" }), h("p", { text: "通过官方 container-service Provider 管理本机 Docker / Podman 容器、镜像、卷与网络。" })),
+      h("div", null, h("h1", { text: "容器管理" }), h("p", { text: "通过官方 container-service Provider 管理本机 Docker / Podman 容器、镜像、卷与网络，并可在「运行环境」中一键安装 Docker（支持所有 Linux 发行版与 Windows）。" })),
       h("div", { class: "row" }, h("span", { id: "runtime-pill" }), h("button", { class: "btn", onclick: function () { refreshAll(); } }, "刷新"))));
     app.appendChild(h("div", { class: "banner info", style: { marginBottom: "12px" } },
       h("strong", { text: "功能说明：" }),
@@ -39,7 +39,7 @@
   function showTab(id) {
     TABS.forEach(function (x) { U.id("pane-" + x).style.display = x === id ? "block" : "none"; });
     var btns = document.querySelectorAll(".tabs .tab"); TABS.forEach(function (x, i) { if (btns[i]) btns[i].className = "tab" + (x === id ? " active" : ""); });
-    if (id === "containers") loadContainers(); else if (id === "images") loadSimple("images"); else if (id === "volumes") loadSimple("volumes"); else if (id === "networks") loadSimple("networks"); else renderCreate();
+    if (id === "containers") loadContainers(); else if (id === "images") loadSimple("images"); else if (id === "volumes") loadSimple("volumes"); else if (id === "networks") loadSimple("networks"); else if (id === "runtime") loadRuntime(); else renderCreate();
   }
   function setPill() {
     var el = U.id("runtime-pill"); if (!el) return; U.clear(el);
@@ -63,6 +63,11 @@
   }
   function renderContainersShell() {
     var pane = U.id("pane-containers"); U.clear(pane);
+    if (S.rtErr) {
+      pane.appendChild(h("div", { class: "banner warn", style: { marginBottom: "12px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" } },
+        h("span", { text: "当前未检测到可用的容器运行环境（Docker / Podman）。可前往「运行环境」一键安装 Docker。" }),
+        h("button", { class: "btn primary sm", onclick: function () { S.tab = "runtime"; showTab("runtime"); } }, "前往安装 Docker")));
+    }
     var chk = h("input", { type: "checkbox", checked: S.showAll, onchange: function () { S.showAll = chk.checked; loadContainers(); } });
     var search = U.input({ placeholder: "搜索名称、镜像、状态…", style: { maxWidth: "240px" }, value: S.q, oninput: U.debounce(function () { S.q = search.value; renderContainers(); }, 150) });
     pane.appendChild(h("div", { class: "card stack" },
@@ -143,6 +148,94 @@
       var objs = U.list(res, ["objects"]);
       out.appendChild(h("pre", { class: "code", style: { maxHeight: "60vh" }, text: JSON.stringify(objs.length === 1 ? objs[0] : objs, null, 2) }));
     }).catch(function (e) { U.showError(out, e, function () { openInspect(c); }); });
+  }
+
+  // ---- runtime environment ----
+  function loadRuntime() {
+    var pane = U.id("pane-runtime"); if (!pane) return;
+    if (S.installing) { renderRuntime(); return; }
+    U.clear(pane); U.loading(pane, "正在检测容器运行环境…");
+    U.invoke("status").then(function (st) { S.runtime = st || {}; S.rtErr = ""; setPill(); renderRuntime(); }).catch(function (e) { S.runtime = null; S.rtErr = U.errText(e); setPill(); renderRuntime(); });
+  }
+  function renderRuntime() {
+    var pane = U.id("pane-runtime"); if (!pane) return; U.clear(pane);
+    var cur = h("div", { class: "card stack" });
+    cur.appendChild(h("div", { class: "row between" }, h("h2", { style: { margin: 0 }, text: "当前容器运行环境" }), h("span", { id: "rt-pill-2" })));
+    var pill = cur.querySelector("#rt-pill-2");
+    if (S.rtErr) pill.appendChild(U.badge("不可用", "danger"));
+    else if (S.runtime) pill.appendChild(U.badge((S.runtime.runtime || "runtime") + " " + (S.runtime.version || ""), "ok"));
+    else pill.appendChild(U.badge("检测中…"));
+    if (S.rtErr) {
+      cur.appendChild(h("div", { class: "banner warn", text: "未检测到 Docker 或 Podman 可执行文件。安装 Docker 后即可使用容器管理、应用一键部署和镜像加速源。" }));
+    } else if (S.runtime) {
+      cur.appendChild(h("dl", { class: "kv" },
+        h("div", null, h("dt", { text: "运行时" }), h("dd", { text: U.text(S.runtime.runtime) })),
+        h("div", null, h("dt", { text: "版本" }), h("dd", { text: U.text(S.runtime.version) })),
+        h("div", null, h("dt", { text: "路径" }), h("dd", { class: "mono break", text: U.text(S.runtime.path) }))));
+      if (S.runtime.runtime === "podman") cur.appendChild(h("div", { class: "banner info", text: "当前面板使用 Podman。Docker 与 Podman 同时存在时面板会优先使用 Docker；如需切换到 Docker，可点击下方「安装 Docker」。" }));
+      else cur.appendChild(h("div", { class: "banner info", text: "面板优先使用 Docker。可在「应用一键部署 → 镜像加速源」中配置 Docker Hub 镜像源，保存后会自动写入 Docker 配置并重启 Docker 服务。" }));
+    }
+    cur.appendChild(h("div", { class: "row" }, h("button", { class: "btn", onclick: loadRuntime }, "重新检测")));
+    pane.appendChild(cur);
+
+    var install = h("div", { class: "card stack" });
+    install.appendChild(h("h2", { style: { margin: 0 }, text: "安装 Docker" }));
+    install.appendChild(h("div", { class: "small muted", text: "支持所有主流 Linux 发行版与 Windows：Linux 会自动识别 apt-get / dnf / yum / zypper / pacman / apk / emerge / xbps-install / eopkg，未覆盖的发行版自动回退 Docker 官方静态二进制；Windows 使用 Docker Desktop（优先 winget / Chocolatey，否则官方安装器）。安装后自动启动服务并写入默认 Docker 镜像加速源。安装过程通常需要 1–3 分钟（Windows 可能更久），请保持页面打开。" }));
+    install.appendChild(h("div", { class: "banner warn", text: "注意：Docker 与 Podman 同时存在时面板会优先使用 Docker。若服务器上已有 Podman 运行的容器，安装 Docker 后这些容器仍会继续运行、端口访问不受影响，但不会再显示在面板的 Docker 容器列表中（可在终端用 podman 命令管理）。" }));
+    if (S.runtime && S.runtime.runtime === "docker") {
+      install.appendChild(h("div", { class: "row" }, U.badge("Docker 已安装，当前正在使用", "ok"), h("button", { class: "btn", disabled: true }, "已安装 Docker")));
+    } else {
+      var btn = h("button", { class: "btn primary", disabled: S.installing, onclick: function () { installDocker(btn); } }, S.installing ? "正在安装 Docker…" : (S.runtime && S.runtime.runtime === "podman" ? "安装 Docker 并切换" : "安装 Docker"));
+      install.appendChild(h("div", { class: "row" }, btn));
+    }
+    if (S.installing) install.appendChild(h("div", { class: "loading" }, h("span", { class: "spinner" }), "正在通过系统包管理器安装 Docker，可能需要 1–3 分钟，请勿关闭页面…"));
+    if (S.installError) {
+      var errBox = h("div", { class: "banner error" });
+      errBox.appendChild(h("div", { text: S.installError }));
+      install.appendChild(errBox);
+    }
+    if (S.installResult) {
+      var r = S.installResult;
+      if (r.ok === false && r.error) {
+        var ebox = h("div", { class: "banner error" });
+        ebox.appendChild(h("div", { text: "安装失败：" + r.error }));
+        install.appendChild(ebox);
+      } else {
+        install.appendChild(h("div", { class: "banner info", text: (r.message || "Docker 安装完成") + (r.version ? "（Docker " + r.version + "）" : "") + (r.service_started === false ? "；服务未能自动启动，请手动启动 docker 服务。" : "") }));
+      }
+      if (r.warning) install.appendChild(h("div", { class: "banner warn", text: r.warning }));
+      var steps = U.arr(r.steps);
+      if (steps.length) {
+        install.appendChild(h("div", { class: "table-wrap" }, U.table([
+          { label: "步骤", render: function (x) { return h("span", { text: U.text(x.name) }); } },
+          { label: "结果", render: function (x) { return U.badge(x.ok ? "完成" : "失败", x.ok ? "ok" : "danger"); } },
+          { label: "说明", render: function (x) { return h("span", { class: "small muted", text: U.text(x.detail, "—") }); } }
+        ], steps, { empty: "暂无步骤" })));
+      }
+      if (r.ok !== false) install.appendChild(h("div", { class: "row" }, h("button", { class: "btn", onclick: function () { S.installResult = null; S.installError = ""; loadRuntime(); refreshAll(); } }, "重新检测运行环境")));
+    }
+    pane.appendChild(install);
+  }
+  function installDocker(btn) {
+    U.confirm({
+      title: "安装 Docker 运行环境",
+      message: "将在服务器上通过系统包管理器安装 Docker 并启动 docker 服务，同时写入默认 Docker 镜像加速源。安装可能需要 1–3 分钟；安装完成后面板会优先使用 Docker。",
+      details: "Linux：自动识别发行版包管理器（apt-get/dnf/yum/zypper/pacman/apk/emerge/xbps-install/eopkg），CentOS/RHEL 系写入阿里云 Docker CE 仓库；其他发行版回退 Docker 静态二进制。Windows：安装 Docker Desktop 并启动，首次使用可能需要启用 WSL2 或重启系统。",
+      confirmText: "开始安装",
+      danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      S.installing = true; S.installResult = null; S.installError = ""; renderRuntime();
+      U.invoke("runtime_install", { runtime: "docker" }).then(function (res) {
+        S.installing = false;
+        S.installResult = res || {};
+        if (res && res.ok === false) S.installError = res.error || "Docker 安装失败";
+        U.toast(res && res.ok === false ? ("安装失败：" + (res.error || "未知错误")) : "Docker 安装流程已完成", res && res.ok === false ? "danger" : "ok");
+        return U.invoke("status").then(function (st) { S.runtime = st || {}; S.rtErr = ""; }).catch(function (e) { S.rtErr = U.errText(e); });
+      }).catch(function (e) {
+        S.installing = false; S.installError = U.errText(e); U.toast("安装失败：" + S.installError, "danger");
+      }).then(function () { setPill(); renderRuntime(); });
+    });
   }
 
   // ---- images / volumes / networks ----

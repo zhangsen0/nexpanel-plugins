@@ -81,3 +81,10 @@ export fn create_container(args: map) -> Result {
     if (args.op == "run") { return panel.core.invoke("container.create", "run", args.spec); }
     return {"ok": false, "error": "op 只能是 create 或 run"};
 }
+
+export fn runtime_install(args: map) -> Result {
+    if (args.runtime != null) {
+        return panel.core.invoke("container.control", "runtime_install", {"runtime": args.runtime});
+    }
+    return panel.core.invoke("container.control", "runtime_install", {"runtime": "docker"});
+}

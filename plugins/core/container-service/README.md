@@ -7,7 +7,7 @@ Official container service provider. It maps the provided capabilities to the
   `networks`)
 - `container.control` (`start`, `stop`, `restart`, `kill`, `remove`,
   `image_pull`, `image_remove`, `volume_create`, `volume_remove`,
-  `network_create`, `network_remove`)
+  `network_create`, `network_remove`, `runtime_install`, `runtime_mirrors`)
 - `container.create` (`create`, `run`)
 
 Capability declaration: `container.runtime` only. There is no navigation UI;

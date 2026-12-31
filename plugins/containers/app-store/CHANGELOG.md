@@ -1,5 +1,9 @@
 # containers.app-store 变更记录
 
+## 1.2.3
+
+- 保存镜像加速源时同步写入 Docker daemon.json（保留其他 Docker 配置，镜像地址自动补全 https://，变更时重启 Docker 服务），兼容 Docker 与 Podman 运行环境。
+
 ## 1.2.2
 
 - 镜像加速源拆分为 Docker Hub 与 GHCR 两组列表，均支持配置多个、增删、排序、恢复默认并写入配置；默认配置 GHCR 镜像源以加速 MoonTVPlus 镜像拉取。

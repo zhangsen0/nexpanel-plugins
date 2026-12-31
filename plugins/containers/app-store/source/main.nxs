@@ -92,7 +92,8 @@ export fn mirrors_get(args: map) -> Result {
         panel.storage.put("config", "ghcr_mirrors", ghcr_mirrors);
     }
     let written = write_mirror_conf(mirrors, ghcr_mirrors);
-    return {"ok": true, "mirrors": mirrors, "ghcr_mirrors": ghcr_mirrors, "defaults": default_mirrors(), "ghcr_defaults": default_ghcr_mirrors(), "path": mirror_conf_path(), "initialized": initialized, "written": written};
+    let docker = panel.core.invoke("container.control", "runtime_mirrors", {"mirrors": mirrors, "ghcr_mirrors": ghcr_mirrors});
+    return {"ok": true, "mirrors": mirrors, "ghcr_mirrors": ghcr_mirrors, "defaults": default_mirrors(), "ghcr_defaults": default_ghcr_mirrors(), "path": mirror_conf_path(), "initialized": initialized, "written": written, "docker": docker};
 }
 
 export fn mirrors_save(args: map) -> Result {
@@ -103,7 +104,8 @@ export fn mirrors_save(args: map) -> Result {
     let written = write_mirror_conf(args.mirrors, args.ghcr_mirrors);
     panel.storage.put("config", "mirrors", args.mirrors);
     panel.storage.put("config", "ghcr_mirrors", args.ghcr_mirrors);
-    return {"ok": true, "mirrors": args.mirrors, "ghcr_mirrors": args.ghcr_mirrors, "path": mirror_conf_path(), "written": written};
+    let docker = panel.core.invoke("container.control", "runtime_mirrors", {"mirrors": args.mirrors, "ghcr_mirrors": args.ghcr_mirrors});
+    return {"ok": true, "mirrors": args.mirrors, "ghcr_mirrors": args.ghcr_mirrors, "path": mirror_conf_path(), "written": written, "docker": docker};
 }
 
 fn blank_records() -> list {
