@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Core release version without v prefix (e.g. 0.1.11)"
+        description: "Core release version without v prefix"
         required: true
         type: string
       min_supported_version:
@@ -20,6 +20,8 @@ jobs:
   sign:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
@@ -30,7 +32,7 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           set -eu
-          git clone --depth 1 --branch "v$VERSION" https://github.com/zhangsen0/nexpanel.git core
+          git clone --depth 1 --branch "v$VERSION" https://github.com/zhangsen0/nexpanel.git "$RUNNER_TEMP/core"
 
       - name: Download core release binaries
         env:
@@ -46,7 +48,7 @@ jobs:
       - name: Build marketsign
         run: |
           set -eu
-          cd core
+          cd "$RUNNER_TEMP/core"
           go build -o "$RUNNER_TEMP/marketsign" ./tools/marketsign
 
       - name: Generate and sign update metadata
@@ -65,27 +67,9 @@ jobs:
           umask 077
           printf '%s\n' "$NEXPANEL_SIGNING_KEY" > "$key"
           trap 'rm -f "$key"' EXIT
-          python3 - <<'PY'
-import hashlib, json, os, subprocess, datetime
-version=os.environ['VERSION']; key=os.environ['RUNNER_TEMP']+'/nexpanel-signing-key.pem'; key_id=os.environ['NEXPANEL_KEY_ID']; minv=os.environ['MIN_SUPPORTED']
-assets=os.environ['RUNNER_TEMP']+'/assets'
-ms=os.environ['RUNNER_TEMP']+'/marketsign'
-items=[('linux','amd64','paneld-linux-amd64'),('linux','arm64','paneld-linux-arm64'),('windows','amd64','paneld-windows-amd64.exe')]
-arts=[]
-for osname,arch,fn in items:
-    p=os.path.join(assets,fn)
-    data=open(p,'rb').read()
-    sha=hashlib.sha256(data).hexdigest(); size=len(data)
-    sig=subprocess.check_output([ms,'sign-update','--version',version,'--channel','stable','--os',osname,'--arch',arch,'--size',str(size),'--sha',sha,'--key',key,'--out',os.environ['RUNNER_TEMP']+'/sig.tmp'],text=True).strip().splitlines()[-1]
-    arts.append({'os':osname,'arch':arch,'url':f'https://github.com/zhangsen0/nexpanel/releases/download/v{version}/{fn}','size_bytes':size,'sha256':sha,'signature':sig,'key_id':key_id})
-doc={'schema_version':1,'channel':'stable','version':version,'published_at':datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),'min_supported_version':minv,'artifacts':arts}
-out=os.environ['GITHUB_WORKSPACE']+'/stable.json'
-with open(out,'w') as f: json.dump(doc,f,indent=2,ensure_ascii=False); f.write('\n')
-print(open(out).read())
-PY
-          "$RUNNER_TEMP/marketsign" sign-doc "$GITHUB_WORKSPACE/stable.json" --key "$key" --out "$GITHUB_WORKSPACE/stable.json.sig"
-          mkdir -p "$GITHUB_WORKSPACE/out"
-          cp "$GITHUB_WORKSPACE/stable.json" "$GITHUB_WORKSPACE/stable.json.sig" "$GITHUB_WORKSPACE/out/"
+          python3 scripts/sign_core_update.py
+          "$RUNNER_TEMP/marketsign" sign-doc "$GITHUB_WORKSPACE/out/stable.json" --key "$key" --out "$GITHUB_WORKSPACE/out/stable.json.sig"
+          cat "$GITHUB_WORKSPACE/out/stable.json"
 
       - name: Upload signed update metadata
         uses: actions/upload-artifact@v4
