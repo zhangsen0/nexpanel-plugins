@@ -1,5 +1,9 @@
 # containers.app-store 变更记录
 
+## 1.3.2
+
+- OpenClaw 首次启动自动写入最小 `openclaw.json`（`gateway.mode=local`、`gateway.resources.profile=lean`、80% 容器内存预算和 Control UI 远程来源允许），避免公网 IP/域名打开 Control UI 报 `origin not allowed`；已有配置不会被覆盖。
+
 ## 1.3.1
 
 - 修复 OpenClaw 全新数据卷首次启动因缺少配置直接退出的问题：启动命令加入 `--allow-unconfigured`；默认 Node 堆调整为 768MB（更稳妥地落在 1536MB 容器内存上限内），默认 CPU 上限调整为 2 核，降低启动和首次打开 Control UI 时的卡顿。

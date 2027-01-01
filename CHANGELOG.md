@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 — OpenClaw 远程访问与内存预算
+
+- `containers.app-store` 1.3.2：OpenClaw 首次启动自动生成最小配置，固定 `lean` 内存模式与 80% 容器内存预算，并允许远程 Control UI 来源，避免公网 IP/域名访问报 `origin not allowed`；已有配置不覆盖。
+
 ## 2027-01-01 — OpenClaw 应用模板修复
 
 - `containers.app-store` 1.3.1：修复 OpenClaw 全新数据卷首次启动退出（加入 `--allow-unconfigured`），默认 Node 堆 768MB、CPU 2 核，降低启动卡顿；镜像升级会保留配置、数据卷、内存与 CPU 限制。

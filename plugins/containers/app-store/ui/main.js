@@ -36,7 +36,7 @@
         { kind: "run", label: "运行 Kvrocks 存储容器 " + kvn, spec: { image: "docker.io/apache/kvrocks", name: kvn, network: net, volumes: [{ source: vol, target: "/var/lib/kvrocks/data" }], restart: "unless-stopped" } },
         { kind: "run", label: "运行 MoonTVPlus 容器 " + appn, spec: { image: "ghcr.io/mtvpls/moontvplus:latest", name: appn, network: net, ports: [{ host: parseInt(v.http_port, 10), container: 3000, protocol: "tcp" }], env: { USERNAME: v.username, PASSWORD: v.password, NEXT_PUBLIC_STORAGE_TYPE: "kvrocks", KVROCKS_URL: "redis://" + kvn + ":6666" }, restart: "on-failure" } }
       ]; } },
-    { id: "openclaw", name: "OpenClaw", desc: "OpenClaw 个人 AI 助手 Gateway（官方 slim 镜像，不含内置浏览器）。默认限制内存 1536MB、CPU 2 核、Node 堆 768MB，并设置 MALLOC_ARENA_MAX=2；低于 8GB 时自动进入 lean 模式，避免运行时内存暴涨。部署后访问 http://主机IP:端口 打开 Control UI，填入网关 Token 完成初始化；官方发布新版本后，在「部署记录」点击「升级镜像」即可拉取最新 slim 版本并保留配置、数据卷和资源限制。", tag: "AI", fields: [{ k: "prefix", label: "资源前缀", def: "openclaw", required: true }, { k: "port", label: "宿主机 Control UI 端口", def: "18789", type: "number", required: true }, { k: "gateway_token", label: "网关 Token", def: "__random__", secret: true, required: true }, { k: "memory_mb", label: "容器内存上限（MB）", def: "1536", type: "number", required: true }, { k: "node_heap_mb", label: "Node 堆上限（MB）", def: "768", type: "number", required: true }, { k: "cpus", label: "CPU 核数上限", def: "2", type: "number", required: true }, { k: "image", label: "镜像", def: "openclaw/openclaw:slim", required: true }],
+    { id: "openclaw", name: "OpenClaw", desc: "OpenClaw 个人 AI 助手 Gateway（官方 slim 镜像，不含内置浏览器）。默认限制内存 1536MB、CPU 2 核、Node 堆 768MB，并设置 MALLOC_ARENA_MAX=2；低于 8GB 时自动进入 lean 模式，避免运行时内存暴涨。部署后访问 http://主机IP:端口 打开 Control UI，填入网关 Token 完成初始化；官方发布新版本后，在「部署记录」点击「升级镜像」即可拉取最新 slim 版本并保留配置、数据卷和资源限制。首次启动会写入最小配置（本地模式、lean 内存模式和允许 Control UI 远程来源），后续修改不会被覆盖。", tag: "AI", fields: [{ k: "prefix", label: "资源前缀", def: "openclaw", required: true }, { k: "port", label: "宿主机 Control UI 端口", def: "18789", type: "number", required: true }, { k: "gateway_token", label: "网关 Token", def: "__random__", secret: true, required: true }, { k: "memory_mb", label: "容器内存上限（MB）", def: "1536", type: "number", required: true }, { k: "node_heap_mb", label: "Node 堆上限（MB）", def: "768", type: "number", required: true }, { k: "cpus", label: "CPU 核数上限", def: "2", type: "number", required: true }, { k: "image", label: "镜像", def: "openclaw/openclaw:slim", required: true }],
       plan: function (v) {
         var p = sanitizeName(v.prefix), n = p + "-gateway", net = p + "-net", cfg = p + "-config", auth = p + "-auth";
         var port = parseInt(v.port, 10); if (!(port >= 1 && port <= 65535)) throw new Error("宿主机端口需在 1-65535 之间");
@@ -47,6 +47,8 @@
         var token = String(v.gateway_token || "").trim() || randHex(16);
         if (!/^[A-Za-z0-9._~-]+$/.test(token)) throw new Error("网关 Token 只能包含字母、数字和 . _ ~ -");
         var img = String(v.image || "openclaw/openclaw:slim").trim();
+        var budget = Math.max(256, Math.floor(mem * 0.8));
+        var initScript = 'cfg="${OPENCLAW_CONFIG_PATH:-/home/node/.openclaw/openclaw.json}"; mkdir -p "$(dirname "$cfg")"; if [ ! -f "$cfg" ]; then printf \'{"gateway":{"mode":"local","bind":"lan","controlUi":{"allowedOrigins":["*"]},"resources":{"profile":"lean","memoryBudgetMiB":%s}}}\\n\' "$OPENCLAW_MEMORY_BUDGET_MB" > "$cfg"; fi; exec node dist/index.js gateway --bind lan --port 18789 --allow-unconfigured';
         return [
           { kind: "network_create", name: net, label: "创建网络 " + net },
           { kind: "volume_create", name: cfg, label: "创建数据卷 " + cfg },
@@ -70,9 +72,10 @@
               CLAWHUB_DISABLE_TELEMETRY: "1",
               MALLOC_ARENA_MAX: "2",
               NODE_OPTIONS: "--max-old-space-size=" + heap,
+              OPENCLAW_MEMORY_BUDGET_MB: String(budget),
               TZ: "Asia/Shanghai"
             },
-            command: ["node", "dist/index.js", "gateway", "--bind", "lan", "--port", "18789", "--allow-unconfigured"],
+            command: ["sh", "-c", initScript],
             memory_limit_mb: mem,
             cpus: cpus
           } }
