@@ -1,5 +1,9 @@
 # containers.app-store 变更记录
 
+## 1.3.0
+
+- 新增 OpenClaw 一键部署模板：使用官方 `openclaw/openclaw:slim` 镜像，仅暴露 Control UI 端口 18789，持久化配置与鉴权目录；默认限制容器内存 1536MB、CPU 1 核、Node 堆 1024MB，设置 `MALLOC_ARENA_MAX=2` 并关闭自动更新与遥测，低于 8GB 时由 OpenClaw 自动启用 lean 模式，降低内存暴涨和卡顿风险。
+
 ## 1.2.7
 
 - 修复部署重试复用逻辑：补齐 `inspect` 控制操作，已存在同名容器可通过检查后复用；网络/数据卷幂等复用依赖核心 0.1.24+。

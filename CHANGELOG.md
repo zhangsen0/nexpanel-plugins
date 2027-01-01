@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 — OpenClaw 应用模板
+
+- `containers.app-store` 1.3.0：新增 OpenClaw 一键部署模板（官方 `openclaw/openclaw:slim` 镜像），默认限制容器内存 1536MB、CPU 1 核、Node 堆 1024MB，配置 `MALLOC_ARENA_MAX=2`，避免 OpenClaw Gateway 运行时占满内存或卡顿；持久化 `/home/node/.openclaw` 与 `/home/node/.config/openclaw`。
+
 ## 2026-12-31 — 镜像升级
 
 - `containers.app-store` 1.2.7：补齐 `inspect` 操作，修复部署重试时同名容器复用检测；需要核心 0.1.24+。
