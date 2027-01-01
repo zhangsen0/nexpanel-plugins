@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01 — OpenClaw 应用模板修复
+
+- `containers.app-store` 1.3.1：修复 OpenClaw 全新数据卷首次启动退出（加入 `--allow-unconfigured`），默认 Node 堆 768MB、CPU 2 核，降低启动卡顿；镜像升级会保留配置、数据卷、内存与 CPU 限制。
+
 ## 2027-01-01 — OpenClaw 应用模板
 
 - `containers.app-store` 1.3.0：新增 OpenClaw 一键部署模板（官方 `openclaw/openclaw:slim` 镜像），默认限制容器内存 1536MB、CPU 1 核、Node 堆 1024MB，配置 `MALLOC_ARENA_MAX=2`，避免 OpenClaw Gateway 运行时占满内存或卡顿；持久化 `/home/node/.openclaw` 与 `/home/node/.config/openclaw`。

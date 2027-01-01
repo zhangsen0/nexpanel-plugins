@@ -36,7 +36,7 @@
         { kind: "run", label: "运行 Kvrocks 存储容器 " + kvn, spec: { image: "docker.io/apache/kvrocks", name: kvn, network: net, volumes: [{ source: vol, target: "/var/lib/kvrocks/data" }], restart: "unless-stopped" } },
         { kind: "run", label: "运行 MoonTVPlus 容器 " + appn, spec: { image: "ghcr.io/mtvpls/moontvplus:latest", name: appn, network: net, ports: [{ host: parseInt(v.http_port, 10), container: 3000, protocol: "tcp" }], env: { USERNAME: v.username, PASSWORD: v.password, NEXT_PUBLIC_STORAGE_TYPE: "kvrocks", KVROCKS_URL: "redis://" + kvn + ":6666" }, restart: "on-failure" } }
       ]; } },
-    { id: "openclaw", name: "OpenClaw", desc: "OpenClaw 个人 AI 助手 Gateway（官方 slim 镜像，不含内置浏览器）。默认限制内存 1536MB、CPU 1 核、Node 堆 1024MB，并设置 MALLOC_ARENA_MAX=2；低于 8GB 时自动进入 lean 模式，避免运行时内存暴涨。部署后访问 http://主机IP:端口 打开 Control UI，填入网关 Token 完成初始化。", tag: "AI", fields: [{ k: "prefix", label: "资源前缀", def: "openclaw", required: true }, { k: "port", label: "宿主机 Control UI 端口", def: "18789", type: "number", required: true }, { k: "gateway_token", label: "网关 Token", def: "__random__", secret: true, required: true }, { k: "memory_mb", label: "容器内存上限（MB）", def: "1536", type: "number", required: true }, { k: "node_heap_mb", label: "Node 堆上限（MB）", def: "1024", type: "number", required: true }, { k: "cpus", label: "CPU 核数上限", def: "1", type: "number", required: true }, { k: "image", label: "镜像", def: "openclaw/openclaw:slim", required: true }],
+    { id: "openclaw", name: "OpenClaw", desc: "OpenClaw 个人 AI 助手 Gateway（官方 slim 镜像，不含内置浏览器）。默认限制内存 1536MB、CPU 2 核、Node 堆 768MB，并设置 MALLOC_ARENA_MAX=2；低于 8GB 时自动进入 lean 模式，避免运行时内存暴涨。部署后访问 http://主机IP:端口 打开 Control UI，填入网关 Token 完成初始化；官方发布新版本后，在「部署记录」点击「升级镜像」即可拉取最新 slim 版本并保留配置、数据卷和资源限制。", tag: "AI", fields: [{ k: "prefix", label: "资源前缀", def: "openclaw", required: true }, { k: "port", label: "宿主机 Control UI 端口", def: "18789", type: "number", required: true }, { k: "gateway_token", label: "网关 Token", def: "__random__", secret: true, required: true }, { k: "memory_mb", label: "容器内存上限（MB）", def: "1536", type: "number", required: true }, { k: "node_heap_mb", label: "Node 堆上限（MB）", def: "768", type: "number", required: true }, { k: "cpus", label: "CPU 核数上限", def: "2", type: "number", required: true }, { k: "image", label: "镜像", def: "openclaw/openclaw:slim", required: true }],
       plan: function (v) {
         var p = sanitizeName(v.prefix), n = p + "-gateway", net = p + "-net", cfg = p + "-config", auth = p + "-auth";
         var port = parseInt(v.port, 10); if (!(port >= 1 && port <= 65535)) throw new Error("宿主机端口需在 1-65535 之间");
@@ -72,7 +72,7 @@
               NODE_OPTIONS: "--max-old-space-size=" + heap,
               TZ: "Asia/Shanghai"
             },
-            command: ["node", "dist/index.js", "gateway", "--bind", "lan", "--port", "18789"],
+            command: ["node", "dist/index.js", "gateway", "--bind", "lan", "--port", "18789", "--allow-unconfigured"],
             memory_limit_mb: mem,
             cpus: cpus
           } }

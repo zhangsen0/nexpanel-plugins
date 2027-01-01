@@ -1,5 +1,9 @@
 # containers.app-store 变更记录
 
+## 1.3.1
+
+- 修复 OpenClaw 全新数据卷首次启动因缺少配置直接退出的问题：启动命令加入 `--allow-unconfigured`；默认 Node 堆调整为 768MB（更稳妥地落在 1536MB 容器内存上限内），默认 CPU 上限调整为 2 核，降低启动和首次打开 Control UI 时的卡顿。
+
 ## 1.3.0
 
 - 新增 OpenClaw 一键部署模板：使用官方 `openclaw/openclaw:slim` 镜像，仅暴露 Control UI 端口 18789，持久化配置与鉴权目录；默认限制容器内存 1536MB、CPU 1 核、Node 堆 1024MB，设置 `MALLOC_ARENA_MAX=2` 并关闭自动更新与遥测，低于 8GB 时由 OpenClaw 自动启用 lean 模式，降低内存暴涨和卡顿风险。
